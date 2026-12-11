@@ -84,7 +84,8 @@ def gen(seed):
     stack = rng.choice([12, 20, 30, 50])
     cands = spot_candidates(stack)
     want = '3BP' if rng.random() < 0.35 else 'SRP'
-    pool = [x for x in cands if x[0] == want]
+    # 12BB charts have no 3-bet-call ranges (shove/fold); fall back to the other pot type instead of crashing
+    pool = [x for x in cands if x[0] == want] or [x for x in cands if x[0] != want]
     kind, o, c, _ = rng.choices(pool, weights=[x[3] for x in pool])[0]
     r_o, r_c, rfi_size, put, pot = build(stack, kind, o, c)
     hero_is_o = rng.random() < 0.5
