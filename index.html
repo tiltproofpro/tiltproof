@@ -250,6 +250,17 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
 .sheet>div{background:var(--panel);border-top:3px solid var(--g,var(--best));border-radius:16px;padding:14px 14px 12px;margin-bottom:10px}
 .play.sheeted .log{display:none}
 .grade{font:800 34px/1 'Barlow Condensed';color:var(--g)}
+.sbreak{display:flex;align-items:center;gap:10px;margin:10px 0 4px;padding:8px 12px;border-radius:12px;background:#ed1f261a;border:1px solid #ed1f2655}
+.sbF{position:relative;width:30px;height:40px;flex:none}.sbF .fl{width:30px;height:40px;transition:transform .7s cubic-bezier(.5,0,.7,.4),filter .7s,opacity .7s;transform-origin:50% 90%}
+.sbreak.out .sbF .fl{transform:scale(.25);filter:grayscale(1) brightness(.6);opacity:.25}
+.smoke{position:absolute;left:50%;bottom:10px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#bdb79c;opacity:0}
+.sbreak.out .smoke{animation:smoke 1s .45s ease-out both}
+@keyframes smoke{0%{opacity:.55;transform:translateY(0) scale(.6)}100%{opacity:0;transform:translateY(-30px) scale(2.4)}}
+.sbN{font:800 40px/1 'Barlow Condensed';color:var(--org);min-width:1.6ch;font-variant-numeric:tabular-nums;transition:color .6s}
+.sbreak.out .sbN{color:var(--mute)}.sbN.tick{animation:tick .12s ease-out}
+@keyframes tick{0%{transform:translateY(-6px);opacity:.4}100%{transform:none;opacity:1}}
+.sbT{font:700 18px/1.1 'Barlow Condensed';color:var(--cream);text-transform:none}
+@media(prefers-reduced-motion:reduce){.sbF .fl,.sbN{transition:none}.smoke,.sbN.tick{animation:none}}
 .why{margin:6px 0 10px;font-size:15px}
 .fq{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;padding:3px 0}
 .fq .m{height:12px;background:#fbf3d61a;border-radius:4px;overflow:hidden}.fq .m i{display:block;height:100%;background:#8aa585}
@@ -387,7 +398,7 @@ const FLMB=FLM.replace(/ style="[^"]*"/,'');
 const LV=[[0,'Fish'],[300,'Calling Station'],[800,'Limper'],[1500,'Weekend Warrior'],[2500,'Nit'],[4500,'Rounder'],[7000,'Reg'],[10000,'Bluff Catcher'],[14000,'Grinder'],[19500,'River Rat'],[26500,'Shark'],[36000,'Crusher'],[50000,'High Roller'],[72000,'Final Tabler'],[100000,'TiltProof']];
 /* streak multiplier: +10% XP per decision in the streak, up to 3x */
 const xpMult=st=>Math.min(3,1+.1*st);
-let lastXP=null;
+let lastXP=null,lastBreak=0;
 const f1=x=>(Math.round(x*10)/10).toString();
 let UNIT='bb';try{UNIT=localStorage.getItem('ftt:unit')||'bb'}catch(e){}
 const BB$=3;
@@ -498,18 +509,39 @@ function renderHome(){
 }
 function record(grade,cat){
   save.n++;save.g[grade]++;sess.n++;
-  const ok=grade==='Best'||grade==='Good',counts=mode!=='exp';if(ok)sess.ok++;if(counts){if(ok){save.streak++;save.best=Math.max(save.best,save.streak)}else save.streak=0}
+  const ok=grade==='Best'||grade==='Good',counts=mode!=='exp';if(ok)sess.ok++;lastBreak=0;if(counts){if(ok){save.streak++;save.best=Math.max(save.best,save.streak)}else{if(save.streak>=2)lastBreak=save.streak;save.streak=0}}
   const mult=ok&&counts?xpMult(save.streak-1):1,gain=Math.round(PTS[grade]*mult);save.xp+=gain;lastXP={gain,mult,exp:!counts};
   sessTick(ok);curSess.xp+=gain;
   const c=save.cats[cat]||(save.cats[cat]={n:0,ok:0});c.n++;if(ok)c.ok++;
   if(ok&&counts&&save.streak===save.best)reportStreak();
   const before=level().i;persist();renderBar();if(level().i>before)toast('Level up: '+level().name);
 }
+/* streak breaker: the flame burns out while the count rolls back to zero */
+function streakBreak(n){const g=$('sheetIn').querySelector('.grade');if(!g)return;
+  const el=document.createElement('div');el.className='sbreak';el.setAttribute('role','status');
+  el.innerHTML=`<span class="sbF">${FLMB}<i class="smoke"></i></span><span class="sbN" aria-hidden="true">${n}</span><span class="sbT">${n}-hand streak lost</span>`;
+  g.after(el);const num=el.querySelector('.sbN');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){num.textContent='0';el.classList.add('out');lostSound();return}
+  const t0=performance.now()+350,D=Math.min(1100,350+n*45);let last=n;
+  window.setTimeout(()=>{el.classList.add('out');lostSound()},350);
+  const f=now=>{const k=Math.max(0,Math.min(1,(now-t0)/D)),v=Math.round(n*(1-(1-Math.pow(1-k,2))));
+    if(v!==last){last=v;num.textContent=v;num.classList.remove('tick');void num.offsetWidth;num.classList.add('tick');if(v%Math.max(1,Math.ceil(n/8))===0)tickSound(v/n)}
+    if(k<1&&el.isConnected)requestAnimationFrame(f)};
+  requestAnimationFrame(f)}
+/* a sad two-note slide down plus the hiss of a flame going out */
+function lostSound(){const a=ac();if(!a)return;const t=a.currentTime+.02;
+  [[392,349,0],[311,233,.28]].forEach(([f1,f2,dt])=>{const o=a.createOscillator();o.type='triangle';o.frequency.setValueAtTime(f1,t+dt);o.frequency.exponentialRampToValueAtTime(f2,t+dt+.32);
+    const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1600;const g=a.createGain();g.gain.setValueAtTime(.0001,t+dt);g.gain.exponentialRampToValueAtTime(.32,t+dt+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dt+(dt?.6:.3));
+    o.connect(lp).connect(g).connect(a.destination);o.start(t+dt);o.stop(t+dt+.65)});
+  const n=a.createBufferSource();n.buffer=noiseBuf(a,.7,.5);const hp=a.createBiquadFilter();hp.type='bandpass';hp.frequency.setValueAtTime(3500,t+.1);hp.frequency.exponentialRampToValueAtTime(900,t+.8);hp.Q.value=.7;
+  const ng=a.createGain();ng.gain.setValueAtTime(.0001,t+.1);ng.gain.exponentialRampToValueAtTime(.16,t+.18);ng.gain.exponentialRampToValueAtTime(.0001,t+.8);n.connect(hp).connect(ng).connect(a.destination);n.start(t+.1)}
+function tickSound(k){const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator();o.type='square';o.frequency.value=300+500*k;const g=a.createGain();g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+.04);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.05)}
 function sheet(grade,title,why,rows,btns){
   {const d=animUntil-Date.now();if(d>0)return setTimeout(()=>sheet(grade,title,why,rows,btns),d)}
   if(DEMO&&!USER&&btns&&btns.some(b=>b.t==='Next hand')){if(grade==='Hand over'){demoEnd();return}btns=[{t:'Continue',f:demoEnd}]}
   const g=GR[grade]||'var(--brass)';$('sheetIn').style.setProperty('--g',g);
   $('sheetIn').innerHTML=`<div class="grade">${esc(grade)}${grade==='Best'&&save.streak>0&&!(lastXP&&lastXP.exp)?`<span class="flame"><svg class="fl" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 1c1 7 8 10 8 19a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 5 3 5-1-6 1-11 1-16z" fill="#ed1f26"/><path d="M12 9c1 5 6 7 6 12a6 6 0 0 1-12 0c0-3 1.5-4.5 3-6 0 2 1 3.5 2.5 3.5-.5-4 .5-6.5.5-9.5z" fill="#f38420"/><path d="M12 17c.6 2.5 3.5 3.5 3.5 6a3.5 3.5 0 0 1-7 0c0-1.6.8-2.6 1.6-3.3 0 1 .6 1.8 1.4 1.8-.3-1.8.2-3 .5-4.5z" fill="#fdc314"/></svg>${save.streak}</span>`:''}</div><div style="font-weight:600">${esc(title)}</div>${lastXP&&GR[grade]?`<div class="xpg">+${lastXP.gain} XP${lastXP.mult>1?` · ${lastXP.mult.toFixed(1)}x streak bonus`:''}${lastXP.exp?' · Exploit hands don\'t count toward your streak':''}</div>`:''}<p class="why">${why}</p>${rows.map(r=>`<div class="fq ${r.you?'you':''}"><span>${esc(r.l)}</span><span class="m"><i style="width:${Math.max(0,Math.min(100,r.w))}%"></i></span><span>${esc(r.v)}</span></div>`).join('')}<div class="row">${btns.map((b,i)=>`<button class="${b.sec?'sec':''}" data-i="${i}">${esc(b.t)}</button>`).join('')}</div>`;
+  if(lastBreak&&(grade==='Mistake'||grade==='Blunder')){streakBreak(lastBreak);lastBreak=0}
   $('sheet').hidden=false;$('play').classList.add('sheeted');requestAnimationFrame(()=>$('sheet').scrollIntoView({block:'end',behavior:'smooth'}));
   $('sheetIn').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('sheet').hidden=true;$('play').classList.remove('sheeted');window.scrollTo(0,0);btns[+b.dataset.i].f()});
 }
