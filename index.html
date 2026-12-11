@@ -46,6 +46,7 @@ header.bar{display:flex;align-items:center;gap:10px;padding:10px 0 8px}
 .chip{font:600 13px/1 Barlow;padding:6px 9px;border-radius:99px;background:#fbf3d614;white-space:nowrap}
 .lvl{display:flex;flex-direction:column;gap:3px;width:92px;background:none;border:0;padding:6px 0;color:inherit;text-align:left;cursor:pointer}
 .lvlW{position:relative}
+.helpChip{font:800 20px/1 'Barlow Condensed';color:var(--brass);min-width:40px}
 .lvl small::after{content:" ▾";font-size:10px}
 .lvlDrop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:min(300px,calc(100vw - 28px));max-height:72vh;overflow-y:auto;background:var(--panel);border:1px solid var(--brass);border-radius:16px;padding:16px;box-shadow:0 18px 40px #000c;animation:mdIn .2s ease-out}
 .lvlDrop .ldNow{font:800 26px/1 'Barlow Condensed';color:var(--cream)}
@@ -265,7 +266,7 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
   <header class="bar">
     <button class="logo" id="logo" aria-label="TiltProof, back to main menu"><i aria-hidden="true"></i><span>Tilt<b>Proof</b></span></button>
     <button class="chip" id="unit" aria-label="Show amounts in big blinds or dollars" style="border:0">bb</button>
-    <button class="chip" id="snd" aria-label="Sound on or off" style="border:0">🔊</button>
+    <button class="chip helpChip" id="helpBtn" type="button" aria-label="How TiltProof works and how to start playing" style="border:0">?</button>
     <span class="chip" id="streak" title="Streak of Best/Good decisions">0</span>
     <div class="lvlW"><button class="lvl" id="lvlBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lvlDrop"><small id="lvlName">Lv 1 · Fish</small><div class="xp"><i id="xpBar" style="width:0%"></i></div></button>
     <div class="lvlDrop" id="lvlDrop" hidden></div></div>
@@ -317,6 +318,13 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
     <button class="x" id="tX" type="button" aria-label="Close">✕</button>
     <h2>How TiltProof works</h2>
     <p>TiltProof deals you real No Limit Hold'em spots and grades every decision you make, the moment you make it. Build a streak of good decisions, climb the levels and beat your friends on the leaderboard.</p>
+    <h3>Get started in 30 seconds</h3>
+    <ul>
+      <li><b>1. Pick a mode</b> on the home screen: GTO Cash, GTO MTT or Exploit Spots.</li>
+      <li><b>2. Tap Deal me in.</b> You're dealt into a spot with the action already on you.</li>
+      <li><b>3. Choose your play.</b> You get a grade right away, with the reasons. Tap Continue to keep playing the hand.</li>
+      <li><b>4. Keep the streak.</b> Every Best or Good decision adds to it. Tap your level in the top right to see how far you are from the next one.</li>
+    </ul>
     <h3>The three modes</h3>
     <ul>
       <li><b>GTO Cash.</b> 8-handed cash games at 100 or 200 big blinds. Every postflop hand was solved ahead of time by a GTO solver, so you're graded against near-perfect play.</li>
@@ -592,7 +600,7 @@ async function play(id,amt,closes,potTotal){
 }
 async function settle(cb){T.allFolded=true;drawTable();const m=Math.max(shownBet.hBet,shownBet.vBet);if(m){await play(shownBet.hBet<m?'hBet':'vBet',m,true,(T.pot||0));}cb()}
 let AC=null,soundOn=true;
-try{soundOn=localStorage.getItem('ftt:snd')!=='0'}catch(e){}
+soundOn=true;
 function ac(){if(!soundOn)return null;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
 function noiseBuf(a,sec,decay){const len=Math.floor(a.sampleRate*sec),b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(len*decay));return b}
 /* single poker chip drop: bright clay clack with a short ring */
@@ -612,8 +620,7 @@ function flip(){const a=ac();if(!a)return;const t=a.currentTime;
   const n=a.createBufferSource();n.buffer=noiseBuf(a,.16,.5);const hp=a.createBiquadFilter();hp.type='bandpass';hp.frequency.setValueAtTime(1800,t);hp.frequency.exponentialRampToValueAtTime(5200,t+.12);hp.Q.value=.8;
   const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.45,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.16);n.connect(hp).connect(g).connect(a.destination);n.start(t);
   const s2=a.createBufferSource();s2.buffer=noiseBuf(a,.03,.08);const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2600;const g2=a.createGain();g2.gain.value=.6;s2.connect(bp).connect(g2).connect(a.destination);s2.start(t+.15)}
-$('snd').onclick=()=>{soundOn=!soundOn;$('snd').textContent=soundOn?'🔊':'🔈';try{localStorage.setItem('ftt:snd',soundOn?'1':'0')}catch(e){}if(soundOn)chipSound(2)};
-$('snd').textContent=soundOn?'🔊':'🔈';
+
 $('unit').textContent=UNIT==='$'?'$ 1/3':'bb';
 $('unit').onclick=()=>{UNIT=UNIT==='bb'?'$':'bb';$('unit').textContent=UNIT==='$'?'$ 1/3':'bb';try{localStorage.setItem('ftt:unit',UNIT)}catch(e){}if(T&&!$('play').hidden)drawTable()};
 const log=h=>{$('log').innerHTML=h};
@@ -993,7 +1000,7 @@ $('lCodeF').onsubmit=async e=>{e.preventDefault();const token=$('lCode').value.r
   $('lMsg').textContent='';$('lCodeF').hidden=true;$('lCode').value='';hideLand()};
 $('lDemo').onclick=()=>{DEMO=true;DEMO_N=0;setMode('gto');hideLand();$('home').hidden=true;$('play').hidden=false;next()};
 $('deGo').onclick=()=>{$('demoEnd').hidden=true;DEMO=false;showLand('Sign in to start your streak. Your demo hand is saved.');$('lEmail').focus()};
-$('lHelp').onclick=()=>{$('tut').hidden=false;$('tut').scrollTop=0};
+$('lHelp').onclick=$('helpBtn').onclick=()=>{$('tut').hidden=false;$('tut').scrollTop=0};
 $('tX').onclick=$('tGo').onclick=()=>{$('tut').hidden=true};
 
 /* level dropdown */
