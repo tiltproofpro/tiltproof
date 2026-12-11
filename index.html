@@ -84,7 +84,7 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
 .card.back{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 70'%3E%3Cdefs%3E%3Cpattern id='p' width='5' height='5' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'%3E%3Crect width='5' height='5' fill='%23a3121a'/%3E%3Crect width='2.5' height='5' fill='%23ed1f26'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='50' height='70' fill='%230f0f0b'/%3E%3Crect x='3' y='3' width='44' height='64' rx='3' fill='url(%23p)'/%3E%3Crect x='3' y='3' width='44' height='64' rx='3' fill='none' stroke='%23fdc314' stroke-width='1'/%3E%3Ccircle cx='25' cy='35' r='13.5' fill='%230f0f0b' stroke='%23fdc314' stroke-width='1.2'/%3E%3Ctext x='25' y='37.5' text-anchor='middle' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='11' fill='%23fbf3d6'%3ETP%3C/text%3E%3Crect x='16' y='41' width='18' height='4' rx='2' fill='none' stroke='%23fdc314' stroke-width='.9'/%3E%3Ccircle cx='25' cy='43' r='1.4' fill='%23f38420'/%3E%3C/svg%3E") center/100% 100%}
 .card.slot{background:#ffffff10;box-shadow:inset 0 0 0 2px #ffffff22}
 .bet{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;z-index:2}
-.hudline{font:600 13px/1.2 Barlow;color:#0f0f0b;background:var(--org);border-radius:8px;padding:5px 10px;align-self:center;text-align:center}
+.hudline{font:700 16px/1.2 Barlow;color:#0f0f0b;background:var(--org);border-radius:10px;padding:7px 14px;align-self:center;text-align:center}
 #seats{position:absolute;inset:0}
 .st{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;z-index:3}
 .ov{position:relative;padding:3px 8px;border-radius:999px;background:#0f0f0bcc;border:1px solid #fdc31466;text-align:center;line-height:1}
@@ -173,6 +173,21 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
 }
 .acts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding-bottom:10px}
 .acts .act{flex:0 1 calc((100% - 16px)/3)}
+@media(max-width:959px){.play:not(.sheeted) .acts{min-height:188px;align-content:flex-end}}
+.dstreak{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:-4px 0 12px}
+.dstreak .fl{width:26px;height:35px;flex:none}.dstreak b{display:block;font:800 22px/1 'Barlow Condensed';color:var(--org)}.dstreak span{font-size:14px;color:var(--mute)}
+.daily{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 40%,#1d1c15,#0f0f0b 70%);display:flex;align-items:center;justify-content:center;padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px));text-align:center}
+.daily .dIn{width:min(100%,380px);display:flex;flex-direction:column;align-items:center}
+.ring{position:relative;width:min(62vw,240px);aspect-ratio:1}
+.ring svg.r{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring .fg{stroke-dasharray:327;stroke-dashoffset:327;transition:stroke-dashoffset 1.1s cubic-bezier(.5,0,.3,1)}
+.daily.go2 .ring .fg{stroke-dashoffset:0}
+.ring .mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0}
+.ring .mid .fl{width:34%;height:auto}
+.daily.pop .ring .mid{opacity:1;animation:flame 1.1s cubic-bezier(.3,.7,.4,1) both;transform-origin:50% 60%}
+.daily h2{font:800 clamp(40px,12vw,56px)/1 'Barlow Condensed';margin:22px 0 6px;color:var(--cream)}
+.daily p{margin:0 0 22px;color:var(--mute);font-size:17px}
+@media(prefers-reduced-motion:reduce){.ring .fg{transition:none}.daily.pop .ring .mid{animation:none}}
 .act{min-height:54px;border-radius:12px;border:0;background:var(--panel);box-shadow:0 2px 0 #0f0f0b30;font:700 19px/1.05 'Barlow Condensed';padding:6px}
 .act small{display:block;font:500 12px/1.2 Barlow;color:var(--mute)}
 .act.fold{background:#fbf3d6;color:#0f0f0b}.act.fold small{color:#5a5543}.act.agg{background:var(--red);color:#fbe9b0}.act.pas{background:var(--brass);color:#0f0f0b}
@@ -196,7 +211,7 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app" id="app">
   <header class="bar">
     <button class="logo" id="logo" aria-label="TiltProof, back to main menu"><i aria-hidden="true"></i><span>Tilt<b>Proof</b></span></button>
     <button class="chip" id="unit" aria-label="Show amounts in big blinds or dollars" style="border:0">bb</button>
@@ -211,16 +226,17 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
     <div class="modes">
       <button class="mode" id="mGto" aria-pressed="true"><h2>GTO Cash</h2><p>8-max cash, 100 and 200 BB. Hands pre-solved with a postflop solver; you're graded on frequency and EV.</p><span class="meta" id="gtoMeta">Loading library…</span></button>
       <button class="mode" id="mMtt" aria-pressed="false"><h2>GTO MTT</h2><p>Tournament spots from 5 to 50 BB with a big blind ante: push/fold, calling shoves, and solved postflop hands.</p><span class="meta" id="mttMeta">Loading library…</span></button>
-      <button class="mode wide" id="mExp" aria-pressed="false" title="Beta: AI may make mistakes"><svg class="betachip" viewBox="0 0 100 100" role="img" aria-label="Beta"><circle cx="50" cy="50" r="48" fill="#f38420"/><circle cx="50" cy="50" r="48" fill="none" stroke="#c9620d" stroke-width="1.5"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(0 50 50)"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(45 50 50)"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(90 50 50)"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(135 50 50)"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(180 50 50)"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(225 50 50)"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(270 50 50)"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(315 50 50)"/><circle cx="50" cy="50" r="34" fill="none" stroke="#fff" stroke-width="3.2" stroke-dasharray="6.2 5.2"/><circle cx="50" cy="50" r="28.5" fill="#f38420" stroke="#d96a0c" stroke-width="1.5"/><text x="50" y="57.5" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="21" letter-spacing="1" fill="#0f0f0b">BETA</text></svg><h2>Exploit Spots</h2><p>Face a calling station, maniac or nit. Graded on EV vs his tendencies, with his HUD tag shown. <i>Beta: AI may make mistakes.</i></p><span class="meta">Unlimited hands</span></button>
+      <button class="mode wide" id="mExp" aria-pressed="false" title="Beta: AI may make mistakes"><svg class="betachip" viewBox="0 0 100 100" role="img" aria-label="Beta"><circle cx="50" cy="50" r="48" fill="#f38420"/><circle cx="50" cy="50" r="48" fill="none" stroke="#c9620d" stroke-width="1.5"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(0 50 50)"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(45 50 50)"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(90 50 50)"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(135 50 50)"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(180 50 50)"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(225 50 50)"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(270 50 50)"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(315 50 50)"/><circle cx="50" cy="50" r="34" fill="none" stroke="#fff" stroke-width="3.2" stroke-dasharray="6.2 5.2"/><circle cx="50" cy="50" r="28.5" fill="#f38420" stroke="#d96a0c" stroke-width="1.5"/><text x="50" y="57.5" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="21" letter-spacing="1" fill="#0f0f0b">BETA</text></svg><h2>Exploit Spots</h2><p>Face a calling station, maniac or nit. Graded on EV vs his tendencies, with his HUD tag shown. <i>Beta: AI may make mistakes.</i> Exploit hands don't count toward your streak.</p><span class="meta">Unlimited hands</span></button>
     </div>
     <button class="go" id="start">Deal me in</button>
+    <div class="dstreak" id="dStreak" hidden></div>
     </div><div class="homeR">
     <div class="panel"><h3>Your record</h3><div class="stats" id="stats"></div><h3 style="margin-top:16px">Daily accuracy</h3><div class="hist" id="hist"></div><p class="note" id="sync" style="margin-bottom:0"></p></div>
     <div class="panel" id="acct"><h3>Account</h3>
-      <div id="acctOut"><p class="note" style="margin:0 0 10px">Sign in to save your progress to your account and get on the leaderboard. We email you a one-tap sign-in link: no password.</p>
+      <div id="acctOut"><p class="note" style="margin:0 0 10px">Sign in to save your progress to your account and get on the leaderboard. We email you a 6-digit code: no password.</p>
         <form id="loginF" class="frm"><input id="email" type="email" required placeholder="you@email.com" autocomplete="email"><button class="sbtn" type="submit">Email me a code</button></form><p class="note" id="loginMsg" style="margin:8px 0 0"></p>
         <form id="codeF" class="frm" hidden style="margin-top:10px"><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="6-digit code"><button class="sbtn" type="submit">Sign in</button></form></div>
-      <div id="acctIn" hidden><div class="nameShow" id="nameShow" hidden><span>Playing as</span> <b id="nameTxt"></b> <button class="lnk" id="editName" type="button">Change</button></div><div class="frm" id="nameEdit"><input id="dname" maxlength="20" placeholder="Pick a leaderboard name"><button class="sbtn" id="saveName" type="button">Save name</button></div>
+      <div id="acctIn" hidden><div class="nameShow" id="nameShow" hidden><span>Playing as</span> <b id="nameTxt"></b> <button class="lnk" id="editName" type="button">Change</button></div><div class="frm" id="nameEdit"><input id="dname" name="tp-display-name" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="Pick a leaderboard name"><button class="sbtn" id="saveName" type="button">Save name</button></div>
         <p class="note" style="margin:8px 0 0"><span id="whoami"></span> · <a href="#" id="logout" style="color:var(--org)">Sign out</a></p></div>
     </div>
     <div class="panel"><h3>Longest streaks</h3><div class="hof" id="hof"></div></div>
@@ -228,6 +244,7 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
     <p class="note">Grades: <b style="color:var(--best)">Best</b> · <b style="color:var(--good)">Good</b> · <b style="color:var(--mis)">Mistake</b> · <b style="color:var(--blu)">Blunder</b>. GTO postflop uses solver trees with 33/75% flop, 50/100% turn and 33/75/125% river bets. Exploit grading is equity-based and ignores future streets, so treat it as a guide. Progress is saved in this browser.</p>
     </div>
   </section>
+  <div class="daily" id="daily" hidden role="dialog" aria-label="Daily play streak"><div class="dIn"><div class="ring"><svg class="r" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#fbf3d61f" stroke-width="10"/><circle class="fg" cx="60" cy="60" r="52" fill="none" stroke="#f38420" stroke-width="10" stroke-linecap="round"/></svg><div class="mid" id="dFlame"></div></div><h2 id="dTitle">1-day streak</h2><p id="dSub"></p><button class="go" id="dGo">Let's play some cards</button></div></div>
   <section class="play" id="play" hidden>
     <div class="hudline" id="vHud" hidden></div>
     <div class="table" id="tbl">
@@ -253,6 +270,7 @@ const POS=['UTG','UTG+1','LJ','HJ','CO','BTN','SB','BB'],POST=['SB','BB','UTG','
 const GR={Best:'var(--best)',Good:'var(--good)',Mistake:'var(--mis)',Blunder:'var(--blu)'};
 const PTS={Best:10,Good:5,Mistake:1,Blunder:0};
 const FLM='<svg class="fl" style="width:14px;height:19px;vertical-align:-3px;margin-right:3px" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 1c1 7 8 10 8 19a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 5 3 5-1-6 1-11 1-16z" fill="#ed1f26"/><path d="M12 9c1 5 6 7 6 12a6 6 0 0 1-12 0c0-3 1.5-4.5 3-6 0 2 1 3.5 2.5 3.5-.5-4 .5-6.5.5-9.5z" fill="#f38420"/><path d="M12 17c.6 2.5 3.5 3.5 3.5 6a3.5 3.5 0 0 1-7 0c0-1.6.8-2.6 1.6-3.3 0 1 .6 1.8 1.4 1.8-.3-1.8.2-3 .5-4.5z" fill="#fdc314"/></svg>';
+const FLMB=FLM.replace(/ style="[^"]*"/,'');
 const LV=[[0,'Fish'],[500,'Calling Station'],[1600,'Weekend Warrior'],[3800,'Reg'],[7500,'Grinder'],[13500,'Shark'],[23000,'Crusher'],[38000,'High Roller'],[60000,'Felt Legend'],[90000,'TiltProof']];
 /* streak multiplier: +10% XP per decision in the streak, up to 3x */
 const xpMult=st=>Math.min(3,1+.1*st);
@@ -265,17 +283,37 @@ function MS(x,d){return (x>=0?'+':'−')+M(Math.abs(x),UNIT==='$'?0:d)}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 /* ---------- saved state ---------- */
-let save={xp:0,streak:0,best:0,n:0,g:{Best:0,Good:0,Mistake:0,Blunder:0},cats:{},played:[],hist:[]};
+const FRESH=()=>({xp:0,streak:0,best:0,n:0,g:{Best:0,Good:0,Mistake:0,Blunder:0},cats:{},played:[],hist:[]});
+let save=FRESH();
 try{const s=JSON.parse(localStorage.getItem('ftt:v1'));if(s)save=Object.assign(save,s)}catch(e){}
 let cloudT=null,cloudState='local';
 const persist=()=>{save.u=Date.now();try{localStorage.setItem('ftt:v1',JSON.stringify(save))}catch(e){}clearTimeout(cloudT);cloudT=window.setTimeout(pushCloud,1500)};
 async function pushCloud(){try{const d=await dbu();if(!d)return;const {error}=await SB.from('saves').upsert({user_id:d.id,data:save,updated_at:new Date().toISOString()});cloudState=error?'local':'cloud';renderSync();if(!error)pushLb()}catch(e){cloudState='local';renderSync()}}
 async function pullCloud(){try{const d=await dbu();if(!d){renderSync();return}const {data}=await SB.from('saves').select('data').eq('user_id',d.id).maybeSingle();
-  if(data&&data.data){const c=data.data;
+  const c=data&&data.data?data.data:null,ld=save.days;let fresh=false;
+  if(save.uid!==d.id){/* this device's save belongs to another account (or an old save): never carry it over */
+    const guest=!save.uid&&!save.name;
+    if(c){const played=guest?[...new Set([...(c.played||[]),...save.played])]:(c.played||[]);save=Object.assign(FRESH(),c,{played});if(guest)save.days=mergeDays(ld,c.days)}
+    else if(guest){delete save.name}
+    else{save=FRESH();fresh=true}
+  }else if(c){
     if((c.n||0)>save.n){const played=[...new Set([...(c.played||[]),...save.played])];save=Object.assign(save,c,{played});}
     else{save.played=[...new Set([...(c.played||[]),...save.played])];if(!save.name&&c.name)save.name=c.name}
-    try{localStorage.setItem('ftt:v1',JSON.stringify(save))}catch(e){}}
-  await pushCloud();renderHome();renderAcct()}catch(e){renderSync()}}
+    save.days=mergeDays(ld,c.days)}
+  save.uid=d.id;
+  try{localStorage.setItem('ftt:v1',JSON.stringify(save))}catch(e){}
+  await pushCloud();renderBar();renderHome();renderAcct();if(!save.name)toast('Welcome! Pick a leaderboard name to get on the board.');dailyTick()}catch(e){renderSync()}}
+const dayStr=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+const prevDay=s_=>{const [y,m,dd]=s_.split('-').map(Number);return dayStr(new Date(y,m-1,dd-1))};
+function mergeDays(a,b){if(!a||!a.last)return b;if(!b||!b.last)return a;const [hi,lo]=a.last>=b.last?[a,b]:[b,a];const out=Object.assign({},hi);if(lo.last===hi.last)out.n=Math.max(hi.n||0,lo.n||0);else if(lo.last===prevDay(hi.last))out.n=Math.max(hi.n||0,(lo.n||0)+1);out.best=Math.max(out.n||0,a.best||0,b.best||0);return out}
+function dailyTick(){const today=dayStr(new Date()),d=save.days||{};if(d.last===today){renderDaily();return}
+  d.n=d.last===prevDay(today)?(d.n||0)+1:1;d.best=Math.max(d.best||0,d.n);d.last=today;save.days=d;persist();renderDaily();showDaily()}
+function renderDaily(){const d=save.days,el=$('dStreak');if(!d||!d.n){el.hidden=true;return}const n=d.n;el.hidden=false;
+  el.innerHTML=FLMB+`<div><b>${n}-day play streak</b><span>You've played ${n} ${n===1?'day':'days in a row'}.${n===1?' Come back tomorrow to start a streak.':''}</span></div>`}
+function showDaily(){const n=save.days.n,el=$('daily');$('dTitle').textContent=n+'-day streak';$('dSub').textContent=n===1?"Day one. Come back tomorrow to keep it going.":`You've played ${n} days in a row.`;
+  $('dFlame').innerHTML=FLMB;el.classList.remove('go2','pop');el.hidden=false;void el.offsetWidth;
+  window.setTimeout(()=>el.classList.add('go2'),250);window.setTimeout(()=>{el.classList.add('pop');chipSound&&chipSound(3)},1400)}
+$('dGo').onclick=()=>{$('daily').hidden=true};
 function renderSync(){const el=$('sync');if(el)el.textContent=cloudState==='cloud'?'Saved to your account. Picks up on any device you sign in on.':(USER&&!save.name?'Pick a leaderboard name above to show up on the board.':'Saved on this device only. Sign in to keep it on your account.')}
 /* session log: one entry per sitting */
 let curSess=null;
@@ -347,17 +385,17 @@ function renderHome(){
 }
 function record(grade,cat){
   save.n++;save.g[grade]++;sess.n++;
-  const ok=grade==='Best'||grade==='Good';if(ok){sess.ok++;save.streak++;save.best=Math.max(save.best,save.streak)}else save.streak=0;
-  const mult=ok?xpMult(save.streak-1):1,gain=Math.round(PTS[grade]*mult);save.xp+=gain;lastXP={gain,mult};
+  const ok=grade==='Best'||grade==='Good',counts=mode!=='exp';if(ok)sess.ok++;if(counts){if(ok){save.streak++;save.best=Math.max(save.best,save.streak)}else save.streak=0}
+  const mult=ok&&counts?xpMult(save.streak-1):1,gain=Math.round(PTS[grade]*mult);save.xp+=gain;lastXP={gain,mult,exp:!counts};
   sessTick(ok);curSess.xp+=gain;
   const c=save.cats[cat]||(save.cats[cat]={n:0,ok:0});c.n++;if(ok)c.ok++;
-  if(ok&&save.streak===save.best)reportStreak();
+  if(ok&&counts&&save.streak===save.best)reportStreak();
   const before=level().i;persist();renderBar();if(level().i>before)toast('Level up: '+level().name);
 }
 function sheet(grade,title,why,rows,btns){
   {const d=animUntil-Date.now();if(d>0)return setTimeout(()=>sheet(grade,title,why,rows,btns),d)}
   const g=GR[grade]||'var(--brass)';$('sheetIn').style.setProperty('--g',g);
-  $('sheetIn').innerHTML=`<div class="grade">${esc(grade)}${grade==='Best'&&save.streak>0?`<span class="flame"><svg class="fl" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 1c1 7 8 10 8 19a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 5 3 5-1-6 1-11 1-16z" fill="#ed1f26"/><path d="M12 9c1 5 6 7 6 12a6 6 0 0 1-12 0c0-3 1.5-4.5 3-6 0 2 1 3.5 2.5 3.5-.5-4 .5-6.5.5-9.5z" fill="#f38420"/><path d="M12 17c.6 2.5 3.5 3.5 3.5 6a3.5 3.5 0 0 1-7 0c0-1.6.8-2.6 1.6-3.3 0 1 .6 1.8 1.4 1.8-.3-1.8.2-3 .5-4.5z" fill="#fdc314"/></svg>${save.streak}</span>`:''}</div><div style="font-weight:600">${esc(title)}</div>${lastXP&&GR[grade]?`<div class="xpg">+${lastXP.gain} XP${lastXP.mult>1?` · ${lastXP.mult.toFixed(1)}x streak bonus`:''}</div>`:''}<p class="why">${why}</p>${rows.map(r=>`<div class="fq ${r.you?'you':''}"><span>${esc(r.l)}</span><span class="m"><i style="width:${Math.max(0,Math.min(100,r.w))}%"></i></span><span>${esc(r.v)}</span></div>`).join('')}<div class="row">${btns.map((b,i)=>`<button class="${b.sec?'sec':''}" data-i="${i}">${esc(b.t)}</button>`).join('')}</div>`;
+  $('sheetIn').innerHTML=`<div class="grade">${esc(grade)}${grade==='Best'&&save.streak>0&&!(lastXP&&lastXP.exp)?`<span class="flame"><svg class="fl" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 1c1 7 8 10 8 19a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 5 3 5-1-6 1-11 1-16z" fill="#ed1f26"/><path d="M12 9c1 5 6 7 6 12a6 6 0 0 1-12 0c0-3 1.5-4.5 3-6 0 2 1 3.5 2.5 3.5-.5-4 .5-6.5.5-9.5z" fill="#f38420"/><path d="M12 17c.6 2.5 3.5 3.5 3.5 6a3.5 3.5 0 0 1-7 0c0-1.6.8-2.6 1.6-3.3 0 1 .6 1.8 1.4 1.8-.3-1.8.2-3 .5-4.5z" fill="#fdc314"/></svg>${save.streak}</span>`:''}</div><div style="font-weight:600">${esc(title)}</div>${lastXP&&GR[grade]?`<div class="xpg">+${lastXP.gain} XP${lastXP.mult>1?` · ${lastXP.mult.toFixed(1)}x streak bonus`:''}${lastXP.exp?' · Exploit hands don\'t count toward your streak':''}</div>`:''}<p class="why">${why}</p>${rows.map(r=>`<div class="fq ${r.you?'you':''}"><span>${esc(r.l)}</span><span class="m"><i style="width:${Math.max(0,Math.min(100,r.w))}%"></i></span><span>${esc(r.v)}</span></div>`).join('')}<div class="row">${btns.map((b,i)=>`<button class="${b.sec?'sec':''}" data-i="${i}">${esc(b.t)}</button>`).join('')}</div>`;
   $('sheet').hidden=false;$('play').classList.add('sheeted');requestAnimationFrame(()=>$('sheet').scrollIntoView({block:'end',behavior:'smooth'}));
   $('sheetIn').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('sheet').hidden=true;$('play').classList.remove('sheeted');window.scrollTo(0,0);btns[+b.dataset.i].f()});
 }
@@ -381,8 +419,13 @@ function pfLimit(){if(T.allFolded||T.shown>0)return 99;const P_=TPOS();let L=P_.
 const minisAmt=()=>{if(!T)return 0;const L=pfLimit();return ['SB','BB'].filter(p=>p!==T.hero&&p!==T.vil&&TPOS().indexOf(p)>=L).reduce((a,p)=>a+blindOf(p),0)};
 function slotOf(p){const R_=TRING();return (R_.indexOf(p)-R_.indexOf(T.hero)+R_.length)%R_.length}
 let animUntil=0;const afterAnim=ms=>ms+Math.max(0,animUntil-Date.now());
+function fitTable(){const t=$('tbl');if(innerWidth>=960||$('play').hidden){t.style.height='';t.style.maxHeight='';return}
+  const top=t.getBoundingClientRect().top+scrollY,sb=parseFloat(getComputedStyle($('app')).paddingBottom)||16;
+  const h=innerHeight-top-6-8-44-8-188-sb;t.style.maxHeight='none';t.style.height=Math.max(270,Math.round(h))+'px'}
+let rzT=null;addEventListener('resize',()=>{clearTimeout(rzT);rzT=window.setTimeout(()=>{if(T&&!$('play').hidden){fitTable();drawTable()}},150)});
 function drawTable(){
   if(T.X&&T.st){T.hBet=T.hb;T.vBet=T.vb}
+  $('vHud').hidden=!T.hud;$('vHud').textContent=T.hud?`${T.vil}: ${T.hud}`:'';fitTable();
   const L=pfLimit(),tbl=$('tbl'),W=tbl.clientWidth,H=tbl.clientHeight,b=T.board.slice(0,T.shown);
   WIDE=W/H>1.2;tbl.classList.toggle('wide',WIDE);SLOT=T.nine?(WIDE?SLOT9_W:SLOT9_T):(WIDE?SLOT_W:SLOT_T);BETS=T.nine?(WIDE?BETS9_W:BETS9_T):(WIDE?BETS_W:BETS_T);
   $('seats').innerHTML=TPOS().map(p=>{let [x,y]=SLOT[slotOf(p)];const me=p===T.hero,vil=p===T.vil;if(vil&&!WIDE&&y>38&&y<55)y=31;let cls='st',inner;
@@ -673,7 +716,7 @@ async function reportProgress(){pushLb()}
 async function renderHof(){
   const el=$('hof');el.innerHTML=`<span class="n">–</span><span class="me">You</span><span class="s">${FLM}${save.best}</span>`;
   try{const {data,error}=await SB.from('leaderboard').select('user_id,name,best').gt('best',0).order('best',{ascending:false}).limit(15);if(error||!data||!data.length)return;
-    el.innerHTML='';data.forEach((r,k)=>{const n=document.createElement('span');n.className='n';n.textContent=k+1;const nm=document.createElement('span');nm.textContent=r.name||'Player';if(USER&&r.user_id===USER.id){nm.className='me';nm.textContent+=' (you)'}const st=document.createElement('span');st.className='s';st.innerHTML=FLM;st.append(String(r.best));el.append(n,nm,st)});
+    el.innerHTML='';data.forEach((r,k)=>{const n=document.createElement('span');n.className='n';n.textContent=k+1;const nm=document.createElement('span');nm.textContent=r.name||'Player';if(USER&&r.user_id===USER.id)nm.className='me';const st=document.createElement('span');st.className='s';st.innerHTML=FLM;st.append(String(r.best));el.append(n,nm,st)});
   }catch(e){}
 }
 let editingName=false;
@@ -688,7 +731,7 @@ $('codeF').onsubmit=async e=>{e.preventDefault();const token=$('code').value.rep
   $('loginMsg').textContent=error?('That code did not work: '+error.message):'';if(!error){$('codeF').hidden=true;$('code').value=''}};
 $('saveName').onclick=async()=>{const v=$('dname').value.trim().slice(0,20);if(!v)return;save.name=v;editingName=false;persist();renderAcct();await pushLb();toast('Name saved');renderHof()};
 $('dname').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('saveName').click()}};
-$('logout').onclick=async e=>{e.preventDefault();await SB.auth.signOut();USER=null;renderAcct()};
+$('logout').onclick=async e=>{e.preventDefault();await SB.auth.signOut();USER=null;save=FRESH();editingName=false;try{localStorage.setItem('ftt:v1',JSON.stringify(save))}catch(e){}renderBar();renderHome();renderAcct();renderHof();renderDaily()};
 /* ---------- Exploit mode ---------- */
 const TYPES={
   station:{tag:'Calling station · VPIP 52 / PFR 6 / AF 0.8',bet:.5,first:x=>x.s>=.78?.55:x.s>=.6?.15:.04,face:(x,r,st)=>{const thr=Math.min(.62,(st===3?.38:.24)+.3*Math.max(0,r-.5));const go=x.s>=thr||(x.draw&&r<=.8);const cg=x.s>=.88?(r>.75?.9:.95):r>.75?(x.s>=.75?.4:.22):r>.64?(x.s>=.75?.72:.5):.92;return {r:x.s>=.93?.3:0,c:go?(x.s>=.93?.7:cg):.12,f:go?(x.s>=.93?0:1-cg):.88}}},
@@ -832,7 +875,7 @@ $('logo').onclick=goHome;
 $('mGto').onclick=()=>setMode('gto');$('mMtt').onclick=()=>setMode('mtt');$('mExp').onclick=()=>setMode('exp');
 $('start').onclick=()=>{$('home').hidden=true;$('play').hidden=false;next()};
 try{const m=localStorage.getItem('ftt:mode');if(m)setMode(m)}catch(e){}
-renderHome();loadManifest();dbu().then(u=>{renderAcct();if(u)pullCloud()});
+renderHome();loadManifest();dbu().then(async u=>{renderAcct();if(u)await Promise.race([pullCloud(),new Promise(r=>window.setTimeout(r,3000))]);dailyTick()});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
