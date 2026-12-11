@@ -1077,7 +1077,7 @@ $('codeF').onsubmit=async e=>{e.preventDefault();const token=$('code').value.rep
   $('loginMsg').textContent=error?('That code did not work: '+error.message):'';if(!error){$('codeF').hidden=true;$('code').value=''}};
 $('saveName').onclick=async()=>{const v=$('dname').value.trim().slice(0,20);if(!v)return;save.name=v;editingName=false;persist();renderAcct();await pushLb();toast('Name saved');renderHof()};
 $('dname').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('saveName').click()}};
-$('logout').onclick=async e=>{e.preventDefault();await SB.auth.signOut();USER=null;save=FRESH();editingName=false;try{localStorage.setItem('ftt:v1',JSON.stringify(save))}catch(e){}renderBar();renderHome();renderAcct();renderHof();renderDaily()};
+$('logout').onclick=async e=>{e.preventDefault();await SB.auth.signOut();USER=null;save=FRESH();editingName=false;try{localStorage.setItem('ftt:v1',JSON.stringify(save))}catch(e){}renderBar();renderHome();renderAcct();renderHof();renderDaily();sdOpen(false,true);goHome()};
 /* ---------- Exploit mode ---------- */
 const TYPES={
   station:{tag:'Calling station · VPIP 52 / PFR 6 / AF 0.8',bet:.5,first:x=>x.s>=.78?.55:x.s>=.6?.15:.04,face:(x,r,st)=>{const thr=Math.min(.62,(st===3?.38:.24)+.3*Math.max(0,r-.5));const go=x.s>=thr||(x.draw&&r<=.8);const cg=x.s>=.88?(r>.75?.9:.95):r>.75?(x.s>=.75?.4:.22):r>.64?(x.s>=.75?.72:.5):.92;return {r:x.s>=.93?.3:0,c:go?(x.s>=.93?.7:cg):.12,f:go?(x.s>=.93?0:1-cg):.88}}},
@@ -1259,6 +1259,8 @@ const SD=$('sd'),SCR=$('sdScrim');let sdIsOpen=false,sdT=null;
 const sdW=()=>SD.offsetWidth||300;
 /* run fn once the home screen is clear of popups (gives up after ~30s) */
 function whenHome(fn){let k=0,r=0;const iv=setInterval(()=>{if(++k>75){clearInterval(iv);return}if(!homeReady()||sdIsOpen){r=0;return}if(++r>=3){clearInterval(iv);fn()}},400)}
+/* Settings can open from any screen, including mid-hand, unless a full-screen overlay is up */
+function canOpenSd(){return $('land').hidden&&$('daily').hidden&&$('tut').hidden&&$('demoEnd').hidden&&$('crop').hidden}
 function homeReady(){return !$('home').hidden&&$('land').hidden&&$('play').hidden&&$('daily').hidden&&$('tut').hidden&&$('demoEnd').hidden}
 function sdPos(x){const w=sdW();x=Math.max(0,Math.min(w,x));SD.style.transform=`translateX(${x-w}px)`;SCR.hidden=false;SCR.style.opacity=(x/w*.55).toFixed(3)}
 function sdOpen(o,instant){clearTimeout(sdT);sdIsOpen=o;SD.classList.remove('drag','peek');SD.style.transform='';
@@ -1268,7 +1270,7 @@ function sdOpen(o,instant){clearTimeout(sdT);sdIsOpen=o;SD.classList.remove('dra
 /* edge swipe: start within 28px of the left edge on the home screen; drag the drawer with the finger */
 let g=null;const EDGE=28;
 function gStart(x,y){if(sdIsOpen){g={x0:x,y0:y,t0:Date.now(),open:true,on:false};return}
-  if(x>EDGE||!homeReady())return;g={x0:x,y0:y,t0:Date.now(),open:false,on:false}}
+  if(x>EDGE||!canOpenSd())return;g={x0:x,y0:y,t0:Date.now(),open:false,on:false}}
 function gMove(x,y,e){if(!g)return;const dx=x-g.x0,dy=y-g.y0;
   if(!g.on){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){g=null;return}
     if(Math.abs(dx)<8||(g.open&&dx>0&&!e.target.closest('.sd')))return;g.on=true;SD.classList.remove('peek');SD.classList.add('drag')}
@@ -1283,7 +1285,7 @@ document.addEventListener('mousedown',e=>{if(e.button===0)gStart(e.clientX,e.cli
 document.addEventListener('mousemove',e=>{if(g)gMove(e.clientX,e.clientY,e)});
 document.addEventListener('mouseup',gEnd);
 SCR.addEventListener('click',()=>sdOpen(false));$('sdX').onclick=()=>sdOpen(false);
-$('sdSkip').onclick=()=>{if(homeReady())sdOpen(true)};
+$('sdSkip').onclick=()=>{if(canOpenSd())sdOpen(true)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sdIsOpen)sdOpen(false)});
 /* controls */
 const segs={setTheme:'theme',setFelt:'felt',setBack:'back',setDeck:'deck',setMotion:'motion'};

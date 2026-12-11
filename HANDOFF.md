@@ -61,7 +61,7 @@ Live at https://tilt-proof.pro. This repo (tiltproofpro/tiltproof, branch `main`
   - `T.frozen` freezes the display once the hand ends.
 
 ## Settings drawer
-- Opens by swiping from the left edge (first 28px) on the home screen only (`homeReady()`), or with mouse drag / the hidden focusable "Settings" button. Close by swiping left, tapping the scrim, ✕ or Escape.
+- Opens by swiping from the left edge (first 28px) on any screen, mid-hand included, unless a full-screen overlay is up (`canOpenSd()`), or with mouse drag / the hidden focusable "Settings" button. Close by swiping left, tapping the scrim, ✕ or Escape.
 - First-open hint: the drawer edge bounces in (`.sd.peek`) on each launch until the player opens it once (`ftt:sdSeen`).
 - Contents: Account (profile photo, leaderboard name, sign in/out), Dark/Light theme (`html[data-theme=light]` overrides near the end of the CSS, applied before first paint by an inline script in the head), table felt and card backs (green, blue, red, black, yellow), 2/4-color deck, reduced animations, master volume (`OUT()` gain node), play through silent switch (`navigator.audioSession`, only shown where supported), bb/$ units, daily popup toggle, link to the guide.
 - Device settings live in `localStorage['ftt:set']` (`SET`, `applySet()`). The photo lives in the synced save: `save.pic` (160px) and `save.picS` (64px, sent to the leaderboard). Photos go through a circular cropper (`crOpen`).
