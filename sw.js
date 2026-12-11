@@ -1,5 +1,5 @@
 /* TiltProof offline cache: app shell and solved hands are cached; the page and hand list refresh when online. */
-const V = 'tiltproof-v32';
+const V = 'tiltproof-v34';
 const SHELL = ['./', 'index.html', 'vendor/supabase.js', 'charts.json', 'manifest.json', 'app.webmanifest', 'icons/icon-192.png', 'fonts/barlow-condensed-latin-800-normal.woff2', 'fonts/barlow-condensed-latin-700-normal.woff2', 'fonts/barlow-latin-400-normal.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

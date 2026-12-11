@@ -549,15 +549,26 @@ function placeEl(el,r,obs,T4){if(obs.every(o=>!hitR(r,o)))return true;const d=sp
 function layoutGuard(){const B=boardBox();if(!B)return;const tbl=$('tbl'),T4=R4(tbl.getBoundingClientRect()),pot=R4($('pot').getBoundingClientRect()),
     me=$('seats').querySelector('.st.me'),vs=$('seats').querySelector('.st.vil');
   const meR=me?pad(R4(me.getBoundingClientRect()),6):null;
-  if(vs){const obs=[pad(B,8),pad(pot,6)];if(meR)obs.push(meR);
-    if(!placeEl(vs,R4(vs.getBoundingClientRect()),obs,T4)){vs.classList.add('tight');placeEl(vs,R4(vs.getBoundingClientRect()),obs,T4)}}
+  if(vs&&me){const meRaw=R4(me.getBoundingClientRect());let ok=false;
+    for(const [pb,pp,ph,tg] of [[8,6,6,0],[8,6,6,1],[3,2,2,1],[0,0,0,1]]){if(tg)vs.classList.add('tight');const obs=[pad(B,pb),pad(pot,pp),pad(meRaw,ph)];
+      if(placeEl(vs,R4(vs.getBoundingClientRect()),obs,T4)){ok=true;break}}}
   const vsR=vs?pad(R4(vs.getBoundingClientRect()),4):null;
   $('seats').querySelectorAll('.st:not(.vil):not(.me)').forEach(e=>{const obs=[pad(B,6)];if(meR)obs.push(meR);if(vsR)obs.push(vsR);placeEl(e,R4(e.getBoundingClientRect()),obs,T4)});
   const seatR=[...$('seats').querySelectorAll('.st')].map(e=>pad(R4(e.getBoundingClientRect()),3)),placed=[];
-  ['vBet','hBet'].forEach(id=>{const el=$(id);el.classList.remove('small');const cx=T4.l+el.offsetLeft,cy=T4.t+el.offsetTop,r={l:cx-36,r:cx+36,t:cy-31,b:cy+31},obs=[pad(B,6),pad(pot,4),...seatR,...placed];
-    let x=el.offsetLeft,y=el.offsetTop;if(!obs.every(o=>!hitR(r,o))){let d=spot(r,obs,T4);if(!d){const r2={l:cx-28,r:cx+28,t:cy-26,b:cy+26};d=spot(r2,[B,pot,...seatR.map(o=>pad(o,-3)),...placed],T4);if(d)el.classList.add('small')}if(d){x+=d[0];y+=d[1];el.style.left=x+'px';el.style.top=y+'px';
-      el.style.setProperty('--dx',((T4.r-T4.l)*.5-x)+'px');el.style.setProperty('--dy',((T4.b-T4.t)*.52-y)+'px')}}
-    placed.push({l:T4.l+x-36,r:T4.l+x+36,t:T4.t+y-31,b:T4.t+y+31})})}
+  const moved=vs&&(vs.style.top.endsWith('px')||vs.style.left.endsWith('px'));
+  ['vBet','hBet'].forEach(id=>{const el=$(id);el.classList.remove('small');const owner=id==='vBet'?vs:me,W2=30,H2=26;
+    const box=(x,y,w,h)=>({l:T4.l+x-w,r:T4.l+x+w,t:T4.t+y-h,b:T4.t+y+h});
+    const obs=[pad(B,6),pad(pot,4),...seatR,...placed];let x=el.offsetLeft,y=el.offsetTop;
+    const clear=(x,y,w,h)=>{const r=box(x,y,w,h);return r.l>=T4.l+2&&r.r<=T4.r-2&&r.t>=T4.t+2&&r.b<=T4.b-2&&obs.every(o=>!hitR(r,o))};
+    {
+      /* slide the chips along the line from the player's seat toward the middle of the table, so they always sit in front of him */
+      const ov=owner;let best=null;
+      if(ov){const o=ov.getBoundingClientRect(),ox=(o.left+o.right)/2-T4.l,oy=(o.top+o.bottom)/2-T4.t,cx=(T4.r-T4.l)*.5,cy=(T4.b-T4.t)*.5,len=Math.hypot(cx-ox,cy-oy)||1,nx=-(cy-oy)/len,ny=(cx-ox)/len;
+        for(const [w,h] of [[W2,H2],[25,22]]){const o2=ov.getBoundingClientRect(),qm=Math.max(o2.width,o2.height)/2+40,qs=[0];for(let q=12;q<=qm;q+=12)qs.push(q,-q);for(const q of qs){for(let t=.04;t<=.75;t+=.03){const px=ox+(cx-ox)*t+nx*q,py=oy+(cy-oy)*t+ny*q;if(clear(px,py,w,h)){best=[px,py,w<W2];break}}if(best)break}if(best)break}}
+      if(!best){const cx=T4.l+x,cy=T4.t+y,d=spot({l:cx-28,r:cx+28,t:cy-26,b:cy+26},[B,pot,...seatR.map(o=>pad(o,-3)),...placed],T4);if(d)best=[x+d[0],y+d[1],true]}
+      if(best){x=best[0];y=best[1];if(best[2])el.classList.add('small');el.style.left=x+'px';el.style.top=y+'px';
+        el.style.setProperty('--dx',((T4.r-T4.l)*.5-x)+'px');el.style.setProperty('--dy',((T4.b-T4.t)*.52-y)+'px')}}
+    placed.push(box(x,y,W2,H2))})}
 function fixVil(){}function clearBoard(){}
 function drawTable(){
   if(T.X&&T.st){T.hBet=T.hb;T.vBet=T.vb}
