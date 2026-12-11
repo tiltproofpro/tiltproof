@@ -314,6 +314,14 @@ html.rm .sd.peek{animation:sdPeekR 1.8s ease-in-out 1!important;animation-durati
 .tg::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--cream);transition:transform .2s}
 .tg[aria-checked=true]{background:var(--best)}.tg[aria-checked=true]::after{transform:translateX(20px)}
 .sd input[type=range]{width:100%;accent-color:var(--brass);height:28px;margin:0}
+.sdAcct{background:#0f0f0b80;border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.sdAcct h3{margin:0 0 10px}.sdAcct .frm input{flex-basis:140px}
+.pfp{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.pfpImg{position:relative;flex:none;width:76px;height:76px;border-radius:50%;border:2px solid var(--brass);background:var(--felt);padding:0;overflow:visible}
+.pfpImg img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.pfpImg span{display:grid;place-items:center;width:100%;height:100%;font:800 34px/1 'Barlow Condensed';color:var(--cream)}
+.pfpImg i{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:var(--brass);color:#0f0f0b;display:grid;place-items:center;font:800 20px/1 Barlow;font-style:normal;border:2px solid var(--panel)}
+.pfpAct{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.pfpAct .lnk{margin:0;padding:4px 0}
 .sdLink{display:flex;width:100%;align-items:center;justify-content:space-between;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 0;font:600 16px Barlow;color:var(--cream);text-align:left}
 .sdLink::after{content:"›";color:var(--brass);font-size:22px;line-height:1}
 .sdFoot{margin-top:18px;font-size:12px;color:var(--mute)}
@@ -345,13 +353,6 @@ html.rm .sd.peek{animation:sdPeekR 1.8s ease-in-out 1!important;animation-durati
     <div class="panel"><h3>Your record</h3><div class="stats" id="stats"></div><h3 style="margin-top:16px">Daily accuracy</h3><div class="hist" id="hist"></div><p class="note" id="sync" style="margin-bottom:0"></p></div>
     <div class="panel"><h3>Biggest leaks</h3><div id="leaks"></div></div>
     <p class="note">Grades: <b style="color:var(--best)">Best</b> · <b style="color:var(--good)">Good</b> · <b style="color:var(--mis)">Mistake</b> · <b style="color:var(--blu)">Blunder</b>. GTO postflop uses solver trees with 33/75% flop, 50/100% turn and 33/75/125% river bets. Exploit grading is equity-based and ignores future streets, so treat it as a guide. Progress is saved in this browser.</p>
-    <div class="panel" id="acct"><h3>Account</h3>
-      <div id="acctOut"><p class="note" style="margin:0 0 10px">Sign in to save your progress to your account and get on the leaderboard. We email you a 6-digit code: no password.</p>
-        <form id="loginF" class="frm"><input id="email" type="email" required placeholder="you@email.com" autocomplete="email"><button class="sbtn" type="submit">Email me a code</button></form><p class="note" id="loginMsg" style="margin:8px 0 0"></p>
-        <form id="codeF" class="frm" hidden style="margin-top:10px"><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="6-digit code"><button class="sbtn" type="submit">Sign in</button></form></div>
-      <div id="acctIn" hidden><div class="nameShow" id="nameShow" hidden><span>Playing as</span> <b id="nameTxt"></b> <button class="lnk" id="editName" type="button">Change</button></div><div class="frm" id="nameEdit"><input id="dname" name="tp-display-name" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="Pick a leaderboard name"><button class="sbtn" id="saveName" type="button">Save name</button></div>
-        <p class="note" style="margin:8px 0 0"><span id="whoami"></span> · <a href="#" id="logout" style="color:var(--org)">Sign out</a></p></div>
-    </div>
     </div>
   </section>
   <button class="sdSkip" id="sdSkip" type="button">Settings</button>
@@ -359,6 +360,13 @@ html.rm .sd.peek{animation:sdPeekR 1.8s ease-in-out 1!important;animation-durati
   <aside class="sd" id="sd" aria-label="Settings" aria-hidden="true" inert>
     <div class="sdIn">
       <div class="sdHead"><h2>Settings</h2><button class="x" id="sdX" type="button" aria-label="Close settings">✕</button></div>
+      <div class="sdAcct" id="acct"><h3>Account</h3>
+      <div id="acctOut"><p class="note" style="margin:0 0 10px">Sign in to save your progress to your account and get on the leaderboard. We email you a 6-digit code: no password.</p>
+        <form id="loginF" class="frm"><input id="email" type="email" required placeholder="you@email.com" autocomplete="email"><button class="sbtn" type="submit">Email me a code</button></form><p class="note" id="loginMsg" style="margin:8px 0 0"></p>
+        <form id="codeF" class="frm" hidden style="margin-top:10px"><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="6-digit code"><button class="sbtn" type="submit">Sign in</button></form></div>
+      <div id="acctIn" hidden><div class="pfp"><button class="pfpImg" id="pfpBtn" type="button" aria-label="Change profile picture"><img id="pfpImg" alt="" hidden><span id="pfpIni" aria-hidden="true">?</span><i aria-hidden="true">+</i></button><div class="pfpAct"><button class="sbtn" id="pfpPick" type="button">Add photo</button><button class="lnk" id="pfpDel" type="button" hidden>Remove</button><input type="file" id="pfpFile" accept="image/*" hidden></div></div><div class="nameShow" id="nameShow" hidden><span>Playing as</span> <b id="nameTxt"></b> <button class="lnk" id="editName" type="button">Change</button></div><div class="frm" id="nameEdit"><input id="dname" name="tp-display-name" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="Pick a leaderboard name"><button class="sbtn" id="saveName" type="button">Save name</button></div>
+        <p class="note" style="margin:8px 0 0"><span id="whoami"></span> · <a href="#" id="logout" style="color:var(--org)">Sign out</a></p></div>
+    </div>
       <h3>Appearance</h3>
       <div class="sdRow"><span>Table felt</span><div class="swatches" id="setFelt">
         <button type="button" data-v="green" aria-label="Green felt" style="--a:#2b8a59;--b:#145034"></button>
@@ -382,8 +390,7 @@ html.rm .sd.peek{animation:sdPeekR 1.8s ease-in-out 1!important;animation-durati
       <div class="sdRow"><span>Daily streak popup<small>The "Day N" screen on your first open each day</small></span><button class="tg" id="setDaily" type="button" role="switch" aria-checked="true" aria-label="Show the daily streak popup"></button></div>
       <h3>More</h3>
       <button class="sdLink" id="sdHelp" type="button">How TiltProof works</button>
-      <button class="sdLink" id="sdAcct" type="button">Account</button>
-      <p class="sdFoot">Settings are saved on this device.</p>
+      <p class="sdFoot">Settings are saved on this device. Your photo and name sync with your account.</p>
     </div>
   </aside>
   <section class="land" id="land" aria-label="Welcome to TiltProof" hidden>
@@ -508,7 +515,7 @@ async function pullCloud(){try{const d=await dbu();if(!d){renderSync();return}co
     save.days=mergeDays(ld,c.days)}
   save.uid=d.id;
   try{localStorage.setItem('ftt:v1',JSON.stringify(save))}catch(e){}
-  await pushCloud();renderBar();renderHome();renderAcct();if(!save.name)toast('Welcome! Pick a leaderboard name to get on the board.');dailyTick()}catch(e){renderSync()}}
+  await pushCloud();renderBar();renderHome();renderAcct();if(!save.name){toast('Welcome! Pick a leaderboard name to get on the board.');whenHome(()=>{if(!save.name)sdOpen(true)})}dailyTick()}catch(e){renderSync()}}
 const dayStr=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
 const prevDay=s_=>{const [y,m,dd]=s_.split('-').map(Number);return dayStr(new Date(y,m-1,dd-1))};
 function mergeDays(a,b){if(!a||!a.last)return b;if(!b||!b.last)return a;const [hi,lo]=a.last>=b.last?[a,b]:[b,a];const out=Object.assign({},hi);if(lo.last===hi.last)out.n=Math.max(hi.n||0,lo.n||0);else if(lo.last===prevDay(hi.last))out.n=Math.max(hi.n||0,(lo.n||0)+1);out.best=Math.max(out.n||0,a.best||0,b.best||0);return out}
@@ -1002,7 +1009,7 @@ async function renderHof(){
   }catch(e){}
 }
 let editingName=false;
-function renderAcct(){$('acctOut').hidden=!!USER;$('acctIn').hidden=!USER;if(USER){$('whoami').textContent='Signed in as '+(USER.email||'');const has=!!save.name&&!editingName;$('nameShow').hidden=!has;$('nameEdit').hidden=has;$('nameTxt').textContent=save.name||'';if(!has)$('dname').value=save.name||''}renderSync()}
+function renderAcct(){try{renderPfp()}catch(e){}$('acctOut').hidden=!!USER;$('acctIn').hidden=!USER;if(USER){$('whoami').textContent='Signed in as '+(USER.email||'');const has=!!save.name&&!editingName;$('nameShow').hidden=!has;$('nameEdit').hidden=has;$('nameTxt').textContent=save.name||'';if(!has)$('dname').value=save.name||''}renderSync()}
 $('editName').onclick=()=>{editingName=true;renderAcct();$('dname').focus();$('dname').select()};
 $('loginF').onsubmit=async e=>{e.preventDefault();const em=$('email').value.trim();$('loginMsg').textContent='Sending…';
   const {error}=await SB.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
@@ -1193,11 +1200,13 @@ var syncSet=function(){
   $('setSil').setAttribute('aria-checked',!!SET.silent);$('setDaily').setAttribute('aria-checked',!!SET.daily)};
 const SD=$('sd'),SCR=$('sdScrim');let sdIsOpen=false,sdT=null;
 const sdW=()=>SD.offsetWidth||300;
-function homeReady(){return !$('home').hidden&&$('land').hidden&&$('play').hidden&&$('daily').hidden&&$('tut').hidden&&$('demoEnd').hidden&&!document.querySelector('.toast')}
+/* run fn once the home screen is clear of popups (gives up after ~30s) */
+function whenHome(fn){let k=0,r=0;const iv=setInterval(()=>{if(++k>75){clearInterval(iv);return}if(!homeReady()||sdIsOpen){r=0;return}if(++r>=3){clearInterval(iv);fn()}},400)}
+function homeReady(){return !$('home').hidden&&$('land').hidden&&$('play').hidden&&$('daily').hidden&&$('tut').hidden&&$('demoEnd').hidden}
 function sdPos(x){const w=sdW();x=Math.max(0,Math.min(w,x));SD.style.transform=`translateX(${x-w}px)`;SCR.hidden=false;SCR.style.opacity=(x/w*.55).toFixed(3)}
 function sdOpen(o,instant){clearTimeout(sdT);sdIsOpen=o;SD.classList.remove('drag','peek');SD.style.transform='';
   SD.classList.toggle('open',o);SD.setAttribute('aria-hidden',!o);SD.inert=!o;document.documentElement.style.overflow=o?'hidden':'';
-  if(o){SCR.hidden=false;void SCR.offsetWidth;SCR.style.opacity='.55';syncSet();try{localStorage.setItem('ftt:sdSeen','1')}catch(e){}if(!instant)$('sdX').focus({preventScroll:true})}
+  if(o){SCR.hidden=false;void SCR.offsetWidth;SCR.style.opacity='.55';syncSet();renderAcct();try{localStorage.setItem('ftt:sdSeen','1')}catch(e){}if(!instant)$('sdX').focus({preventScroll:true})}
   else{SCR.style.opacity='0';sdT=setTimeout(()=>{if(!sdIsOpen)SCR.hidden=true},300)}}
 /* edge swipe: start within 28px of the left edge on the home screen; drag the drawer with the finger */
 let g=null;const EDGE=28;
@@ -1228,7 +1237,6 @@ $('setVol').addEventListener('change',()=>{if(SET.vol>0)chipSound(2)});
 $('setSil').onclick=()=>{SET.silent=!SET.silent;saveSet();applySet();syncSet();if(SET.vol>0)chipSound(1)};
 $('setDaily').onclick=()=>{SET.daily=!SET.daily;saveSet();syncSet()};
 $('sdHelp').onclick=()=>{sdOpen(false,true);$('tut').hidden=false;$('tut').scrollTop=0};
-$('sdAcct').onclick=()=>{sdOpen(false,true);$('acct').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})};
 if('audioSession' in navigator)$('silRow').hidden=false;
 applySet();syncSet();
 /* first-open hint: the drawer edge bounces in from the left once per launch, until the player has opened Settings */
@@ -1236,6 +1244,20 @@ applySet();syncSet();
   let tries=0,ready=0;const iv=setInterval(()=>{if(++tries>90){clearInterval(iv);return}
     if(!homeReady()||sdIsOpen){ready=0;return}if(++ready<3)return;clearInterval(iv);
     SD.classList.remove('peek');void SD.offsetWidth;SD.classList.add('peek');SD.addEventListener('animationend',()=>SD.classList.remove('peek'),{once:true})},400)})();
+
+/* profile picture: center-cropped to a 160px JPEG and kept in the synced save */
+function renderPfp(){const has=!!save.pic,n=(save.name||USER&&USER.email||'?').trim();
+  $('pfpImg').hidden=!has;if(has)$('pfpImg').src=save.pic;$('pfpIni').hidden=has;$('pfpIni').textContent=(n[0]||'?').toUpperCase();
+  $('pfpPick').textContent=has?'Change photo':'Add photo';$('pfpDel').hidden=!has}
+$('pfpPick').onclick=$('pfpBtn').onclick=()=>$('pfpFile').click();
+$('pfpFile').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  if(!/^image\//.test(f.type)){toast('That file is not a picture.');return}
+  const url=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const S=160,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),m=Math.min(im.naturalWidth,im.naturalHeight);
+    x.drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)/2,m,m,0,0,S,S);URL.revokeObjectURL(url);
+    save.pic=c.toDataURL('image/jpeg',.82);persist();renderPfp();toast('Profile picture saved')};
+  im.onerror=()=>{URL.revokeObjectURL(url);toast("Couldn't open that picture. Try a JPG or PNG.")};im.src=url};
+$('pfpDel').onclick=()=>{delete save.pic;persist();renderPfp()};
 $('start').onclick=()=>{$('home').hidden=true;$('play').hidden=false;next()};
 try{const m=localStorage.getItem('ftt:mode');if(m)setMode(m)}catch(e){}
 {let has=false;try{has=!!localStorage.getItem('tiltproof-auth')}catch(e){}if(!has)$('land').hidden=false}
