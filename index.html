@@ -80,6 +80,13 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
 .land .demo{width:100%;padding:15px;border-radius:14px;border:2px solid var(--brass);background:transparent;color:var(--brass);font:800 22px/1 'Barlow Condensed'}
 .land .help{margin:26px auto 0;display:flex;align-items:center;gap:10px;background:none;border:0;color:var(--cream);font:600 16px Barlow;padding:8px}
 .land .help i{width:36px;height:36px;border-radius:50%;border:2px solid var(--brass);color:var(--brass);display:grid;place-items:center;font:800 20px/1 'Barlow Condensed';font-style:normal}
+.demoEnd{position:fixed;inset:0;z-index:21;display:flex;align-items:center;justify-content:center;padding:24px;background:#0f0f0b44;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:deFade .25s ease-out}
+.demoEnd[hidden]{display:none}
+.deCard{width:min(100%,380px);background:var(--panel);border:2px solid var(--brass);border-radius:22px;padding:28px 24px 22px;text-align:center;box-shadow:0 24px 60px #000b;animation:dePop .35s cubic-bezier(.3,1.4,.5,1)}
+.deCard h2{font:800 40px/1 'Barlow Condensed';margin:10px 0 8px;color:var(--cream)}
+.deCard p{margin:0 0 6px;color:#e4dcc3;font-size:16px;line-height:1.45}
+.deFl{width:56px;height:74px;margin:0 auto}.deFl svg{width:100%;height:100%}
+@keyframes deFade{from{opacity:0}to{opacity:1}}@keyframes dePop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
 .tut{position:fixed;inset:0;z-index:22;background:#0f0f0b;overflow-y:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(28px + env(safe-area-inset-bottom,0px))}
 .tut .tIn{max-width:620px;margin:0 auto;position:relative}
 .tut h2{font:800 40px/1 'Barlow Condensed';margin:8px 0 6px;color:var(--cream)}
@@ -286,6 +293,12 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
       <button class="help" id="lHelp" type="button"><i aria-hidden="true">?</i>How TiltProof works</button>
     </div>
   </section>
+  <div class="demoEnd" id="demoEnd" hidden role="dialog" aria-modal="true" aria-labelledby="deT"><div class="deCard">
+    <div class="deFl" id="deFl" aria-hidden="true"></div>
+    <h2 id="deT">Nice hand!</h2>
+    <p>Sign in to start your streak and keep it going. Your progress from this hand is saved.</p>
+    <button class="go" id="deGo" type="button">Sign in to keep playing</button>
+  </div></div>
   <section class="tut" id="tut" hidden role="dialog" aria-label="How TiltProof works"><div class="tIn">
     <button class="x" id="tX" type="button" aria-label="Close">✕</button>
     <h2>How TiltProof works</h2>
@@ -469,6 +482,7 @@ function record(grade,cat){
 }
 function sheet(grade,title,why,rows,btns){
   {const d=animUntil-Date.now();if(d>0)return setTimeout(()=>sheet(grade,title,why,rows,btns),d)}
+  if(DEMO&&!USER&&btns&&btns.some(b=>b.t==='Next hand')){if(grade==='Hand over'){demoEnd();return}btns=[{t:'Continue',f:demoEnd}]}
   const g=GR[grade]||'var(--brass)';$('sheetIn').style.setProperty('--g',g);
   $('sheetIn').innerHTML=`<div class="grade">${esc(grade)}${grade==='Best'&&save.streak>0&&!(lastXP&&lastXP.exp)?`<span class="flame"><svg class="fl" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 1c1 7 8 10 8 19a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 5 3 5-1-6 1-11 1-16z" fill="#ed1f26"/><path d="M12 9c1 5 6 7 6 12a6 6 0 0 1-12 0c0-3 1.5-4.5 3-6 0 2 1 3.5 2.5 3.5-.5-4 .5-6.5.5-9.5z" fill="#f38420"/><path d="M12 17c.6 2.5 3.5 3.5 3.5 6a3.5 3.5 0 0 1-7 0c0-1.6.8-2.6 1.6-3.3 0 1 .6 1.8 1.4 1.8-.3-1.8.2-3 .5-4.5z" fill="#fdc314"/></svg>${save.streak}</span>`:''}</div><div style="font-weight:600">${esc(title)}</div>${lastXP&&GR[grade]?`<div class="xpg">+${lastXP.gain} XP${lastXP.mult>1?` · ${lastXP.mult.toFixed(1)}x streak bonus`:''}${lastXP.exp?' · Exploit hands don\'t count toward your streak':''}</div>`:''}<p class="why">${why}</p>${rows.map(r=>`<div class="fq ${r.you?'you':''}"><span>${esc(r.l)}</span><span class="m"><i style="width:${Math.max(0,Math.min(100,r.w))}%"></i></span><span>${esc(r.v)}</span></div>`).join('')}<div class="row">${btns.map((b,i)=>`<button class="${b.sec?'sec':''}" data-i="${i}">${esc(b.t)}</button>`).join('')}</div>`;
   $('sheet').hidden=false;$('play').classList.add('sheeted');requestAnimationFrame(()=>$('sheet').scrollIntoView({block:'end',behavior:'smooth'}));
@@ -950,6 +964,7 @@ $('mGto').onclick=()=>setMode('gto');$('mMtt').onclick=()=>setMode('mtt');$('mEx
 
 /* ---- landing / demo ---- */
 let DEMO=false,DEMO_N=0;
+function demoEnd(){$('deFl').innerHTML=FLMB;$('sheet').hidden=true;$('acts').innerHTML='';$('demoEnd').hidden=false;$('deGo').focus()}
 function showLand(msg){GEN++;$('play').hidden=true;$('sheet').hidden=true;$('play').classList.remove('sheeted');$('acts').innerHTML='';$('home').hidden=false;$('land').hidden=false;if(msg)$('lMsg').textContent=msg;window.scrollTo(0,0)}
 function hideLand(){$('land').hidden=true}
 $('lLoginF').onsubmit=async e=>{e.preventDefault();const em=$('lEmail').value.trim();if(!em)return;$('lMsg').textContent='Sending…';
@@ -961,6 +976,7 @@ $('lCodeF').onsubmit=async e=>{e.preventDefault();const token=$('lCode').value.r
   if(error){$('lMsg').textContent='That code did not work: '+error.message;return}
   $('lMsg').textContent='';$('lCodeF').hidden=true;$('lCode').value='';hideLand()};
 $('lDemo').onclick=()=>{DEMO=true;DEMO_N=0;setMode('gto');hideLand();$('home').hidden=true;$('play').hidden=false;next()};
+$('deGo').onclick=()=>{$('demoEnd').hidden=true;DEMO=false;showLand('Sign in to start your streak. Your demo hand is saved.');$('lEmail').focus()};
 $('lHelp').onclick=()=>{$('tut').hidden=false;$('tut').scrollTop=0};
 $('tX').onclick=$('tGo').onclick=()=>{$('tut').hidden=true};
 $('start').onclick=()=>{$('home').hidden=true;$('play').hidden=false;next()};
