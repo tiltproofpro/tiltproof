@@ -41,7 +41,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .app{min-height:100vh;min-height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;max-width:720px;margin:0 auto;padding:0 max(3vw,12px,env(safe-area-inset-left,0px)) calc(16px + env(safe-area-inset-bottom,0px))}
 header.bar{display:flex;align-items:center;gap:10px;padding:10px 0 8px}
 .logo{border:0;background:none;color:inherit;padding:0;cursor:pointer;font:800 24px/1 'Barlow Condensed',sans-serif;letter-spacing:-.01em;margin-right:auto;white-space:nowrap;display:flex;align-items:center;gap:8px}
-.logo i{width:34px;height:34px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='22 35 146 148'%3E%3Cdefs%3E%3Cpattern id='p' width='6' height='6' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'%3E%3Crect width='6' height='6' fill='%23a3121a'/%3E%3Crect width='3' height='6' fill='%23ed1f26'/%3E%3C/pattern%3E%3C/defs%3E%3Cg transform='rotate(-20 92 112)'%3E%3Crect x='44' y='46' width='86' height='122' rx='10' fill='%23fbf3d6'/%3E%3Crect x='48' y='50' width='78' height='114' rx='7' fill='url(%23p)'/%3E%3Crect x='48' y='50' width='78' height='114' rx='7' fill='none' stroke='%23fdc314' stroke-width='1.5'/%3E%3C/g%3E%3Cg transform='rotate(10 112 112)'%3E%3Crect x='76' y='56' width='86' height='122' rx='10' fill='%23000' opacity='.45'/%3E%3Crect x='70' y='50' width='86' height='122' rx='10' fill='%23fbf3d6'/%3E%3Cg transform='translate(86 68) scale(.65) translate(-12 -15)'%3E%3Cpath d='M12 1c1 7 8 10 8 19a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 5 3 5-1-6 1-11 1-16z' fill='%23ed1f26'/%3E%3C/g%3E%3Cg transform='translate(113 116) scale(2.1) translate(-12 -15)'%3E%3Cpath d='M12 1c1 7 8 10 8 19a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 5 3 5-1-6 1-11 1-16z' fill='%23ed1f26'/%3E%3Cpath d='M12 9c1 5 6 7 6 12a6 6 0 0 1-12 0c0-3 1.5-4.5 3-6 0 2 1 3.5 2.5 3.5-.5-4 .5-6.5.5-9.5z' fill='%23f38420'/%3E%3Cpath d='M12 17c.6 2.5 3.5 3.5 3.5 6a3.5 3.5 0 0 1-7 0c0-1.6.8-2.6 1.6-3.3 0 1 .6 1.8 1.4 1.8-.3-1.8.2-3 .5-4.5z' fill='%23fdc314'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+.logo i,.lmark{width:34px;height:34px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='22 35 146 148'%3E%3Cdefs%3E%3Cpattern id='p' width='6' height='6' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'%3E%3Crect width='6' height='6' fill='%23a3121a'/%3E%3Crect width='3' height='6' fill='%23ed1f26'/%3E%3C/pattern%3E%3C/defs%3E%3Cg transform='rotate(-20 92 112)'%3E%3Crect x='44' y='46' width='86' height='122' rx='10' fill='%23fbf3d6'/%3E%3Crect x='48' y='50' width='78' height='114' rx='7' fill='url(%23p)'/%3E%3Crect x='48' y='50' width='78' height='114' rx='7' fill='none' stroke='%23fdc314' stroke-width='1.5'/%3E%3C/g%3E%3Cg transform='rotate(10 112 112)'%3E%3Crect x='76' y='56' width='86' height='122' rx='10' fill='%23000' opacity='.45'/%3E%3Crect x='70' y='50' width='86' height='122' rx='10' fill='%23fbf3d6'/%3E%3Cg transform='translate(86 68) scale(.65) translate(-12 -15)'%3E%3Cpath d='M12 1c1 7 8 10 8 19a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 5 3 5-1-6 1-11 1-16z' fill='%23ed1f26'/%3E%3C/g%3E%3Cg transform='translate(113 116) scale(2.1) translate(-12 -15)'%3E%3Cpath d='M12 1c1 7 8 10 8 19a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 5 3 5-1-6 1-11 1-16z' fill='%23ed1f26'/%3E%3Cpath d='M12 9c1 5 6 7 6 12a6 6 0 0 1-12 0c0-3 1.5-4.5 3-6 0 2 1 3.5 2.5 3.5-.5-4 .5-6.5.5-9.5z' fill='%23f38420'/%3E%3Cpath d='M12 17c.6 2.5 3.5 3.5 3.5 6a3.5 3.5 0 0 1-7 0c0-1.6.8-2.6 1.6-3.3 0 1 .6 1.8 1.4 1.8-.3-1.8.2-3 .5-4.5z' fill='%23fdc314'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
 .logo b{color:var(--red)}
 .chip{font:600 13px/1 Barlow;padding:6px 9px;border-radius:99px;background:#fbf3d614;white-space:nowrap}
 .lvl{display:flex;flex-direction:column;gap:3px;width:92px}
@@ -63,6 +63,30 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
 .mode p,.mode .meta{display:none}
 .mode[aria-pressed=true] p,.mode[aria-pressed=true] .meta{display:block;animation:mdIn .25s ease-out}
 @media(hover:hover){.mode:hover{border-color:var(--brass);background:var(--felt);color:var(--cream)}.mode:hover p{display:block;color:#d9e6cf;animation:mdIn .25s ease-out}.mode:hover .meta{display:block;color:var(--brass);animation:mdIn .25s ease-out}}
+
+.land{position:fixed;inset:0;z-index:18;overflow-y:auto;background:radial-gradient(ellipse at 50% 0%,#1f2a1f,#0f0f0b 65%);padding:calc(28px + env(safe-area-inset-top,0px)) 22px calc(28px + env(safe-area-inset-bottom,0px))}
+.land .lIn{max-width:420px;min-height:100%;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:0}
+.land .lBrand{display:flex;flex-direction:column;align-items:center;text-align:center}
+.land .lmark{width:104px;height:104px;margin-bottom:10px}
+.land .lWord{font:800 46px/1 'Barlow Condensed';letter-spacing:-.01em;color:var(--cream)}.land .lWord b{color:var(--red)}
+.land h1{font:800 44px/.95 'Barlow Condensed';letter-spacing:-.02em;margin:26px 0 0;text-align:center;color:var(--cream)}.land h1 span{color:var(--red)}
+.land .lLede{margin:12px 0 26px;text-align:center;color:var(--mute);font-size:16px;line-height:1.45}
+.land label{display:block;font:700 15px Barlow;color:var(--cream);margin-bottom:8px}
+.land input{width:100%;box-sizing:border-box;font:17px Barlow;padding:14px;border-radius:12px;border:1px solid var(--line);background:#0f0f0b;color:var(--ink)}
+.land input:focus{outline:2px solid var(--brass);outline-offset:1px}
+.land .go{margin:10px 0 0}
+.land .lMsg{min-height:20px;margin:10px 0 0;font-size:14px;color:var(--mute);text-align:center}
+.land .lOr{display:flex;align-items:center;gap:12px;margin:22px 0 14px;color:var(--mute);font-size:13px}.land .lOr::before,.land .lOr::after{content:"";flex:1;height:1px;background:var(--line)}
+.land .demo{width:100%;padding:15px;border-radius:14px;border:2px solid var(--brass);background:transparent;color:var(--brass);font:800 22px/1 'Barlow Condensed'}
+.land .help{margin:26px auto 0;display:flex;align-items:center;gap:10px;background:none;border:0;color:var(--cream);font:600 16px Barlow;padding:8px}
+.land .help i{width:36px;height:36px;border-radius:50%;border:2px solid var(--brass);color:var(--brass);display:grid;place-items:center;font:800 20px/1 'Barlow Condensed';font-style:normal}
+.tut{position:fixed;inset:0;z-index:22;background:#0f0f0b;overflow-y:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(28px + env(safe-area-inset-bottom,0px))}
+.tut .tIn{max-width:620px;margin:0 auto;position:relative}
+.tut h2{font:800 40px/1 'Barlow Condensed';margin:8px 0 6px;color:var(--cream)}
+.tut h3{font:800 24px/1.1 'Barlow Condensed';margin:26px 0 8px;color:var(--brass)}
+.tut p,.tut li{font-size:16px;line-height:1.5;color:#e4dcc3}.tut ul{padding-left:20px;margin:6px 0}.tut li{margin:4px 0}.tut b{color:var(--cream)}
+.tut .x{position:sticky;top:0;float:right;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--cream);font:700 22px/1 Barlow}
+.tut .go{margin-top:26px}
 @keyframes mdIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 .go{width:100%;margin:14px 0;padding:16px;border:0;border-radius:14px;background:var(--red);color:#fbf3d6;box-shadow:0 3px 0 #0f0f0b40;font:800 24px/1 'Barlow Condensed'}
 .go:disabled{opacity:.5}
@@ -249,6 +273,52 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
     <p class="note">Grades: <b style="color:var(--best)">Best</b> · <b style="color:var(--good)">Good</b> · <b style="color:var(--mis)">Mistake</b> · <b style="color:var(--blu)">Blunder</b>. GTO postflop uses solver trees with 33/75% flop, 50/100% turn and 33/75/125% river bets. Exploit grading is equity-based and ignores future streets, so treat it as a guide. Progress is saved in this browser.</p>
     </div>
   </section>
+  <section class="land" id="land" aria-label="Welcome to TiltProof" hidden>
+    <div class="lIn">
+      <div class="lBrand"><i class="lmark" aria-hidden="true"></i><div class="lWord">Tilt<b>Proof</b></div></div>
+      <h1>Keep the streak.<br><span>Own the spot.</span></h1>
+      <p class="lLede">Test your GTO knowledge against your friends and claim your spot atop the leaderboard.</p>
+      <form id="lLoginF"><label for="lEmail">Sign in or create an account</label><input id="lEmail" type="email" required placeholder="you@email.com" autocomplete="email"><button class="go" type="submit">Email me a code</button></form>
+      <form id="lCodeF" hidden style="margin-top:14px"><label for="lCode">Enter the 6-digit code we emailed you</label><input id="lCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456"><button class="go" type="submit">Sign in</button></form>
+      <p class="lMsg" id="lMsg" aria-live="polite">No password. We email you a code.</p>
+      <div class="lOr">or</div>
+      <button class="demo" id="lDemo" type="button">Play a demo hand</button>
+      <button class="help" id="lHelp" type="button"><i aria-hidden="true">?</i>How TiltProof works</button>
+    </div>
+  </section>
+  <section class="tut" id="tut" hidden role="dialog" aria-label="How TiltProof works"><div class="tIn">
+    <button class="x" id="tX" type="button" aria-label="Close">✕</button>
+    <h2>How TiltProof works</h2>
+    <p>TiltProof deals you real No Limit Hold'em spots and grades every decision you make, the moment you make it. Build a streak of good decisions, climb the levels and beat your friends on the leaderboard.</p>
+    <h3>The three modes</h3>
+    <ul>
+      <li><b>GTO Cash.</b> 8-handed cash games at 100 or 200 big blinds. Every postflop hand was solved ahead of time by a GTO solver, so you're graded against near-perfect play.</li>
+      <li><b>GTO MTT.</b> Tournament spots from 5 to 50 big blinds with a big blind ante: shove-or-fold decisions, calling all-ins, preflop charts and solved postflop hands.</li>
+      <li><b>Exploit Spots</b> (beta). Play against a calling station, a maniac or a nit. Their HUD tag is shown and you're graded on how well you exploit them. These don't count toward your streak.</li>
+    </ul>
+    <h3>What "GTO" means here</h3>
+    <p>GTO (game theory optimal) is a strategy that can't be beaten in the long run. A solver works it out by playing the spot against itself billions of times. Our postflop hands are solved to within about 1% of the pot of perfect play. Preflop decisions use Jonathan Little's free cash and tournament charts, and short-stack all-ins use push/fold charts and Nash calling ranges.</p>
+    <p>GTO often mixes: it may bet a hand 60% of the time and check it 40%. If you pick any option the solver uses a fair amount, you're doing fine.</p>
+    <h3>How you're graded</h3>
+    <ul>
+      <li><b style="color:var(--best)">Best</b>: the top choice, or as good as it.</li>
+      <li><b style="color:var(--good)">Good</b>: a solid option that loses almost nothing.</li>
+      <li><b style="color:var(--mis)">Mistake</b>: costs you a real amount over time.</li>
+      <li><b style="color:var(--blu)">Blunder</b>: a big leak.</li>
+    </ul>
+    <p>After each decision you see how often the solver takes each option, how much EV you gave up and why.</p>
+    <h3>Streaks, XP and levels</h3>
+    <p>Every Best or Good decision adds to your <b>hand streak</b>; a Mistake or Blunder resets it. You earn XP for each decision, and a longer streak multiplies it, up to 3x. Climb 15 levels from Fish to TiltProof. Your longest streak goes on the leaderboard.</p>
+    <p>Separately, a <b>daily login streak</b> counts how many days in a row you've opened the app.</p>
+    <h3>Playing a hand</h3>
+    <ul>
+      <li>You're always at the bottom of the table. Your opponent's seat is highlighted.</li>
+      <li>Pick an action from the buttons. Bet sizes are shown as a share of the pot.</li>
+      <li>Switch between big blinds and dollars ($1/$3) with the button at the top.</li>
+      <li>Tap the logo any time to go back to the menu.</li>
+    </ul>
+    <button class="go" id="tGo" type="button">Got it</button>
+  </div></section>
   <div class="daily" id="daily" hidden role="dialog" aria-label="Daily login streak"><div class="dIn"><div class="ring"><svg class="r" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#fbf3d61f" stroke-width="10"/><circle class="fg" cx="60" cy="60" r="52" fill="none" stroke="#f38420" stroke-width="10" stroke-linecap="round"/></svg><div class="mid" id="dFlame"></div></div><h2 id="dTitle">1-day streak</h2><p id="dSub"></p><button class="go" id="dGo">Let's play some cards</button></div></div>
   <section class="play" id="play" hidden>
     <div class="hudline" id="vHud" hidden></div>
@@ -643,7 +713,7 @@ function endHand(title,detail,net){
   if(title==='You fold'){next();return}
   sheet('Hand over',title+(net!=null?` (${net>=0?'+':''}${M(net)})`:''),esc(detail),[],[{t:'Next hand',f:next},{t:'Home',sec:1,f:goHome}]);
 }
-function next(){shownBet.vBet=shownBet.hBet=0;
+function next(){if(DEMO&&!USER&&DEMO_N++>=1){DEMO=false;showLand('Nice hand. Sign in to keep playing and save your streak.');return}shownBet.vBet=shownBet.hBet=0;
   if(mode==='mtt'){const r=Math.random();return r<.3?pushSpot():r<.5?mttChartSpot():startGTO('mtt')}
   if(Math.random()<.3)return pfSpot();mode==='gto'?startGTO('gto'):startExp()}
 /* ---------- MTT preflop spots ---------- */
@@ -711,7 +781,7 @@ async function pfSpot(){
 const SB=window.supabase.createClient('https://hgvosbpcbbzurbilysho.supabase.co','sb_publishable_sNZAPPSHW4WVvyfdIBwb-Q_2BTy_UMp',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'tiltproof-auth',detectSessionInUrl:true,flowType:'implicit'}});
 let USER=null;
 async function dbu(){if(USER)return USER;try{const {data}=await SB.auth.getSession();if(data.session){USER={id:data.session.user.id,email:data.session.user.email};return USER}}catch(e){}return null}
-SB.auth.onAuthStateChange((ev,sess)=>{const was=!!USER;USER=sess?{id:sess.user.id,email:sess.user.email}:null;renderAcct();if(USER&&!was){pullCloud()}});
+SB.auth.onAuthStateChange((ev,sess)=>{const was=!!USER;USER=sess?{id:sess.user.id,email:sess.user.email}:null;renderAcct();if(USER){hideLand();DEMO=false}if(USER&&!was){pullCloud()}});
 function lbRow(){const m=manifest,mm=mManifest;return {user_id:USER.id,name:(save.name||'Player').slice(0,20),best:save.best||0,xp:save.xp||0,played:m?save.played.filter(x=>m.ids.includes(x)).length:save.played.length,lib:m?m.ids.length:0,played_mtt:mm?PLAYED('mtt').filter(x=>mm.ids.includes(x)).length:0,lib_mtt:mm?mm.ids.length:0,updated_at:new Date().toISOString()}}
 async function pushLb(){try{const d=await dbu();if(!d||!save.name)return;const row=lbRow();const {error}=await SB.from('leaderboard').upsert(row);if(error){delete row.played_mtt;delete row.lib_mtt;await SB.from('leaderboard').upsert(row)}}catch(e){}}
 let streakT=null;
@@ -873,13 +943,30 @@ function finish(how){
 }
 /* ---------- navigation ---------- */
 function setMode(m){mode=m;$('mGto').setAttribute('aria-pressed',m==='gto');$('mMtt').setAttribute('aria-pressed',m==='mtt');$('mExp').setAttribute('aria-pressed',m==='exp');try{localStorage.setItem('ftt:mode',m)}catch(e){}}
-function goHome(){GEN++;window.scrollTo(0,0);$('acts').innerHTML='';$('play').classList.remove('sheeted');$('play').hidden=true;$('home').hidden=false;$('sheet').hidden=true;renderHome()}
+function goHome(){if(!USER){DEMO=false;showLand();return}GEN++;window.scrollTo(0,0);$('acts').innerHTML='';$('play').classList.remove('sheeted');$('play').hidden=true;$('home').hidden=false;$('sheet').hidden=true;renderHome()}
 $('logo').onclick=goHome;
 
 $('mGto').onclick=()=>setMode('gto');$('mMtt').onclick=()=>setMode('mtt');$('mExp').onclick=()=>setMode('exp');
+
+/* ---- landing / demo ---- */
+let DEMO=false,DEMO_N=0;
+function showLand(msg){GEN++;$('play').hidden=true;$('sheet').hidden=true;$('play').classList.remove('sheeted');$('acts').innerHTML='';$('home').hidden=false;$('land').hidden=false;if(msg)$('lMsg').textContent=msg;window.scrollTo(0,0)}
+function hideLand(){$('land').hidden=true}
+$('lLoginF').onsubmit=async e=>{e.preventDefault();const em=$('lEmail').value.trim();if(!em)return;$('lMsg').textContent='Sending…';
+  const {error}=await SB.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
+  if(error){$('lMsg').textContent='Could not send: '+error.message;return}
+  $('email').value=em;$('lMsg').textContent='Code sent to '+em+'. Check your inbox.';$('lCodeF').hidden=false;$('lCode').focus()};
+$('lCodeF').onsubmit=async e=>{e.preventDefault();const token=$('lCode').value.replace(/\D/g,'');if(token.length<6)return;$('lMsg').textContent='Checking…';
+  const {error}=await SB.auth.verifyOtp({email:$('lEmail').value.trim(),token,type:'email'});
+  if(error){$('lMsg').textContent='That code did not work: '+error.message;return}
+  $('lMsg').textContent='';$('lCodeF').hidden=true;$('lCode').value='';hideLand()};
+$('lDemo').onclick=()=>{DEMO=true;DEMO_N=0;setMode('gto');hideLand();$('home').hidden=true;$('play').hidden=false;next()};
+$('lHelp').onclick=()=>{$('tut').hidden=false;$('tut').scrollTop=0};
+$('tX').onclick=$('tGo').onclick=()=>{$('tut').hidden=true};
 $('start').onclick=()=>{$('home').hidden=true;$('play').hidden=false;next()};
 try{const m=localStorage.getItem('ftt:mode');if(m)setMode(m)}catch(e){}
-renderHome();loadManifest();dbu().then(async u=>{renderAcct();if(u)await Promise.race([pullCloud(),new Promise(r=>window.setTimeout(r,3000))]);dailyTick()});
+{let has=false;try{has=!!localStorage.getItem('tiltproof-auth')}catch(e){}if(!has)$('land').hidden=false}
+renderHome();loadManifest();dbu().then(async u=>{renderAcct();if(!u){showLand();return}hideLand();await Promise.race([pullCloud(),new Promise(r=>window.setTimeout(r,3000))]);dailyTick()});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
