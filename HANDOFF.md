@@ -12,7 +12,7 @@ Live at https://tilt-proof.pro. This repo (tiltproofpro/tiltproof, branch `main`
   - `pushfold.json`: 9-handed BB-ante push/fold ranges.
   - `calls.json`: computed Nash calling EVs.
   - `manifest.json` + `hands/`: solved MTT hands.
-- `tools/`: solver runner (Rust, `postflop-solver`), hand generators (`gen.py` cash, `gen_mtt.py` MTT), `pack.py` / `pack_append.py`, `batch.sh`.
+- `tools/`: solver runner (Rust, `postflop-solver`), hand generators (`gen.py` cash and `gen_mtt.py` MTT, both thin wrappers over `gen_common.py`), the accuracy gate `check_hands.py`, `pack.py` / `pack_append.py`, `batch.sh` (old, paths hard-coded).
 - `icons/`, `fonts/`, `vendor/supabase.js`, `app.webmanifest`.
 
 ## Backend
@@ -25,11 +25,12 @@ Live at https://tilt-proof.pro. This repo (tiltproofpro/tiltproof, branch `main`
 - **Supabase is connected to Claude** (the Supabase connector), so schema changes can be run from chat with `apply_migration`. The `pic` column was added that way (migration `leaderboard_add_pic`).
 
 ## Scheduled refills (Claude scheduled tasks)
-- **Cash refill:** 25 hands daily at 2:35 AM ET.
-- **MTT refill:** 25 hands daily at 2:35 PM ET.
-- **When they run:** only when a library is under 300 hands, or a player is within 50 of the end. The 300 is an arbitrary floor, not a launch target.
+- **Cash refill:** daily at 2:35 AM ET. **MTT refill:** daily at 2:35 PM ET.
+- **One command does everything:** `python3 tools/refill.py cash|mtt` (from a clone of this repo) builds the solver in `~/tp_work`, solves, runs the accuracy gate, packs, commits and pushes. It ends with a line starting `DONE` or `NOTHING`; anything else means run it again (it resumes). `--no-push` for a dry run, `--solves N` to change the batch size. The scheduled tasks only clone the repo and run this, so they can use the smallest model: the model never touches the math or the pass/fail decision.
+- **Each run:** 25 solves x 4 hands = up to 100 hands, only while the library has fewer than 2,000 hands (hard cap, never exceeded). About 200 hands a day across both libraries.
+- **Accuracy gate (mandatory):** `python3 check_hands.py <hands dir>` runs before packing. A hand fails if the flop solve is over 1.0% of the pot exploitable, any turn re-solve is over 0.5%, a strategy doesn't sum to 100%, a hero node lacks EVs, a turn link is broken, or cards clash. Failing hands are moved to `rejected/` and never pushed. All 318 hands in the library on Dec 11, 2026 pass.
 - **Seed failures (fixed Dec 11, 2026):** `gen_mtt.py` used to crash on seeds that rolled 12 BB plus a 3-bet pot (12 BB charts have no 3-bet calling ranges), about 1 seed in 11. It now falls back to the other pot type. Gaps in older MTT ids (e.g. 176, 181, 183, 185, 190, 197) are those skipped seeds; they can be solved and added later.
-- **Each solve keeps only one hero hand.** The runner prunes the tree to the dealt hero hand (`hero_min` in `tools/main.rs`). Keeping 10 to 20 hero hands and both seats per solve would multiply the library for little extra solve time. This is the planned next step for scaling.
+- **4 hands per solve (Dec 11, 2026).** `gen.py SEED OUTDIR RUNNER --k 4 --first-id N` deals 4 (hero hand, villain hand) pairs on one spot and board, solves the flop once and walks it for each pair (`pairs` in the runner spec). Turn re-solves are shared only when a pair's inputs (flop line + exact turn ranges) are identical to another's, so **every hand is bit-for-bit identical to solving that pair alone with the old one-hand pipeline**; verified on 4 deals (2 cash, 2 MTT, 16 hands): every hand identical to a one-at-a-time solve, at about a quarter of the time per hand. With `--k 1` and an `.json` path the scripts behave exactly as before. Hands from one solve share a board; the app deals a random unplayed hand, so they rarely come back to back. More than 4 per solve would make repeated boards noticeable.
 
 ## App behavior (current)
 - **Welcome screen for signed-out users:**

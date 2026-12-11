@@ -1,6 +1,7 @@
 use postflop_solver::*;
 use serde::Deserialize;
 use serde_json::{json, Value};
+use std::collections::HashMap;
 use std::io::Read;
 
 #[derive(Deserialize)]
@@ -15,6 +16,8 @@ struct Spec {
     iters: u32, target_pct: f32,
     #[serde(default)] mode: String,
     #[serde(default)] hero_min: f32,
+    // several (hero hand, villain hand) pairs walked from one solve; empty = just hero_hand/villain_hand
+    #[serde(default)] pairs: Vec<[String; 2]>,
 }
 
 fn hand_index(game: &PostFlopGame, player: usize, hand: &str) -> usize {
@@ -37,7 +40,10 @@ fn label(a: &Action) -> (String, i32) {
     }
 }
 
-struct Ctx { hero: usize, hidx: [usize; 2], turn: u8, river: u8, count: usize, flop_mode: bool, hero_min: f32, exits: Vec<Value>, start_pot: i32 }
+struct Ctx { hero: usize, hidx: [usize; 2], turn: u8, river: u8, count: usize, flop_mode: bool, hero_min: f32, exits: Vec<Value>, start_pot: i32,
+    // exits already recorded, keyed by flop line + exact turn ranges: pairs share a turn re-solve only when
+    // its inputs are identical to what each pair would get on its own, so every hand matches a one-hand solve
+    exit_ids: HashMap<(Vec<usize>, String, String), usize> }
 
 fn walk(game: &mut PostFlopGame, ctx: &mut Ctx, street_pot: i32) -> Value {
     if game.is_terminal_node() { return Value::Null; }
@@ -55,7 +61,10 @@ fn walk(game: &mut PostFlopGame, ctx: &mut Ctx, street_pot: i32) -> Value {
             }
             rs.push(parts.join(","));
         }
+        let key = (game.history().to_vec(), rs[0].clone(), rs[1].clone());
+        if let Some(&id) = ctx.exit_ids.get(&key) { return json!({"turn": id}); }
         let id = ctx.exits.len();
+        ctx.exit_ids.insert(key, id);
         ctx.exits.push(json!({"oop": rs[0], "ip": rs[1], "pot": ctx.start_pot + street_pot}));
         return json!({"turn": id});
     }
@@ -142,12 +151,19 @@ fn main() {
     let target = spec.pot as f32 * spec.target_pct / 100.0;
     let expl = solve(&mut game, spec.iters, target, false);
     eprintln!("solved in {:.1}s exploitability {:.3}% pot", t0.elapsed().as_secs_f32(), expl / spec.pot as f32 * 100.0);
-    let hidx = [0, 1].map(|p| hand_index(&game, p, if p == spec.hero { &spec.hero_hand } else { &spec.villain_hand }));
-    let mut ctx = Ctx { hero: spec.hero, hidx,
+    let pairs: Vec<[String; 2]> = if spec.pairs.is_empty() { vec![[spec.hero_hand.clone(), spec.villain_hand.clone()]] } else { spec.pairs.clone() };
+    // hand index of each pair for each player (player `hero` holds pair[0], the other player pair[1])
+    let pidx: Vec<[usize; 2]> = pairs.iter().map(|pr| [0, 1].map(|p| hand_index(&game, p, if p == spec.hero { &pr[0] } else { &pr[1] }))).collect();
+    let mut ctx = Ctx { hero: spec.hero, hidx: pidx[0],
         turn: card_from_str(&spec.turn).unwrap(), river: card_from_str(&spec.river).unwrap(), count: 0,
-        flop_mode: spec.mode != "turn", hero_min: spec.hero_min, exits: Vec::new(), start_pot: spec.pot };
-    game.back_to_root();
-    let tree = walk(&mut game, &mut ctx, 0);
-    eprintln!("nodes {} exits {}", ctx.count, ctx.exits.len());
-    println!("{}", json!({"tree": tree, "expl": expl / spec.pot as f32 * 100.0, "exits": ctx.exits}));
+        flop_mode: spec.mode != "turn", hero_min: spec.hero_min, exits: Vec::new(), start_pot: spec.pot,
+        exit_ids: HashMap::new() };
+    let mut trees = Vec::new();
+    for h in &pidx {
+        ctx.hidx = *h;
+        game.back_to_root();
+        trees.push(walk(&mut game, &mut ctx, 0));
+    }
+    eprintln!("pairs {} nodes {} exits {}", trees.len(), ctx.count, ctx.exits.len());
+    println!("{}", json!({"tree": trees[0], "trees": trees, "expl": expl / spec.pot as f32 * 100.0, "exits": ctx.exits}));
 }
