@@ -151,6 +151,7 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
 .st.vil .mc .card{width:clamp(36px,10.5vw,46px);font-size:clamp(18px,5vw,23px);border-radius:5px;box-shadow:-2px 0 4px #0006}
 .st.vil .mc .card+.card{margin-left:-14px}
 .st.vil{transform:translate(-50%,-78%)}
+.st.vil.tight .mc .card{width:clamp(30px,8vw,36px);font-size:clamp(15px,4vw,18px)}.st.vil.tight .mc .card+.card{margin-left:-12px}
 .st.low{flex-direction:column-reverse;transform:translate(-50%,-22%)}
 .mc{display:flex;gap:3px}.mc .card{width:26px;font-size:14px;border-radius:4px;box-shadow:0 1px 0 #0006}
 .st.me .mc .card{width:clamp(46px,13vw,60px);font-size:clamp(23px,6.5vw,30px);border-radius:6px}
@@ -534,6 +535,16 @@ function fitTable(){const t=$('tbl');if(innerWidth>=960||$('play').hidden){t.sty
   const top=t.getBoundingClientRect().top+scrollY,sb=parseFloat(getComputedStyle($('app')).paddingBottom)||16;
   const h=innerHeight-top-6-8-44-8-188-sb;t.style.maxHeight='none';t.style.height=Math.max(270,Math.round(h))+'px'}
 let rzT=null;addEventListener('resize',()=>{clearTimeout(rzT);rzT=window.setTimeout(()=>{if(T&&!$('play').hidden){fitTable();drawTable()}},150)});
+/* keep villain's seat + hole cards clear of the board and pot: nudge the shortest way that stays on the table, else shrink the cards */
+function fixVil(){const tbl=$('tbl'),vs=$('seats').querySelector('.st.vil'),bd=$('board'),pt=$('pot');if(!vs||!bd||!bd.children.length)return;
+  const tr=tbl.getBoundingClientRect(),b0=bd.children[0].getBoundingClientRect(),b4=bd.children[bd.children.length-1].getBoundingClientRect(),pr=pt.getBoundingClientRect(),
+    B={l:Math.min(b0.left,pr.left),r:Math.max(b4.right,pr.right),t:Math.min(b0.top,b4.top),b:Math.max(b0.bottom,b4.bottom,pr.bottom)},P=8;
+  const hit=()=>{const r=vs.getBoundingClientRect();return !(r.right<B.l-P||r.left>B.r+P||r.bottom<B.t-P||r.top>B.b+P)};
+  const tryFix=()=>{const r=vs.getBoundingClientRect();
+    [{k:'top',d:B.t-P-r.bottom},{k:'top',d:B.b+P-r.top},{k:'left',d:B.l-P-r.right},{k:'left',d:B.r+P-r.left}]
+     .filter(o=>o.k==='top'?(r.top+o.d>=tr.top+2&&r.bottom+o.d<=tr.bottom-2):(r.left+o.d>=tr.left+2&&r.right+o.d<=tr.right-2)).sort((x,y)=>Math.abs(x.d)-Math.abs(y.d)).slice(0,1)
+     .forEach(o=>{if(o.k==='top')vs.style.top=(vs.offsetTop+o.d)+'px';else vs.style.left=(vs.offsetLeft+o.d)+'px'})};
+  if(hit()){tryFix();if(hit()){vs.classList.add('tight');tryFix()}}}
 function drawTable(){
   if(T.X&&T.st){T.hBet=T.hb;T.vBet=T.vb}
   {const hx=T.hud?`${T.vil}: ${T.hud}`:(mode==='exp'?'Preflop chart spot · graded on the charts':'');$('vHud').hidden=!hx;$('vHud').textContent=hx}fitTable();
@@ -550,6 +561,7 @@ function drawTable(){
     if(vil&&!WIDE&&SLOT[slotOf(p)][1]<35)cls+=' low';if(vil&&WIDE)cls+=' side'+(x>50?' r':'');
     return `<div class="${cls}" style="left:${x}%;top:${y}%">${inner}</div>`}).join('');
   $('seats').querySelectorAll('.st').forEach(e=>{const w=e.offsetWidth,l=e.offsetLeft;const lo=w/2+4,hi=W-w/2-4;if(l<lo)e.style.left=lo+'px';else if(l>hi)e.style.left=hi+'px'});
+  fixVil();
   {const vc=$('seats').querySelector('.st.vil .mc');if(vc){const v=vc.getBoundingClientRect(),vx=(v.left+v.right)/2;
     $('seats').querySelectorAll('.st:not(.big)').forEach(e=>{const r=e.getBoundingClientRect();if(r.right<v.left-3||r.left>v.right+3||r.bottom<v.top-3||r.top>v.bottom+3)return;
       const cx=(r.left+r.right)/2,dir=cx<vx?-1:1,shift=dir<0?(r.right-v.left+6):(v.right-r.left+6);let nl=e.offsetLeft+dir*shift;const w=e.offsetWidth;nl=Math.max(w/2+2,Math.min(W-w/2-2,nl));
@@ -558,6 +570,7 @@ function drawTable(){
   drawBoard(b);
   drawBet('vBet',T.vBet||0);drawBet('hBet',T.hBet||0);
   setPot(T.pot-(T.hBet||0)-(T.vBet||0)-minisAmt(),T.toCall);
+  requestAnimationFrame(()=>fixVil());
 }
 function drawBoard(b){
   const n=b.length,d=T._dealt||0,el=$('board');
