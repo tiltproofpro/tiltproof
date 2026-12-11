@@ -26,7 +26,9 @@ Live at https://tilt-proof.pro. This repo (tiltproofpro/tiltproof, branch `main`
 ## Scheduled refills (Claude scheduled tasks)
 - **Cash refill:** 25 hands daily at 2:35 AM ET.
 - **MTT refill:** 25 hands daily at 2:35 PM ET.
-- **When they run:** only when a library is under 300 hands, or a player is within 50 of the end.
+- **When they run:** only when a library is under 300 hands, or a player is within 50 of the end. The 300 is an arbitrary floor, not a launch target.
+- **Seed failures (fixed Dec 11, 2026):** `gen_mtt.py` used to crash on seeds that rolled 12 BB plus a 3-bet pot (12 BB charts have no 3-bet calling ranges), about 1 seed in 11. It now falls back to the other pot type. Gaps in older MTT ids (e.g. 176, 181, 183, 185, 190, 197) are those skipped seeds; they can be solved and added later.
+- **Each solve keeps only one hero hand.** The runner prunes the tree to the dealt hero hand (`hero_min` in `tools/main.rs`). Keeping 10 to 20 hero hands and both seats per solve would multiply the library for little extra solve time. This is the planned next step for scaling.
 
 ## App behavior (current)
 - **Welcome screen for signed-out users:**
@@ -45,17 +47,33 @@ Live at https://tilt-proof.pro. This repo (tiltproofpro/tiltproof, branch `main`
   - ? opens the guide.
   - Hand-streak flame.
   - Level button with a dropdown showing XP to the next level and all 15 levels.
-  - Sound is always on.
+  - Sound is always on (no toggle). It respects the phone's silent switch.
 - **15 levels:** Fish 0, Calling Station 300, Limper 800, Weekend Warrior 1.5k, Nit 2.5k, Rounder 4.5k, Reg 7k, Bluff Catcher 10k, Grinder 14k, River Rat 19.5k, Shark 26.5k, Crusher 36k, High Roller 50k, Final Tabler 72k, TiltProof 100k.
 - **Streaks:**
   - Hand streak: Best or Good extends it; Exploit hands don't count.
   - Daily login streak: shown only as a popup on the first open each day ("Day N").
+  - **Streak breaker:** when a Mistake or Blunder ends a hand streak of 2 or more, the grade sheet shows a red banner ("N-hand streak lost"): the flame shrinks, greys out and puffs smoke while the count rolls down to 0, with a two-note slide-down and hiss (`streakBreak()`, `lostSound()`, `tickSound()`; `lastBreak` is set in `record()`). Reduced motion jumps straight to 0.
 - **Table layout guard (`layoutGuard()` in index.html):**
   - The villain seat and cards never overlap the 5 board spots, the pot or the hero seat; it nudges them, else shrinks the cards.
-  - Bet chips sit in front of the player who bet, along the line toward the table center, clear of all seats, the board and the pot.
+  - Bet chips sit in front of the player who bet, along the line toward the table center, clear of all seats, the board and the pot. On short screens (390x700, 375x640) it tries smaller stacks straight ahead (`.bet.small`, `.bet.tiny`) before sliding sideways; before this fix the chips ended up by the rail.
 - **Chip lock:**
   - After each action animates, `T.chipLock` freezes the bets and the pot until the next node, street or villain action, so redraws can't push chips back out.
   - `T.frozen` freezes the display once the hand ends.
 
+## Sound
+- `ac()` creates one AudioContext and resumes it from any non-running state (iOS uses `interrupted` after a lock or app switch).
+- `unlockAudio()` wakes audio on the first tap anywhere (touchend/click/keydown) and plays a silent buffer; it re-arms on `visibilitychange` and `pageshow`.
+- Not done yet, on purpose: playing through the iPhone silent switch (`navigator.audioSession.type='playback'`). It would also pause the player's music, so it should be a user choice later.
+
+## Launch readiness (notes from Dec 11, 2026)
+- **Email is the bottleneck.** Resend's free plan allows 100 emails/day and 3,000/month; every new sign-in needs one. Before posting publicly: upgrade Resend (Pro is $20/mo for 50k), and raise the Supabase Auth email rate limit (configurable with custom SMTP). Consider letting people play without signing in and requiring email only for the leaderboard and sync.
+- Supabase free plan (50k MAU, 500 MB DB, 5 GB egress) and Cloudflare Pages (static) are fine for a launch spike.
+- **Credibility:** preflop ranges are Jonathan Little's charts, not solver output; postflop uses limited bet sizes; flop solves stop at 1% exploitability and turn at 0.5%. Be upfront about this, and consider showing solver, sizes and exploitability on each hand.
+- **Library size:** grow both libraries to 2,000+ hands before posting (see "Each solve keeps only one hero hand" above).
+
+## Trailer
+- A 30-second 1080x1920 trailer was made on Dec 11, 2026 (title, mode cards, AA full-house hand with Best grades, KK fold blunder with the streak breaker, levels, daily streak, leaderboard, end card). It was filmed from a local copy of the app with stubbed Supabase data; the leaderboard names in it are placeholders.
+- The filming scripts lived in the Claude workspace and are not in this repo. To re-film, serve a copy of the site, stub Supabase with Playwright routes, record with CDP `Page.startScreencast` plus a MediaRecorder tap on the AudioContext, and composite in Python/ffmpeg.
+
 ## Testing
-Playwright is set up in the Claude workspace. Serve with `python3 -m http.server` from the repo folder and drive it at phone size (393x800 and 375x640) and desktop (1280x800).
+Playwright is set up in the Claude workspace. Serve with `python3 -m http.server` from the repo folder and drive it at phone size (393x800, 390x700 and 375x640) and desktop (1280x800). Short screens (390x700, 375x640) are where layout bugs show up.
