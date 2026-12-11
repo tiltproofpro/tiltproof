@@ -4,7 +4,7 @@ Live at https://tilt-proof.pro. This repo (tiltproofpro/tiltproof, branch `main`
 
 ## What's where
 - `index.html`: the entire app (HTML, CSS, JS in one file).
-- `sw.js`: service worker. Bump the cache name (`tiltproof-vNN`) on every change so phones pick up the new version.
+- `sw.js`: service worker. Bump the cache name (`tiltproof-vNN`, currently v51) on every change so phones pick up the new version.
 - `charts.json`: Jonathan Little cash preflop charts.
 - `manifest.json` + `hands/cNNN.json`: solved GTO Cash hands.
 - `mtt/`: tournament data.
@@ -21,7 +21,8 @@ Live at https://tilt-proof.pro. This repo (tiltproofpro/tiltproof, branch `main`
 - **Tables:**
   - `saves(user_id, data jsonb)`
   - `leaderboard(user_id, name, best, xp, played, lib, played_mtt, lib_mtt, pic)`: `pic` is a 64px JPEG data URL (check: under 20,000 chars, `data:image/jpeg|png;base64,` only). The app falls back cleanly if the column is missing.
-  - Row-level security: each player reads and writes only their own save; the leaderboard is public read.
+  - Row-level security: each player reads and writes only their own save; the leaderboard is public read (policies "leaderboard is public", "insert own row", "update own row").
+- **Supabase is connected to Claude** (the Supabase connector), so schema changes can be run from chat with `apply_migration`. The `pic` column was added that way (migration `leaderboard_add_pic`).
 
 ## Scheduled refills (Claude scheduled tasks)
 - **Cash refill:** 25 hands daily at 2:35 AM ET.
@@ -37,17 +38,16 @@ Live at https://tilt-proof.pro. This repo (tiltproofpro/tiltproof, branch `main`
   - A fixed demo hand: hand id 123, 7h6h BTN vs an SB 3-bet, board 8h5h5s 9s As. In the demo the villain always takes the solver's most common line.
   - A "How TiltProof works" guide.
 - **Home screen:**
-  - Mode cards (GTO Cash / GTO MTT / Exploit), collapsed to titles, expanding green when selected or hovered.
+  - Mode cards (GTO Cash / GTO MTT / Exploit), collapsed to titles, expanding in the felt color when selected or hovered. The Exploit card ends with "Beta: AI may make mistakes." in yellow italics (`.betaNote`).
   - Deal me in.
-  - Longest streaks leaderboard.
-  - Your record, Biggest leaks, grades key, and Account last.
+  - Longest streaks leaderboard: rank, avatar (photo or first letter, `avEl()`), bold name (`.nm`, the player's own row in yellow), best streak.
+  - Your record, Biggest leaks, grades key. (Account moved into the Settings drawer.)
 - **Header:**
   - Logo (returns home).
   - $/bb toggle.
-  - ? opens the guide.
   - Hand-streak flame.
-  - Level button with a dropdown showing XP to the next level and all 15 levels.
-  - Sound is always on (no toggle). It respects the phone's silent switch.
+  - Level button with a dropdown showing XP to the next level and all 15 levels. The level label is bold, yellow in dark mode and black in light mode.
+  - The ? button was removed: the guide is in Settings and on the welcome screen.
 - **15 levels:** Fish 0, Calling Station 300, Limper 800, Weekend Warrior 1.5k, Nit 2.5k, Rounder 4.5k, Reg 7k, Bluff Catcher 10k, Grinder 14k, River Rat 19.5k, Shark 26.5k, Crusher 36k, High Roller 50k, Final Tabler 72k, TiltProof 100k.
 - **Streaks:**
   - Hand streak: Best or Good extends it; Exploit hands don't count.
@@ -66,11 +66,21 @@ Live at https://tilt-proof.pro. This repo (tiltproofpro/tiltproof, branch `main`
 - Contents: Account (profile photo, leaderboard name, sign in/out), Dark/Light theme (`html[data-theme=light]` overrides near the end of the CSS, applied before first paint by an inline script in the head), table felt and card backs (green, blue, red, black, yellow), 2/4-color deck, reduced animations, master volume (`OUT()` gain node), play through silent switch (`navigator.audioSession`, only shown where supported), bb/$ units, daily popup toggle, link to the guide.
 - Device settings live in `localStorage['ftt:set']` (`SET`, `applySet()`). The photo lives in the synced save: `save.pic` (160px) and `save.picS` (64px, sent to the leaderboard). Photos go through a circular cropper (`crOpen`).
 - New players without a leaderboard name get the drawer opened automatically (`whenHome()`).
+- Each felt has a bright accent (`--feltAcc`: green, blue, red, silver for black, yellow) used for the drawer's right edge, its grip and the name after "Playing as". Light mode + black felt uses a dark edge.
+- Signing out from the drawer mid-hand goes to the welcome screen.
+
+## Light mode
+- Dark is the default for everyone; light only applies when the player picks it. Styled after the Dec 2026 poster: cream page (#fbf2d6) with a warm glow top-right, near-black type, red accents, charcoal cards and panels kept dark with cream text, Fold button charcoal.
+- Covers home, header, table, grade sheet, level list, drawer, welcome screen, guide, daily popup. In light mode the status bar meta switches to `default` (dark text).
 
 ## Sound
 - `ac()` creates one AudioContext and resumes it from any non-running state (iOS uses `interrupted` after a lock or app switch).
 - `unlockAudio()` wakes audio on the first tap anywhere (touchend/click/keydown) and plays a silent buffer; it re-arms on `visibilitychange` and `pageshow`.
-- Not done yet, on purpose: playing through the iPhone silent switch (`navigator.audioSession.type='playback'`). It would also pause the player's music, so it should be a user choice later.
+- Volume: every sound goes through one master gain node (`OUT()`), set from the Settings slider; 0 turns sound off.
+- Playing through the iPhone silent switch is now a user choice in Settings ("Play with silent switch on", `navigator.audioSession.type='playback'`), off by default because it also pauses the player's music. The row only shows where the browser supports it.
+
+## Preflop drill notes
+- MTT opening charts list `Allin` before `Raise` (115 charts have both). The "This drill continues as if you..." note now only names the raise or call the drill actually follows (`lineIdx` matches `^Raise` for raise lines), and is left out when there is none. The continuation always uses the raise size.
 
 ## Launch readiness (notes from Dec 11, 2026)
 - **Email is the bottleneck.** Resend's free plan allows 100 emails/day and 3,000/month; every new sign-in needs one. Before posting publicly: upgrade Resend (Pro is $20/mo for 50k), and raise the Supabase Auth email rate limit (configurable with custom SMTP). Consider letting people play without signing in and requiring email only for the leaderboard and sync.
@@ -79,8 +89,26 @@ Live at https://tilt-proof.pro. This repo (tiltproofpro/tiltproof, branch `main`
 - **Library size:** grow both libraries to 2,000+ hands before posting (see "Each solve keeps only one hero hand" above).
 
 ## Trailer
-- A 30-second 1080x1920 trailer was made on Dec 11, 2026 (title, mode cards, AA full-house hand with Best grades, KK fold blunder with the streak breaker, levels, daily streak, leaderboard, end card). It was filmed from a local copy of the app with stubbed Supabase data; the leaderboard names in it are placeholders.
-- The filming scripts lived in the Claude workspace and are not in this repo. To re-film, serve a copy of the site, stub Supabase with Playwright routes, record with CDP `Page.startScreencast` plus a MediaRecorder tap on the AudioContext, and composite in Python/ffmpeg.
+- **Current cut: 38 s, 1080x1920, 30 fps** ("TiltProof trailer.mp4", delivered in chat on Dec 11, 2026; the video file is not in this repo, so attach it to a new chat to edit it). Scenes: logo, modes, real hands, every decision graded, build your streak, own the spot, fold kings / streak gone, Fish to TiltProof (levels), **Make it yours (0:22-0:30, new)**, come back daily, top the leaderboard, end card.
+- The original 30 s cut was filmed from a local copy of the app with stubbed Supabase data; the leaderboard names in it are placeholders. The older scenes still show the ? button in the header.
+- **Style, measured from the video:** headline Barlow Condensed 800 at 110px, cream (249,242,214), top at y=93, soft dark drop shadow; subtitle Barlow 500 at 46px, (183,182,159), top at y=212; letters drop in one by one (~1.7 frames apart). Phone: brass frame x 124-955, y 324-1807; screen 820x1472 at (130,330), radius ~34, which is the app at 390x700 CSS px x 2.103. Static dark-green striped background; the top band without a headline can be taken from the end card (frames ~810-850). Footer "tilt-proof.pro".
+- **Cuts:** each scene starts on a beat with a white flash that fades over 4 frames (~0.45, 0.30, 0.14 white). Scene starts (frames, 30 fps, in the 38 s cut): 60, 165, 240, 330, 412, 494, 584, 659 (Make it yours), 899 (daily), 959 (leaderboard).
+- **Music:** a drum loop that repeats exactly every 8.0 s (kick every second). Insert or cut only in whole 8 s blocks at a scene cut so the beat stays aligned. For the Make it yours insert, the 8 s of music was rebuilt from the three same-phase copies, picking the cleanest copy per 125 ms window to drop in-app sound effects, with 12 ms crossfades at both joins. There are no special sounds on cuts.
+- **How the Make it yours scene was made:** serve the repo with `python3 -m http.server`, open it in Playwright at 390x700 with deviceScaleFactor 820/390, stub Supabase with page routes (fake session in `localStorage['tiltproof-auth']`), seed `Math.random` (mulberry32, seed 5 deals A♠K♠ with the villain's cards face-down), record with CDP `Page.startScreencast` (frames arrive only on change; hold the last frame for 30 fps). Drive taps with the touchscreen, measuring each target just before tapping. Composite in Python/PIL onto an original frame (to keep the brass frame exactly), then splice with ffmpeg `trim` + `concat` and re-encode (libx264 veryfast CRF 18, AAC 210k). Sound effects (taps, whoosh, deal, flips) were synthesized because headless audio capture was unreliable.
+- The filming scripts lived in the Claude workspace and are not in this repo.
+
+## Recent changes (Dec 11, 2026)
+- Settings drawer (swipe from the left edge, anywhere but over the grade sheet or full-screen overlays), first-open bounce hint.
+- Felt and card-back colors (green, blue, red, black, yellow); 2/4-color deck; reduced animations; volume; silent-switch option; daily popup toggle.
+- Account moved into Settings; profile photo with a circular cropper; photos on the leaderboard (`pic` column).
+- Light mode (Settings > Appearance > Theme; dark stays the default).
+- Exploit card beta note; MTT all-in message fix; level label color/bold; bold leaderboard names; felt-colored drawer edge and screen name.
+- Trailer extended to 38 s with the Make it yours scene.
+
+## Open next steps
+- Before posting publicly: upgrade Resend and raise the Supabase Auth email rate limit (see Launch readiness).
+- Scale the hand libraries toward 2,000+ each by keeping more hero hands per solve (`hero_min` in `tools/main.rs`).
+- Optional: re-film the older trailer scenes so the header matches the current app (no ? button).
 
 ## Testing
 Playwright is set up in the Claude workspace. Serve with `python3 -m http.server` from the repo folder and drive it at phone size (393x800, 390x700 and 375x640) and desktop (1280x800). Short screens (390x700, 375x640) are where layout bugs show up.
