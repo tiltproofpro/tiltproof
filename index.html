@@ -236,6 +236,7 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
     </div>
     <button class="go" id="start">Deal me in</button>
     <div class="dstreak" id="dStreak" hidden></div>
+    <div class="panel"><h3>Longest streaks</h3><div class="hof" id="hof"></div></div>
     </div><div class="homeR">
     <div class="panel"><h3>Your record</h3><div class="stats" id="stats"></div><h3 style="margin-top:16px">Daily accuracy</h3><div class="hist" id="hist"></div><p class="note" id="sync" style="margin-bottom:0"></p></div>
     <div class="panel" id="acct"><h3>Account</h3>
@@ -245,7 +246,6 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
       <div id="acctIn" hidden><div class="nameShow" id="nameShow" hidden><span>Playing as</span> <b id="nameTxt"></b> <button class="lnk" id="editName" type="button">Change</button></div><div class="frm" id="nameEdit"><input id="dname" name="tp-display-name" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="Pick a leaderboard name"><button class="sbtn" id="saveName" type="button">Save name</button></div>
         <p class="note" style="margin:8px 0 0"><span id="whoami"></span> · <a href="#" id="logout" style="color:var(--org)">Sign out</a></p></div>
     </div>
-    <div class="panel"><h3>Longest streaks</h3><div class="hof" id="hof"></div></div>
     <div class="panel"><h3>Biggest leaks</h3><div id="leaks"></div></div>
     <p class="note">Grades: <b style="color:var(--best)">Best</b> · <b style="color:var(--good)">Good</b> · <b style="color:var(--mis)">Mistake</b> · <b style="color:var(--blu)">Blunder</b>. GTO postflop uses solver trees with 33/75% flop, 50/100% turn and 33/75/125% river bets. Exploit grading is equity-based and ignores future streets, so treat it as a guide. Progress is saved in this browser.</p>
     </div>
