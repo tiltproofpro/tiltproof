@@ -535,16 +535,28 @@ function fitTable(){const t=$('tbl');if(innerWidth>=960||$('play').hidden){t.sty
   const top=t.getBoundingClientRect().top+scrollY,sb=parseFloat(getComputedStyle($('app')).paddingBottom)||16;
   const h=innerHeight-top-6-8-44-8-188-sb;t.style.maxHeight='none';t.style.height=Math.max(270,Math.round(h))+'px'}
 let rzT=null;addEventListener('resize',()=>{clearTimeout(rzT);rzT=window.setTimeout(()=>{if(T&&!$('play').hidden){fitTable();drawTable()}},150)});
-/* keep villain's seat + hole cards clear of the board and pot: nudge the shortest way that stays on the table, else shrink the cards */
-function fixVil(){const tbl=$('tbl'),vs=$('seats').querySelector('.st.vil'),bd=$('board'),pt=$('pot');if(!vs||!bd||!bd.children.length)return;
-  const tr=tbl.getBoundingClientRect(),b0=bd.children[0].getBoundingClientRect(),b4=bd.children[bd.children.length-1].getBoundingClientRect(),pr=pt.getBoundingClientRect(),
-    B={l:Math.min(b0.left,pr.left),r:Math.max(b4.right,pr.right),t:Math.min(b0.top,b4.top),b:Math.max(b0.bottom,b4.bottom,pr.bottom)},P=8;
-  const hit=()=>{const r=vs.getBoundingClientRect();return !(r.right<B.l-P||r.left>B.r+P||r.bottom<B.t-P||r.top>B.b+P)};
-  const tryFix=()=>{const r=vs.getBoundingClientRect();
-    [{k:'top',d:B.t-P-r.bottom},{k:'top',d:B.b+P-r.top},{k:'left',d:B.l-P-r.right},{k:'left',d:B.r+P-r.left}]
-     .filter(o=>o.k==='top'?(r.top+o.d>=tr.top+2&&r.bottom+o.d<=tr.bottom-2):(r.left+o.d>=tr.left+2&&r.right+o.d<=tr.right-2)).sort((x,y)=>Math.abs(x.d)-Math.abs(y.d)).slice(0,1)
-     .forEach(o=>{if(o.k==='top')vs.style.top=(vs.offsetTop+o.d)+'px';else vs.style.left=(vs.offsetLeft+o.d)+'px'})};
-  if(hit()){tryFix();if(hit()){vs.classList.add('tight');tryFix()}}}
+/* layout guard: nothing may sit on the five board spots (even empty), the pot, or the other big seat.
+   Each item is moved to the nearest free spot on the felt; the villain's cards shrink if no spot fits. */
+const OFFS=(()=>{const o=[];for(let dx=-150;dx<=150;dx+=5)for(let dy=-150;dy<=150;dy+=5)o.push([dx,dy]);return o.sort((a,b)=>Math.hypot(...a)-Math.hypot(...b))})();
+const R4=r=>({l:r.left,r:r.right,t:r.top,b:r.bottom});
+const pad=(r,p)=>({l:r.l-p,r:r.r+p,t:r.t-p,b:r.b+p});
+const hitR=(a,b)=>!(a.r<=b.l||a.l>=b.r||a.b<=b.t||a.t>=b.b);
+function boardBox(){const bd=$('board');if(!bd||!bd.children.length)return null;const a=bd.children[0].getBoundingClientRect(),z=bd.children[bd.children.length-1].getBoundingClientRect();
+  return {l:a.left,r:z.right,t:Math.min(a.top,z.top),b:Math.max(a.bottom,z.bottom)}}
+function spot(r,obs,T4){for(const [dx,dy] of OFFS){const s={l:r.l+dx,r:r.r+dx,t:r.t+dy,b:r.b+dy};if(s.l<T4.l+2||s.r>T4.r-2||s.t<T4.t+2||s.b>T4.b-2)continue;if(obs.every(o=>!hitR(s,o)))return [dx,dy]}return null}
+function placeEl(el,r,obs,T4){if(obs.every(o=>!hitR(r,o)))return true;const d=spot(r,obs,T4);if(!d)return false;el.style.left=(el.offsetLeft+d[0])+'px';el.style.top=(el.offsetTop+d[1])+'px';return true}
+function layoutGuard(){const B=boardBox();if(!B)return;const tbl=$('tbl'),T4=R4(tbl.getBoundingClientRect()),pot=R4($('pot').getBoundingClientRect()),
+    me=$('seats').querySelector('.st.me'),vs=$('seats').querySelector('.st.vil');
+  const meR=me?pad(R4(me.getBoundingClientRect()),6):null;
+  if(vs){const obs=[pad(B,8),pad(pot,6)];if(meR)obs.push(meR);
+    if(!placeEl(vs,R4(vs.getBoundingClientRect()),obs,T4)){vs.classList.add('tight');placeEl(vs,R4(vs.getBoundingClientRect()),obs,T4)}}
+  const vsR=vs?pad(R4(vs.getBoundingClientRect()),4):null;
+  $('seats').querySelectorAll('.st:not(.vil):not(.me)').forEach(e=>{const obs=[pad(B,6)];if(meR)obs.push(meR);if(vsR)obs.push(vsR);placeEl(e,R4(e.getBoundingClientRect()),obs,T4)});
+  ['hBet','vBet'].forEach(id=>{const el=$(id),cx=T4.l+el.offsetLeft,cy=T4.t+el.offsetTop,r={l:cx-32,r:cx+32,t:cy-29,b:cy+29},obs=[pad(B,6),pad(pot,4)];
+    if(id==='vBet'&&meR)obs.push(meR);if(id==='hBet'&&vsR)obs.push(vsR);
+    if(obs.every(o=>!hitR(r,o)))return;const d=spot(r,obs,T4);if(!d)return;const x=el.offsetLeft+d[0],y=el.offsetTop+d[1];el.style.left=x+'px';el.style.top=y+'px';
+    el.style.setProperty('--dx',((T4.r-T4.l)*.5-x)+'px');el.style.setProperty('--dy',((T4.b-T4.t)*.52-y)+'px')})}
+function fixVil(){}function clearBoard(){}
 function drawTable(){
   if(T.X&&T.st){T.hBet=T.hb;T.vBet=T.vb}
   {const hx=T.hud?`${T.vil}: ${T.hud}`:(mode==='exp'?'Preflop chart spot · graded on the charts':'');$('vHud').hidden=!hx;$('vHud').textContent=hx}fitTable();
@@ -561,16 +573,15 @@ function drawTable(){
     if(vil&&!WIDE&&SLOT[slotOf(p)][1]<35)cls+=' low';if(vil&&WIDE)cls+=' side'+(x>50?' r':'');
     return `<div class="${cls}" style="left:${x}%;top:${y}%">${inner}</div>`}).join('');
   $('seats').querySelectorAll('.st').forEach(e=>{const w=e.offsetWidth,l=e.offsetLeft;const lo=w/2+4,hi=W-w/2-4;if(l<lo)e.style.left=lo+'px';else if(l>hi)e.style.left=hi+'px'});
-  fixVil();
   {const vc=$('seats').querySelector('.st.vil .mc');if(vc){const v=vc.getBoundingClientRect(),vx=(v.left+v.right)/2;
     $('seats').querySelectorAll('.st:not(.big)').forEach(e=>{const r=e.getBoundingClientRect();if(r.right<v.left-3||r.left>v.right+3||r.bottom<v.top-3||r.top>v.bottom+3)return;
       const cx=(r.left+r.right)/2,dir=cx<vx?-1:1,shift=dir<0?(r.right-v.left+6):(v.right-r.left+6);let nl=e.offsetLeft+dir*shift;const w=e.offsetWidth;nl=Math.max(w/2+2,Math.min(W-w/2-2,nl));
       if(Math.abs(nl-e.offsetLeft)<shift-2){const up=(r.top+r.bottom)/2<(v.top+v.bottom)/2;e.style.top=(e.offsetTop+(up?-(r.bottom-v.top+6):(v.bottom-r.top+6)))+'px'}else e.style.left=nl+'px'})}}
   [['hBet',T.hero],['vBet',T.vil]].forEach(([id,p])=>{let [x,y]=BETS[slotOf(p)];if(p===T.vil&&!WIDE&&SLOT[slotOf(p)][1]<35){const sx=SLOT[slotOf(p)][0];if(sx===50)y+=11;else{y+=7;x=x<50?x+6:x-6}}const el=$(id);el.style.left=x+'%';el.style.top=y+'%';el.style.setProperty('--dx',((50-x)/100*W)+'px');el.style.setProperty('--dy',((52-y)/100*H)+'px')});
-  drawBoard(b);
+  drawBoard(b);layoutGuard();
   drawBet('vBet',T.vBet||0);drawBet('hBet',T.hBet||0);
   setPot(T.pot-(T.hBet||0)-(T.vBet||0)-minisAmt(),T.toCall);
-  requestAnimationFrame(()=>fixVil());
+  requestAnimationFrame(()=>layoutGuard());
 }
 function drawBoard(b){
   const n=b.length,d=T._dealt||0,el=$('board');
