@@ -236,7 +236,6 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
     </div>
     <button class="go" id="start">Deal me in</button>
     <div class="panel"><h3>Longest streaks</h3><div class="hof" id="hof"></div></div>
-    <div class="dstreak" id="dStreak" hidden></div>
     </div><div class="homeR">
     <div class="panel"><h3>Your record</h3><div class="stats" id="stats"></div><h3 style="margin-top:16px">Daily accuracy</h3><div class="hist" id="hist"></div><p class="note" id="sync" style="margin-bottom:0"></p></div>
     <div class="panel" id="acct"><h3>Account</h3>
@@ -250,7 +249,7 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
     <p class="note">Grades: <b style="color:var(--best)">Best</b> · <b style="color:var(--good)">Good</b> · <b style="color:var(--mis)">Mistake</b> · <b style="color:var(--blu)">Blunder</b>. GTO postflop uses solver trees with 33/75% flop, 50/100% turn and 33/75/125% river bets. Exploit grading is equity-based and ignores future streets, so treat it as a guide. Progress is saved in this browser.</p>
     </div>
   </section>
-  <div class="daily" id="daily" hidden role="dialog" aria-label="Daily play streak"><div class="dIn"><div class="ring"><svg class="r" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#fbf3d61f" stroke-width="10"/><circle class="fg" cx="60" cy="60" r="52" fill="none" stroke="#f38420" stroke-width="10" stroke-linecap="round"/></svg><div class="mid" id="dFlame"></div></div><h2 id="dTitle">1-day streak</h2><p id="dSub"></p><button class="go" id="dGo">Let's play some cards</button></div></div>
+  <div class="daily" id="daily" hidden role="dialog" aria-label="Daily login streak"><div class="dIn"><div class="ring"><svg class="r" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#fbf3d61f" stroke-width="10"/><circle class="fg" cx="60" cy="60" r="52" fill="none" stroke="#f38420" stroke-width="10" stroke-linecap="round"/></svg><div class="mid" id="dFlame"></div></div><h2 id="dTitle">1-day streak</h2><p id="dSub"></p><button class="go" id="dGo">Let's play some cards</button></div></div>
   <section class="play" id="play" hidden>
     <div class="hudline" id="vHud" hidden></div>
     <div class="table" id="tbl">
@@ -314,9 +313,9 @@ const prevDay=s_=>{const [y,m,dd]=s_.split('-').map(Number);return dayStr(new Da
 function mergeDays(a,b){if(!a||!a.last)return b;if(!b||!b.last)return a;const [hi,lo]=a.last>=b.last?[a,b]:[b,a];const out=Object.assign({},hi);if(lo.last===hi.last)out.n=Math.max(hi.n||0,lo.n||0);else if(lo.last===prevDay(hi.last))out.n=Math.max(hi.n||0,(lo.n||0)+1);out.best=Math.max(out.n||0,a.best||0,b.best||0);return out}
 function dailyTick(){const today=dayStr(new Date()),d=save.days||{};if(d.last===today){renderDaily();return}
   d.n=d.last===prevDay(today)?(d.n||0)+1:1;d.best=Math.max(d.best||0,d.n);d.last=today;save.days=d;persist();renderDaily();showDaily()}
-function renderDaily(){const d=save.days,el=$('dStreak');if(!d||!d.n){el.hidden=true;return}const n=d.n;el.hidden=false;
+function renderDaily(){return;const d=save.days,el=$('dStreak');if(!d||!d.n){el.hidden=true;return}const n=d.n;el.hidden=false;
   el.innerHTML=FLMB+`<div><b>${n}-day play streak</b><span>You've played ${n} ${n===1?'day':'days in a row'}.${n===1?' Come back tomorrow to start a streak.':''}</span></div>`}
-function showDaily(){const n=save.days.n,el=$('daily');$('dTitle').textContent=n+'-day streak';$('dSub').textContent=n===1?"Day one. Come back tomorrow to keep it going.":`You've played ${n} days in a row.`;
+function showDaily(){const n=save.days.n,el=$('daily');$('dTitle').textContent='Day '+n;$('dSub').textContent=n===1?"Your first day. Log in tomorrow to start a daily streak.":`You've logged in ${n} days in a row.`;
   $('dFlame').innerHTML=FLMB;el.classList.remove('go2','pop');el.hidden=false;void el.offsetWidth;
   window.setTimeout(()=>el.classList.add('go2'),250);window.setTimeout(()=>{el.classList.add('pop');chipSound&&chipSound(3)},1400)}
 $('dGo').onclick=()=>{$('daily').hidden=true};
