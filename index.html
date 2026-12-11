@@ -165,6 +165,7 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
 .fc.up .in{transform:rotateY(180deg)}
 .table>.pot{position:absolute;left:50%;top:59%;transform:translate(-50%,-50%);font-size:16px;z-index:1}
 .bet{min-height:34px}
+.bet.small{transform:translate(-50%,-50%) scale(.82)}
 .bet:empty{visibility:hidden}
 .stack{position:relative;width:26px;height:26px}
 .stack i{position:absolute;left:0;width:26px;height:9px;border-radius:50%;border:2px dashed #fff8;box-shadow:0 1px 0 #0008}
@@ -552,10 +553,11 @@ function layoutGuard(){const B=boardBox();if(!B)return;const tbl=$('tbl'),T4=R4(
     if(!placeEl(vs,R4(vs.getBoundingClientRect()),obs,T4)){vs.classList.add('tight');placeEl(vs,R4(vs.getBoundingClientRect()),obs,T4)}}
   const vsR=vs?pad(R4(vs.getBoundingClientRect()),4):null;
   $('seats').querySelectorAll('.st:not(.vil):not(.me)').forEach(e=>{const obs=[pad(B,6)];if(meR)obs.push(meR);if(vsR)obs.push(vsR);placeEl(e,R4(e.getBoundingClientRect()),obs,T4)});
-  ['hBet','vBet'].forEach(id=>{const el=$(id),cx=T4.l+el.offsetLeft,cy=T4.t+el.offsetTop,r={l:cx-32,r:cx+32,t:cy-29,b:cy+29},obs=[pad(B,6),pad(pot,4)];
-    if(id==='vBet'&&meR)obs.push(meR);if(id==='hBet'&&vsR)obs.push(vsR);
-    if(obs.every(o=>!hitR(r,o)))return;const d=spot(r,obs,T4);if(!d)return;const x=el.offsetLeft+d[0],y=el.offsetTop+d[1];el.style.left=x+'px';el.style.top=y+'px';
-    el.style.setProperty('--dx',((T4.r-T4.l)*.5-x)+'px');el.style.setProperty('--dy',((T4.b-T4.t)*.52-y)+'px')})}
+  const seatR=[...$('seats').querySelectorAll('.st')].map(e=>pad(R4(e.getBoundingClientRect()),3)),placed=[];
+  ['vBet','hBet'].forEach(id=>{const el=$(id);el.classList.remove('small');const cx=T4.l+el.offsetLeft,cy=T4.t+el.offsetTop,r={l:cx-36,r:cx+36,t:cy-31,b:cy+31},obs=[pad(B,6),pad(pot,4),...seatR,...placed];
+    let x=el.offsetLeft,y=el.offsetTop;if(!obs.every(o=>!hitR(r,o))){let d=spot(r,obs,T4);if(!d){const r2={l:cx-28,r:cx+28,t:cy-26,b:cy+26};d=spot(r2,[B,pot,...seatR.map(o=>pad(o,-3)),...placed],T4);if(d)el.classList.add('small')}if(d){x+=d[0];y+=d[1];el.style.left=x+'px';el.style.top=y+'px';
+      el.style.setProperty('--dx',((T4.r-T4.l)*.5-x)+'px');el.style.setProperty('--dy',((T4.b-T4.t)*.52-y)+'px')}}
+    placed.push({l:T4.l+x-36,r:T4.l+x+36,t:T4.t+y-31,b:T4.t+y+31})})}
 function fixVil(){}function clearBoard(){}
 function drawTable(){
   if(T.X&&T.st){T.hBet=T.hb;T.vBet=T.vb}
