@@ -30,7 +30,7 @@
    COLOUR black ground #0f0f0b, deep table felt #1d6a43 with gold-lined black rail, white four-color cards; accents red #ed1f26, orange #f38420, yellow #fdc314, cream #fbf3d6
    TYPE Barlow Condensed 800 display + Barlow text
    LAYOUT one-screen app: bar, table, action buttons; grade sheet slides over the buttons */
-:root{color-scheme:dark;--rail:#0f0f0b;--felt:#1d6a43;--felt2:#145034;--ink:#fbf3d6;--mute:#bdb79c;--brass:#fdc314;--red:#ed1f26;--org:#f38420;--cream:#fbf3d6;--best:#3fbf7f;--good:#b5d65a;--mis:#f38420;--blu:#ed1f26;--panel:#1b1a14;--line:#fbf3d626}
+:root{color-scheme:dark;--rail:#0f0f0b;--felt0:#2b8a59;--felt:#1d6a43;--felt2:#145034;--ink:#fbf3d6;--mute:#bdb79c;--brass:#fdc314;--red:#ed1f26;--org:#f38420;--cream:#fbf3d6;--best:#3fbf7f;--good:#b5d65a;--mis:#f38420;--blu:#ed1f26;--panel:#1b1a14;--line:#fbf3d626}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{background:#0f0f0b;-webkit-text-size-adjust:100%}
@@ -122,7 +122,7 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
 .leak .m{height:8px;background:#fbf3d61a;border-radius:9px;overflow:hidden}.leak .m i{display:block;height:100%}
 .note{font-size:13px;color:var(--mute);margin-top:12px}
 .play{flex:1;display:flex;flex-direction:column;gap:8px}
-.table{position:relative;flex:0 0 auto;width:100%;aspect-ratio:1/1.18;max-height:58vh;min-height:330px;margin:10px auto 6px;width:calc(100% - 20px);border-radius:44% / 22%;background:radial-gradient(ellipse at 50% 40%,#2b8a59,var(--felt) 55%,var(--felt2));border:3px solid var(--brass);background-clip:padding-box;box-shadow:0 0 0 9px #0f0f0b,0 0 0 10px #fdc31426,inset 0 0 40px #0007,0 10px 30px #000a;}
+.table{position:relative;flex:0 0 auto;width:100%;aspect-ratio:1/1.18;max-height:58vh;min-height:330px;margin:10px auto 6px;width:calc(100% - 20px);border-radius:44% / 22%;background:radial-gradient(ellipse at 50% 40%,var(--felt0),var(--felt) 55%,var(--felt2));border:3px solid var(--brass);background-clip:padding-box;box-shadow:0 0 0 9px #0f0f0b,0 0 0 10px #fdc31426,inset 0 0 40px #0007,0 10px 30px #000a;}
 .pos{font:800 16px/1 'Barlow Condensed';color:var(--cream);background:#0f0f0bcc;border:1px solid var(--brass);padding:5px 10px;border-radius:99px;white-space:nowrap}
 .stk{font-size:13px;color:#e3eedb;white-space:nowrap}
 .hud{font:600 13px/1.2 Barlow;background:var(--org);color:#0f0f0b;border-radius:6px;padding:3px 7px;white-space:nowrap}
@@ -273,6 +273,47 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
 @media(max-width:400px){.lvl{width:70px}.mode{min-height:170px}}
 @media(prefers-reduced-motion:no-preference){.sheet>div{animation:up .18s ease-out}}
 @keyframes up{from{transform:translateY(24px);opacity:0}}
+/* ---------- settings sidebar (swipe from the left edge on the home screen) ---------- */
+html[data-felt=blue]{--felt0:#2f73ad;--felt:#1d4f7c;--felt2:#123758}
+html[data-felt=red]{--felt0:#a3333b;--felt:#73202a;--felt2:#4f141b}
+html[data-felt=black]{--felt0:#3d3d35;--felt:#262621;--felt2:#171713}
+html[data-deck=two] .card.d{color:#d4161d}html[data-deck=two] .card.c{color:#111}
+html.rm *,html.rm *::before,html.rm *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+.sdScrim{position:fixed;inset:0;z-index:24;background:#000;opacity:0;transition:opacity .25s ease;touch-action:none}
+.sd{position:fixed;top:0;bottom:0;left:0;z-index:25;width:min(330px,86vw);background:var(--panel);border-right:2px solid var(--brass);transform:translateX(-100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;touch-action:pan-y;will-change:transform}
+.sd.open{transform:none;box-shadow:12px 0 40px #000b}
+.sd.drag{transition:none;box-shadow:12px 0 40px #000b}
+.sd::after{content:"";position:absolute;right:7px;top:50%;width:4px;height:46px;margin-top:-23px;border-radius:4px;background:#fdc31499}
+.sd.peek{animation:sdPeek 1.5s cubic-bezier(.3,.7,.4,1) 1}
+@keyframes sdPeek{0%{transform:translateX(-100%)}20%{transform:translateX(calc(-100% + 44px))}34%{transform:translateX(calc(-100% + 14px))}46%{transform:translateX(calc(-100% + 30px))}58%{transform:translateX(calc(-100% + 22px))}78%{transform:translateX(calc(-100% + 24px))}100%{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){.sd.peek{animation:sdPeekR 1.8s ease-in-out 1}}
+@keyframes sdPeekR{0%,100%{transform:translateX(-100%)}25%,75%{transform:translateX(calc(-100% + 24px))}}
+html.rm .sd.peek{animation:sdPeekR 1.8s ease-in-out 1!important;animation-duration:1.8s!important}
+.sdIn{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:calc(14px + env(safe-area-inset-top,0px)) 18px calc(24px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
+.sdHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.sdHead h2{font:800 34px/1 'Barlow Condensed';margin:0;color:var(--cream)}
+.sdHead .x{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--cream);font:700 20px/1 Barlow}
+.sd h3{font:800 15px/1 Barlow;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);margin:22px 0 4px}
+.sdRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.sdRow.col{flex-direction:column;align-items:stretch;gap:10px}
+.sdRow>span{font:600 16px/1.25 Barlow;color:var(--cream)}
+.sdRow>span small{display:block;font:400 13px/1.3 Barlow;color:var(--mute);margin-top:2px}
+.sdRow>span b{float:right;color:var(--brass);font-variant-numeric:tabular-nums}
+.seg{display:flex;flex:none;background:#fbf3d614;border-radius:10px;padding:3px}
+.seg button{border:0;background:none;padding:8px 11px;border-radius:8px;font:700 14px/1 Barlow;color:var(--mute);white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--brass);color:#0f0f0b}
+.swatches{display:flex;flex:none;gap:9px}
+.swatches button{width:32px;height:32px;border-radius:50%;border:2px solid #fbf3d633;padding:0;background:radial-gradient(circle at 40% 35%,var(--a),var(--b))}
+.swatches button[aria-pressed=true]{border-color:var(--brass);box-shadow:0 0 0 2px #0f0f0b inset}
+.tg{flex:none;width:50px;height:30px;border-radius:99px;border:0;background:#fbf3d633;position:relative;padding:0}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--cream);transition:transform .2s}
+.tg[aria-checked=true]{background:var(--best)}.tg[aria-checked=true]::after{transform:translateX(20px)}
+.sd input[type=range]{width:100%;accent-color:var(--brass);height:28px;margin:0}
+.sdLink{display:flex;width:100%;align-items:center;justify-content:space-between;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 0;font:600 16px Barlow;color:var(--cream);text-align:left}
+.sdLink::after{content:"›";color:var(--brass);font-size:22px;line-height:1}
+.sdFoot{margin-top:18px;font-size:12px;color:var(--mute)}
+.sdSkip{position:fixed;left:8px;top:8px;z-index:26;transform:translateY(-200%);background:var(--brass);color:#0f0f0b;border:0;border-radius:99px;padding:8px 14px;font-weight:700}
+.sdSkip:focus{transform:none}
 </style>
 </head>
 <body>
@@ -309,6 +350,31 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
     </div>
     </div>
   </section>
+  <button class="sdSkip" id="sdSkip" type="button">Settings</button>
+  <div class="sdScrim" id="sdScrim" hidden></div>
+  <aside class="sd" id="sd" aria-label="Settings" aria-hidden="true" inert>
+    <div class="sdIn">
+      <div class="sdHead"><h2>Settings</h2><button class="x" id="sdX" type="button" aria-label="Close settings">✕</button></div>
+      <h3>Appearance</h3>
+      <div class="sdRow"><span>Table felt</span><div class="swatches" id="setFelt">
+        <button type="button" data-v="green" aria-label="Green felt" style="--a:#2b8a59;--b:#145034"></button>
+        <button type="button" data-v="blue" aria-label="Blue felt" style="--a:#2f73ad;--b:#123758"></button>
+        <button type="button" data-v="red" aria-label="Red felt" style="--a:#a3333b;--b:#4f141b"></button>
+        <button type="button" data-v="black" aria-label="Black felt" style="--a:#4a4a40;--b:#171713"></button></div></div>
+      <div class="sdRow"><span>Card colors<small>Four-color makes suits easier to tell apart</small></span><div class="seg" id="setDeck"><button type="button" data-v="four">4-color</button><button type="button" data-v="two">2-color</button></div></div>
+      <div class="sdRow"><span>Animations</span><div class="seg" id="setMotion"><button type="button" data-v="full">Normal</button><button type="button" data-v="reduced">Reduced</button></div></div>
+      <h3>Sound</h3>
+      <div class="sdRow col"><span>Volume <b id="volOut">100%</b></span><input type="range" id="setVol" min="0" max="100" step="5" aria-label="Volume"></div>
+      <div class="sdRow" id="silRow" hidden><span>Play with silent switch on<small>Also pauses your music while you play</small></span><button class="tg" id="setSil" type="button" role="switch" aria-checked="false" aria-label="Play sound with the silent switch on"></button></div>
+      <h3>Preferences</h3>
+      <div class="sdRow"><span>Show amounts in<small>Dollars at $1/$3. Tournaments always use bb</small></span><div class="seg" id="setUnit"><button type="button" data-v="bb">bb</button><button type="button" data-v="$">$</button></div></div>
+      <div class="sdRow"><span>Daily streak popup<small>The "Day N" screen on your first open each day</small></span><button class="tg" id="setDaily" type="button" role="switch" aria-checked="true" aria-label="Show the daily streak popup"></button></div>
+      <h3>More</h3>
+      <button class="sdLink" id="sdHelp" type="button">How TiltProof works</button>
+      <button class="sdLink" id="sdAcct" type="button">Account</button>
+      <p class="sdFoot">Settings are saved on this device.</p>
+    </div>
+  </aside>
   <section class="land" id="land" aria-label="Welcome to TiltProof" hidden>
     <div class="lIn">
       <div class="lBrand"><i class="lmark" aria-hidden="true"></i><div class="lWord">Tilt<b>Proof</b></div></div>
@@ -401,6 +467,11 @@ const xpMult=st=>Math.min(3,1+.1*st);
 let lastXP=null,lastBreak=0;
 const f1=x=>(Math.round(x*10)/10).toString();
 let UNIT='bb';try{UNIT=localStorage.getItem('ftt:unit')||'bb'}catch(e){}
+let SET={felt:'green',deck:'four',motion:'full',vol:100,silent:false,daily:true};try{Object.assign(SET,JSON.parse(localStorage.getItem('ftt:set'))||{})}catch(e){}
+const saveSet=()=>{try{localStorage.setItem('ftt:set',JSON.stringify(SET))}catch(e){}};
+const RM=()=>SET.motion==='reduced'||matchMedia('(prefers-reduced-motion: reduce)').matches;
+function applySet(){const h=document.documentElement;h.dataset.felt=SET.felt;h.dataset.deck=SET.deck;h.classList.toggle('rm',SET.motion==='reduced');soundOn=SET.vol>0;
+  try{if(navigator.audioSession)navigator.audioSession.type=SET.silent?'playback':'auto'}catch(e){}}
 const BB$=3;
 function M(x,d){if(UNIT==='$'&&mode!=='mtt'){const h=Math.round(x*2),v=Math.abs(x*2-h)<1e-6&&h%2!==0?x*BB$-Math.sign(x)*.5:x*BB$;return (v<0?'-$':'$')+Math.round(Math.abs(v))}return (d?(+x).toFixed(d):f1(x))+'bb'}
 function MS(x,d){return (x>=0?'+':'−')+M(Math.abs(x),UNIT==='$'?0:d)}
@@ -431,7 +502,7 @@ const dayStr=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+S
 const prevDay=s_=>{const [y,m,dd]=s_.split('-').map(Number);return dayStr(new Date(y,m-1,dd-1))};
 function mergeDays(a,b){if(!a||!a.last)return b;if(!b||!b.last)return a;const [hi,lo]=a.last>=b.last?[a,b]:[b,a];const out=Object.assign({},hi);if(lo.last===hi.last)out.n=Math.max(hi.n||0,lo.n||0);else if(lo.last===prevDay(hi.last))out.n=Math.max(hi.n||0,(lo.n||0)+1);out.best=Math.max(out.n||0,a.best||0,b.best||0);return out}
 function dailyTick(){const today=dayStr(new Date()),d=save.days||{};if(d.last===today){renderDaily();return}
-  d.n=d.last===prevDay(today)?(d.n||0)+1:1;d.best=Math.max(d.best||0,d.n);d.last=today;save.days=d;persist();renderDaily();showDaily()}
+  d.n=d.last===prevDay(today)?(d.n||0)+1:1;d.best=Math.max(d.best||0,d.n);d.last=today;save.days=d;persist();renderDaily();if(SET.daily)showDaily()}
 function renderDaily(){return;const d=save.days,el=$('dStreak');if(!d||!d.n){el.hidden=true;return}const n=d.n;el.hidden=false;
   el.innerHTML=FLMB+`<div><b>${n}-day play streak</b><span>You've played ${n} ${n===1?'day':'days in a row'}.${n===1?' Come back tomorrow to start a streak.':''}</span></div>`}
 function showDaily(){const n=save.days.n,el=$('daily');$('dTitle').textContent='Day '+n;$('dSub').textContent=n===1?"Your first day. Log in tomorrow to start a daily streak.":`You've logged in ${n} days in a row.`;
@@ -521,7 +592,7 @@ function streakBreak(n){const g=$('sheetIn').querySelector('.grade');if(!g)retur
   const el=document.createElement('div');el.className='sbreak';el.setAttribute('role','status');
   el.innerHTML=`<span class="sbF">${FLMB}<i class="smoke"></i></span><span class="sbN" aria-hidden="true">${n}</span><span class="sbT">${n}-hand streak lost</span>`;
   g.after(el);const num=el.querySelector('.sbN');
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){num.textContent='0';el.classList.add('out');lostSound();return}
+  if(RM()){num.textContent='0';el.classList.add('out');lostSound();return}
   const t0=performance.now()+350,D=Math.min(1100,350+n*45);let last=n;
   window.setTimeout(()=>{el.classList.add('out');lostSound()},350);
   const f=now=>{const k=Math.max(0,Math.min(1,(now-t0)/D)),v=Math.round(n*(1-(1-Math.pow(1-k,2))));
@@ -532,10 +603,10 @@ function streakBreak(n){const g=$('sheetIn').querySelector('.grade');if(!g)retur
 function lostSound(){const a=ac();if(!a)return;const t=a.currentTime+.02;
   [[392,349,0],[311,233,.28]].forEach(([f1,f2,dt])=>{const o=a.createOscillator();o.type='triangle';o.frequency.setValueAtTime(f1,t+dt);o.frequency.exponentialRampToValueAtTime(f2,t+dt+.32);
     const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1600;const g=a.createGain();g.gain.setValueAtTime(.0001,t+dt);g.gain.exponentialRampToValueAtTime(.32,t+dt+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dt+(dt?.6:.3));
-    o.connect(lp).connect(g).connect(a.destination);o.start(t+dt);o.stop(t+dt+.65)});
+    o.connect(lp).connect(g).connect(OUT(a));o.start(t+dt);o.stop(t+dt+.65)});
   const n=a.createBufferSource();n.buffer=noiseBuf(a,.7,.5);const hp=a.createBiquadFilter();hp.type='bandpass';hp.frequency.setValueAtTime(3500,t+.1);hp.frequency.exponentialRampToValueAtTime(900,t+.8);hp.Q.value=.7;
-  const ng=a.createGain();ng.gain.setValueAtTime(.0001,t+.1);ng.gain.exponentialRampToValueAtTime(.16,t+.18);ng.gain.exponentialRampToValueAtTime(.0001,t+.8);n.connect(hp).connect(ng).connect(a.destination);n.start(t+.1)}
-function tickSound(k){const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator();o.type='square';o.frequency.value=300+500*k;const g=a.createGain();g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+.04);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.05)}
+  const ng=a.createGain();ng.gain.setValueAtTime(.0001,t+.1);ng.gain.exponentialRampToValueAtTime(.16,t+.18);ng.gain.exponentialRampToValueAtTime(.0001,t+.8);n.connect(hp).connect(ng).connect(OUT(a));n.start(t+.1)}
+function tickSound(k){const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator();o.type='square';o.frequency.value=300+500*k;const g=a.createGain();g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+.04);o.connect(g).connect(OUT(a));o.start(t);o.stop(t+.05)}
 function sheet(grade,title,why,rows,btns){
   {const d=animUntil-Date.now();if(d>0)return setTimeout(()=>sheet(grade,title,why,rows,btns),d)}
   if(DEMO&&!USER&&btns&&btns.some(b=>b.t==='Next hand')){if(grade==='Hand over'){demoEnd();return}btns=[{t:'Continue',f:demoEnd}]}
@@ -673,12 +744,13 @@ async function play(id,amt,closes,potTotal){
   if(T)T.chipLock={h:closes?0:shownBet.hBet,v:closes?0:shownBet.vBet,pot:potTotal};
 }
 async function settle(cb){T.allFolded=true;drawTable();const m=Math.max(shownBet.hBet,shownBet.vBet);if(m){await play(shownBet.hBet<m?'hBet':'vBet',m,true,(T.pot||0));}T.frozen=true;cb()}
-let AC=null,soundOn=true;
-soundOn=true;
+let AC=null,soundOn=true,MG=null;
+/* master volume: every sound goes through one gain node set from Settings */
+function OUT(a){if(!MG||MG.context!==a){MG=a.createGain();MG.connect(a.destination)}MG.gain.value=Math.pow(SET.vol/100,1.6);return MG}
 function ac(){if(!soundOn)return null;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume().catch(()=>{});return AC}catch(e){return null}}
 /* phones only allow sound after a tap: wake audio on the first tap, and again after the app was locked or in the background */
 const UNLOCK_EV=['touchend','click','keydown'];
-function unlockAudio(){const a=ac();if(!a)return;try{const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0)}catch(e){}
+function unlockAudio(){const a=ac();if(!a)return;try{const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(OUT(a));s.start(0)}catch(e){}
   const done=()=>{if(a.state==='running')UNLOCK_EV.forEach(e=>document.removeEventListener(e,unlockAudio,true))};
   if(a.state==='running')done();else a.resume().then(done).catch(()=>{})}
 function armAudio(){UNLOCK_EV.forEach(e=>document.addEventListener(e,unlockAudio,{capture:true,passive:true}))}
@@ -688,24 +760,25 @@ window.addEventListener('pageshow',()=>{if(AC&&AC.state!=='running'){AC.resume()
 function noiseBuf(a,sec,decay){const len=Math.floor(a.sampleRate*sec),b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(len*decay));return b}
 /* single poker chip drop: bright clay clack with a short ring */
 function clack(a,t,vol){
-  const n=a.createBufferSource();n.buffer=noiseBuf(a,.025,.1);const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=4200+Math.random()*900;bp.Q.value=3;const g=a.createGain();g.gain.value=.7*vol;n.connect(bp).connect(g).connect(a.destination);n.start(t);
-  [3100,5200,7300].forEach((f,k)=>{const o=a.createOscillator();o.type='sine';o.frequency.value=f*(1+Math.random()*.03);const og=a.createGain();og.gain.setValueAtTime(.05*vol/(k+1),t);og.gain.exponentialRampToValueAtTime(.0001,t+.07-.015*k);o.connect(og).connect(a.destination);o.start(t);o.stop(t+.08)});
+  const n=a.createBufferSource();n.buffer=noiseBuf(a,.025,.1);const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=4200+Math.random()*900;bp.Q.value=3;const g=a.createGain();g.gain.value=.7*vol;n.connect(bp).connect(g).connect(OUT(a));n.start(t);
+  [3100,5200,7300].forEach((f,k)=>{const o=a.createOscillator();o.type='sine';o.frequency.value=f*(1+Math.random()*.03);const og=a.createGain();og.gain.setValueAtTime(.05*vol/(k+1),t);og.gain.exponentialRampToValueAtTime(.0001,t+.07-.015*k);o.connect(og).connect(OUT(a));o.start(t);o.stop(t+.08)});
 }
 function chipSound(n){const a=ac();if(!a)return;const t0=a.currentTime;const c=Math.min(5,Math.max(1,n));for(let k=0;k<c;k++)clack(a,t0+k*.07+Math.random()*.012,k?.75:1)}
-function dealSound(){const a=ac();if(!a)return;const t=a.currentTime,n=a.createBufferSource();n.buffer=noiseBuf(a,.09,.35);const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=3000;f.Q.value=.7;const g=a.createGain();g.gain.value=.22;n.connect(f).connect(g).connect(a.destination);n.start(t)}
-function flipSound(){const a=ac();if(!a)return;const t=a.currentTime,n=a.createBufferSource();n.buffer=noiseBuf(a,.03,.1);const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=2300;const g=a.createGain();g.gain.value=.4;n.connect(f).connect(g).connect(a.destination);n.start(t)}
+function dealSound(){const a=ac();if(!a)return;const t=a.currentTime,n=a.createBufferSource();n.buffer=noiseBuf(a,.09,.35);const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=3000;f.Q.value=.7;const g=a.createGain();g.gain.value=.22;n.connect(f).connect(g).connect(OUT(a));n.start(t)}
+function flipSound(){const a=ac();if(!a)return;const t=a.currentTime,n=a.createBufferSource();n.buffer=noiseBuf(a,.03,.1);const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=2300;const g=a.createGain();g.gain.value=.4;n.connect(f).connect(g).connect(OUT(a));n.start(t)}
 /* check: two knuckle taps on the felt */
 function knock(){const a=ac();if(!a)return;const t0=a.currentTime;[0,.13].forEach((dt,k)=>{const t=t0+dt;
-  const o=a.createOscillator();o.type='sine';o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(70,t+.09);const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55-.1*k,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.12);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.13);
-  const n=a.createBufferSource();n.buffer=noiseBuf(a,.04,.15);const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;const ng=a.createGain();ng.gain.value=.5;n.connect(lp).connect(ng).connect(a.destination);n.start(t)})}
+  const o=a.createOscillator();o.type='sine';o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(70,t+.09);const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55-.1*k,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.12);o.connect(g).connect(OUT(a));o.start(t);o.stop(t+.13);
+  const n=a.createBufferSource();n.buffer=noiseBuf(a,.04,.15);const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;const ng=a.createGain();ng.gain.value=.5;n.connect(lp).connect(ng).connect(OUT(a));n.start(t)})}
 /* fold: a card flipped and slid onto the felt */
 function flip(){const a=ac();if(!a)return;const t=a.currentTime;
   const n=a.createBufferSource();n.buffer=noiseBuf(a,.16,.5);const hp=a.createBiquadFilter();hp.type='bandpass';hp.frequency.setValueAtTime(1800,t);hp.frequency.exponentialRampToValueAtTime(5200,t+.12);hp.Q.value=.8;
-  const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.45,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.16);n.connect(hp).connect(g).connect(a.destination);n.start(t);
-  const s2=a.createBufferSource();s2.buffer=noiseBuf(a,.03,.08);const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2600;const g2=a.createGain();g2.gain.value=.6;s2.connect(bp).connect(g2).connect(a.destination);s2.start(t+.15)}
+  const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.45,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.16);n.connect(hp).connect(g).connect(OUT(a));n.start(t);
+  const s2=a.createBufferSource();s2.buffer=noiseBuf(a,.03,.08);const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2600;const g2=a.createGain();g2.gain.value=.6;s2.connect(bp).connect(g2).connect(OUT(a));s2.start(t+.15)}
 
 $('unit').textContent=UNIT==='$'?'$ 1/3':'bb';
-$('unit').onclick=()=>{UNIT=UNIT==='bb'?'$':'bb';$('unit').textContent=UNIT==='$'?'$ 1/3':'bb';try{localStorage.setItem('ftt:unit',UNIT)}catch(e){}if(T&&!$('play').hidden)drawTable()};
+function setUnit(u){UNIT=u;$('unit').textContent=UNIT==='$'?'$ 1/3':'bb';try{localStorage.setItem('ftt:unit',UNIT)}catch(e){}if(T&&!$('play').hidden)drawTable();syncSet&&syncSet()}
+$('unit').onclick=()=>setUnit(UNIT==='bb'?'$':'bb');
 const log=h=>{$('log').innerHTML=h};
 const STREET=['Preflop','Flop','Turn','River'];
 /* ---------- preflop (both modes) ---------- */
@@ -1100,6 +1173,58 @@ function lvlOpen(o){$('lvlDrop').hidden=!o;$('lvlBtn').setAttribute('aria-expand
 $('lvlBtn').onclick=e=>{e.stopPropagation();lvlOpen($('lvlDrop').hidden)};
 document.addEventListener('click',e=>{if(!$('lvlDrop').hidden&&!e.target.closest('.lvlW'))lvlOpen(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lvlDrop').hidden)lvlOpen(false)});
+
+/* ---------- settings sidebar ---------- */
+var syncSet=function(){
+  const press=(id,v)=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+  press('setFelt',SET.felt);press('setDeck',SET.deck);press('setMotion',SET.motion);press('setUnit',UNIT);
+  $('setVol').value=SET.vol;$('volOut').textContent=SET.vol?SET.vol+'%':'Off';
+  $('setSil').setAttribute('aria-checked',!!SET.silent);$('setDaily').setAttribute('aria-checked',!!SET.daily)};
+const SD=$('sd'),SCR=$('sdScrim');let sdIsOpen=false,sdT=null;
+const sdW=()=>SD.offsetWidth||300;
+function homeReady(){return !$('home').hidden&&$('land').hidden&&$('play').hidden&&$('daily').hidden&&$('tut').hidden&&$('demoEnd').hidden&&!document.querySelector('.toast')}
+function sdPos(x){const w=sdW();x=Math.max(0,Math.min(w,x));SD.style.transform=`translateX(${x-w}px)`;SCR.hidden=false;SCR.style.opacity=(x/w*.55).toFixed(3)}
+function sdOpen(o,instant){clearTimeout(sdT);sdIsOpen=o;SD.classList.remove('drag','peek');SD.style.transform='';
+  SD.classList.toggle('open',o);SD.setAttribute('aria-hidden',!o);SD.inert=!o;document.documentElement.style.overflow=o?'hidden':'';
+  if(o){SCR.hidden=false;void SCR.offsetWidth;SCR.style.opacity='.55';syncSet();try{localStorage.setItem('ftt:sdSeen','1')}catch(e){}if(!instant)$('sdX').focus({preventScroll:true})}
+  else{SCR.style.opacity='0';sdT=setTimeout(()=>{if(!sdIsOpen)SCR.hidden=true},300)}}
+/* edge swipe: start within 28px of the left edge on the home screen; drag the drawer with the finger */
+let g=null;const EDGE=28;
+function gStart(x,y){if(sdIsOpen){g={x0:x,y0:y,t0:Date.now(),open:true,on:false};return}
+  if(x>EDGE||!homeReady())return;g={x0:x,y0:y,t0:Date.now(),open:false,on:false}}
+function gMove(x,y,e){if(!g)return;const dx=x-g.x0,dy=y-g.y0;
+  if(!g.on){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){g=null;return}
+    if(Math.abs(dx)<8||(g.open&&dx>0&&!e.target.closest('.sd')))return;g.on=true;SD.classList.remove('peek');SD.classList.add('drag')}
+  if(e.cancelable)e.preventDefault();g.dx=dx;sdPos(g.open?sdW()+dx:dx)}
+function gEnd(){if(!g)return;const k=g;g=null;if(!k.on)return;const dt=Math.max(1,Date.now()-k.t0),v=(k.dx||0)/dt,w=sdW();
+  const pos=k.open?w+(k.dx||0):(k.dx||0);sdOpen(k.open?!(pos<w*.65||v<-.45):(pos>w*.35||v>.45))}
+document.addEventListener('touchstart',e=>{if(e.touches.length===1)gStart(e.touches[0].clientX,e.touches[0].clientY);else g=null},{passive:true});
+document.addEventListener('touchmove',e=>{if(g&&e.touches.length===1)gMove(e.touches[0].clientX,e.touches[0].clientY,e)},{passive:false});
+document.addEventListener('touchend',gEnd,{passive:true});document.addEventListener('touchcancel',()=>{if(g&&g.on)sdOpen(g.open);g=null},{passive:true});
+/* mouse: drag from the left edge works on desktop too */
+document.addEventListener('mousedown',e=>{if(e.button===0)gStart(e.clientX,e.clientY)});
+document.addEventListener('mousemove',e=>{if(g)gMove(e.clientX,e.clientY,e)});
+document.addEventListener('mouseup',gEnd);
+SCR.addEventListener('click',()=>sdOpen(false));$('sdX').onclick=()=>sdOpen(false);
+$('sdSkip').onclick=()=>{if(homeReady())sdOpen(true)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sdIsOpen)sdOpen(false)});
+/* controls */
+const segs={setFelt:'felt',setDeck:'deck',setMotion:'motion'};
+Object.entries(segs).forEach(([id,k])=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SET[k]=b.dataset.v;saveSet();applySet();syncSet()}));
+$('setUnit').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setUnit(b.dataset.v)});
+$('setVol').addEventListener('input',e=>{SET.vol=+e.target.value;saveSet();applySet();syncSet()});
+$('setVol').addEventListener('change',()=>{if(SET.vol>0)chipSound(2)});
+$('setSil').onclick=()=>{SET.silent=!SET.silent;saveSet();applySet();syncSet();if(SET.vol>0)chipSound(1)};
+$('setDaily').onclick=()=>{SET.daily=!SET.daily;saveSet();syncSet()};
+$('sdHelp').onclick=()=>{sdOpen(false,true);$('tut').hidden=false;$('tut').scrollTop=0};
+$('sdAcct').onclick=()=>{sdOpen(false,true);$('acct').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})};
+if('audioSession' in navigator)$('silRow').hidden=false;
+applySet();syncSet();
+/* first-open hint: the drawer edge bounces in from the left once per launch, until the player has opened Settings */
+(function(){let seen=false;try{seen=localStorage.getItem('ftt:sdSeen')==='1'}catch(e){}if(seen)return;
+  let tries=0,ready=0;const iv=setInterval(()=>{if(++tries>90){clearInterval(iv);return}
+    if(!homeReady()||sdIsOpen){ready=0;return}if(++ready<3)return;clearInterval(iv);
+    SD.classList.remove('peek');void SD.offsetWidth;SD.classList.add('peek');SD.addEventListener('animationend',()=>SD.classList.remove('peek'),{once:true})},400)})();
 $('start').onclick=()=>{$('home').hidden=true;$('play').hidden=false;next()};
 try{const m=localStorage.getItem('ftt:mode');if(m)setMode(m)}catch(e){}
 {let has=false;try{has=!!localStorage.getItem('tiltproof-auth')}catch(e){}if(!has)$('land').hidden=false}
