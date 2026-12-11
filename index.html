@@ -44,7 +44,20 @@ header.bar{display:flex;align-items:center;gap:10px;padding:10px 0 8px}
 .logo i,.lmark{width:34px;height:34px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='22 35 146 148'%3E%3Cdefs%3E%3Cpattern id='p' width='6' height='6' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'%3E%3Crect width='6' height='6' fill='%23a3121a'/%3E%3Crect width='3' height='6' fill='%23ed1f26'/%3E%3C/pattern%3E%3C/defs%3E%3Cg transform='rotate(-20 92 112)'%3E%3Crect x='44' y='46' width='86' height='122' rx='10' fill='%23fbf3d6'/%3E%3Crect x='48' y='50' width='78' height='114' rx='7' fill='url(%23p)'/%3E%3Crect x='48' y='50' width='78' height='114' rx='7' fill='none' stroke='%23fdc314' stroke-width='1.5'/%3E%3C/g%3E%3Cg transform='rotate(10 112 112)'%3E%3Crect x='76' y='56' width='86' height='122' rx='10' fill='%23000' opacity='.45'/%3E%3Crect x='70' y='50' width='86' height='122' rx='10' fill='%23fbf3d6'/%3E%3Cg transform='translate(86 68) scale(.65) translate(-12 -15)'%3E%3Cpath d='M12 1c1 7 8 10 8 19a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 5 3 5-1-6 1-11 1-16z' fill='%23ed1f26'/%3E%3C/g%3E%3Cg transform='translate(113 116) scale(2.1) translate(-12 -15)'%3E%3Cpath d='M12 1c1 7 8 10 8 19a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 5 3 5-1-6 1-11 1-16z' fill='%23ed1f26'/%3E%3Cpath d='M12 9c1 5 6 7 6 12a6 6 0 0 1-12 0c0-3 1.5-4.5 3-6 0 2 1 3.5 2.5 3.5-.5-4 .5-6.5.5-9.5z' fill='%23f38420'/%3E%3Cpath d='M12 17c.6 2.5 3.5 3.5 3.5 6a3.5 3.5 0 0 1-7 0c0-1.6.8-2.6 1.6-3.3 0 1 .6 1.8 1.4 1.8-.3-1.8.2-3 .5-4.5z' fill='%23fdc314'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
 .logo b{color:var(--red)}
 .chip{font:600 13px/1 Barlow;padding:6px 9px;border-radius:99px;background:#fbf3d614;white-space:nowrap}
-.lvl{display:flex;flex-direction:column;gap:3px;width:92px}
+.lvl{display:flex;flex-direction:column;gap:3px;width:92px;background:none;border:0;padding:6px 0;color:inherit;text-align:left;cursor:pointer}
+.lvlW{position:relative}
+.lvl small::after{content:" ▾";font-size:10px}
+.lvlDrop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:min(300px,calc(100vw - 28px));max-height:72vh;overflow-y:auto;background:var(--panel);border:1px solid var(--brass);border-radius:16px;padding:16px;box-shadow:0 18px 40px #000c;animation:mdIn .2s ease-out}
+.lvlDrop .ldNow{font:800 26px/1 'Barlow Condensed';color:var(--cream)}
+.lvlDrop .ldXp{font-size:14px;color:var(--mute);margin-top:4px}
+.lvlDrop .ldBar{height:8px;border-radius:4px;background:#fbf3d61a;margin:10px 0 6px;overflow:hidden}.lvlDrop .ldBar i{display:block;height:100%;background:var(--red)}
+.lvlDrop .ldNext{font:600 15px/1.35 Barlow;color:var(--cream)}.lvlDrop .ldNext b{color:var(--brass)}
+.lvlDrop .ldTip{font-size:13px;color:var(--mute);margin:4px 0 12px}
+.lvlDrop ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.lvlDrop li{display:flex;justify-content:space-between;gap:10px;padding:7px 4px;border-bottom:1px solid var(--line);font-size:14px;color:var(--cream)}
+.lvlDrop li span{font-variant-numeric:tabular-nums;color:var(--mute)}
+.lvlDrop li.done{color:var(--mute)}.lvlDrop li.done b::before{content:"✓ ";color:var(--best)}
+.lvlDrop li.cur{background:#fdc3141f;border-radius:8px;color:var(--brass);font-weight:700}
 .lvl small{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .xp{height:5px;border-radius:9px;background:#fbf3d622;overflow:hidden}.xp i{display:block;height:100%;background:var(--red)}
 .home{flex:1;padding-bottom:20px}
@@ -254,7 +267,8 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
     <button class="chip" id="unit" aria-label="Show amounts in big blinds or dollars" style="border:0">bb</button>
     <button class="chip" id="snd" aria-label="Sound on or off" style="border:0">🔊</button>
     <span class="chip" id="streak" title="Streak of Best/Good decisions">0</span>
-    <div class="lvl"><small id="lvlName">Lv 1 · Fish</small><div class="xp"><i id="xpBar" style="width:0%"></i></div></div>
+    <div class="lvlW"><button class="lvl" id="lvlBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lvlDrop"><small id="lvlName">Lv 1 · Fish</small><div class="xp"><i id="xpBar" style="width:0%"></i></div></button>
+    <div class="lvlDrop" id="lvlDrop" hidden></div></div>
   </header>
   <section class="home" id="home">
     <div class="homeL">
@@ -981,6 +995,17 @@ $('lDemo').onclick=()=>{DEMO=true;DEMO_N=0;setMode('gto');hideLand();$('home').h
 $('deGo').onclick=()=>{$('demoEnd').hidden=true;DEMO=false;showLand('Sign in to start your streak. Your demo hand is saved.');$('lEmail').focus()};
 $('lHelp').onclick=()=>{$('tut').hidden=false;$('tut').scrollTop=0};
 $('tX').onclick=$('tGo').onclick=()=>{$('tut').hidden=true};
+
+/* level dropdown */
+function renderLvlDrop(){const l=level(),x=save.xp,nx=LV[l.i+1],fmt=n=>n.toLocaleString();
+  const rows=LV.map(([t,n],i)=>`<li class="${i<l.i?'done':i===l.i?'cur':''}"><b>Lv ${i+1} · ${esc(n)}</b><span>${fmt(t)} XP</span></li>`).join('');
+  $('lvlDrop').innerHTML=`<div class="ldNow">Lv ${l.i+1} · ${esc(l.name)}</div><div class="ldXp">${fmt(x)} XP</div><div class="ldBar"><i style="width:${l.pct.toFixed(1)}%"></i></div>`+
+   (nx?`<div class="ldNext"><b>${fmt(nx[0]-x)} XP</b> to Lv ${l.i+2} · ${esc(nx[1])}</div>`:`<div class="ldNext"><b>Max level.</b> You're TiltProof.</div>`)+
+   `<div class="ldTip">Longer streaks multiply your XP, up to 3x.</div><ol>${rows}</ol>`}
+function lvlOpen(o){$('lvlDrop').hidden=!o;$('lvlBtn').setAttribute('aria-expanded',o);if(o){renderLvlDrop();const c=$('lvlDrop').querySelector('.cur');if(c)c.scrollIntoView({block:'nearest'})}}
+$('lvlBtn').onclick=e=>{e.stopPropagation();lvlOpen($('lvlDrop').hidden)};
+document.addEventListener('click',e=>{if(!$('lvlDrop').hidden&&!e.target.closest('.lvlW'))lvlOpen(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lvlDrop').hidden)lvlOpen(false)});
 $('start').onclick=()=>{$('home').hidden=true;$('play').hidden=false;next()};
 try{const m=localStorage.getItem('ftt:mode');if(m)setMode(m)}catch(e){}
 {let has=false;try{has=!!localStorage.getItem('tiltproof-auth')}catch(e){}if(!has)$('land').hidden=false}
