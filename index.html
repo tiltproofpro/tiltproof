@@ -136,6 +136,7 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
 .hist .b span{white-space:nowrap}
 .xpg{font:700 13px/1.2 Barlow;color:var(--brass);margin-top:3px}
 .nameShow{font-size:17px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.nameShow span{color:var(--mute)}.nameShow b{font:800 24px/1 'Barlow Condensed';color:var(--brass)}
+.chip.beta{background:var(--org);color:#0f0f0b;font-weight:800;letter-spacing:.04em}
 .lnk{border:0;background:none;color:var(--org);font:600 15px Barlow;text-decoration:underline;padding:4px;margin-left:4px}
 .frm{display:flex;gap:8px;flex-wrap:wrap}.frm input{flex:1 1 180px;font:16px Barlow;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0f0f0b;color:var(--ink)}
 .sbtn{border:0;border-radius:10px;padding:11px 14px;background:var(--brass);color:#0f0f0b;font:800 17px/1 'Barlow Condensed'}
@@ -185,7 +186,7 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
 .row{display:flex;gap:8px;margin-top:12px}
 .row button{flex:1;padding:14px;border-radius:12px;border:0;background:var(--brass);color:#0f0f0b;font:800 20px/1 'Barlow Condensed'}
 .row button.sec{background:#fbf3d61a;color:var(--ink)}
-.toast{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--brass);color:#0f0f0b;padding:8px 14px;border-radius:99px;font-weight:700;z-index:9}
+.toast{max-width:min(90vw,520px);text-align:center;line-height:1.3;position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--brass);color:#0f0f0b;padding:8px 14px;border-radius:99px;font-weight:700;z-index:9}
 @media(max-width:400px){.lvl{width:70px}.mode{min-height:170px}}
 @media(prefers-reduced-motion:no-preference){.sheet>div{animation:up .18s ease-out}}
 @keyframes up{from{transform:translateY(24px);opacity:0}}
@@ -195,6 +196,7 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
 <div class="app">
   <header class="bar">
     <button class="logo" id="logo" aria-label="TiltProof, back to main menu"><i aria-hidden="true"></i><span>Tilt<b>Proof</b></span></button>
+    <button class="chip beta" id="beta" style="border:0" aria-label="Beta: AI may make mistakes">BETA</button>
     <button class="chip" id="unit" aria-label="Show amounts in big blinds or dollars" style="border:0">bb</button>
     <button class="chip" id="snd" aria-label="Sound on or off" style="border:0">🔊</button>
     <span class="chip" id="streak" title="Streak of Best/Good decisions">0</span>
@@ -206,7 +208,7 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
     <p class="lede">8-handed No Limit Hold'em, 100 or 200 big blinds deep. Preflop decisions come from Jonathan Little's cash game charts. Postflop, every decision gets a grade.</p>
     <div class="modes">
       <button class="mode" id="mGto" aria-pressed="true"><h2>GTO Spots</h2><p>Hands pre-solved with a postflop solver. Villain plays the solver strategy; you're graded on frequency and EV.</p><span class="meta" id="gtoMeta">Loading library…</span></button>
-      <button class="mode" id="mExp" aria-pressed="false"><h2>Exploit Spots</h2><p>Face a calling station, maniac or nit. Graded on EV vs his tendencies, with his HUD tag shown.</p><span class="meta">Unlimited hands</span></button>
+      <button class="mode" id="mExp" aria-pressed="false"><h2>Exploit Spots</h2><p>Face a calling station, maniac or nit. Graded on EV vs his tendencies, with his HUD tag shown. <i>Beta: AI may make mistakes.</i></p><span class="meta">Unlimited hands</span></button>
     </div>
     <button class="go" id="start">Deal me in</button>
     </div><div class="homeR">
@@ -325,7 +327,7 @@ function strength(hole,board){
 const SUITP={s:'M12 1.8C9.6 5.4 3 9.2 3 14.1a4.6 4.6 0 0 0 7.7 3.4L9.6 22.2h4.8l-1.1-4.7A4.6 4.6 0 0 0 21 14.1C21 9.2 14.4 5.4 12 1.8z',h:'M12 21.6S2.6 15.9 2.6 9.1A5 5 0 0 1 12 6.3a5 5 0 0 1 9.4 2.8c0 6.8-9.4 12.5-9.4 12.5z',d:'M12 1.6l8.2 10.4L12 22.4 3.8 12z',c:'M12 2.2a4.4 4.4 0 0 0-4 6.3 4.4 4.4 0 1 0 2.8 7.6l-1.2 6.1h4.8l-1.2-6.1a4.4 4.4 0 1 0 2.8-7.6 4.4 4.4 0 0 0-4-6.3z'};
 const suitSVG=x=>`<svg class="su" viewBox="0 0 24 24" aria-hidden="true"><path d="${SUITP[x]}" fill="currentColor"/></svg>`;
 const cardHTML=c=>c==null?'<div class="card slot"></div>':c==='back'?'<div class="card back"></div>':`<div class="card ${c[1]}" aria-label="${c[0]}${({s:'♠',h:'♥',d:'♦',c:'♣'})[c[1]]}">${c[0]==='T'?'10':c[0]}${suitSVG(c[1])}</div>`;
-function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1600)}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);window.setTimeout(()=>d.remove(),Math.max(1600,t.length*55))}
 function level(){let i=0;while(i+1<LV.length&&save.xp>=LV[i+1][0])i++;const lo=LV[i][0],hi=LV[i+1]?.[0]??lo+1;return {i,name:LV[i][1],pct:LV[i+1]?(save.xp-lo)/(hi-lo)*100:100}}
 function renderBar(){const l=level();$('lvlName').textContent=`Lv ${l.i+1} · ${l.name}`;$('xpBar').style.width=l.pct+'%';$('streak').innerHTML='<svg class="fl" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 1c1 7 8 10 8 19a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 5 3 5-1-6 1-11 1-16z" fill="#ed1f26"/><path d="M12 9c1 5 6 7 6 12a6 6 0 0 1-12 0c0-3 1.5-4.5 3-6 0 2 1 3.5 2.5 3.5-.5-4 .5-6.5.5-9.5z" fill="#f38420"/><path d="M12 17c.6 2.5 3.5 3.5 3.5 6a3.5 3.5 0 0 1-7 0c0-1.6.8-2.6 1.6-3.3 0 1 .6 1.8 1.4 1.8-.3-1.8.2-3 .5-4.5z" fill="#fdc314"/></svg>'+save.streak}
 function renderHome(){
@@ -631,7 +633,7 @@ $('dname').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('saveName').cl
 $('logout').onclick=async e=>{e.preventDefault();await SB.auth.signOut();USER=null;renderAcct()};
 /* ---------- Exploit mode ---------- */
 const TYPES={
-  station:{tag:'Calling station · VPIP 52 / PFR 6 / AF 0.8',bet:.5,first:x=>x.s>=.78?.55:x.s>=.6?.15:.04,face:(x,r,st)=>{const thr=(st===3?.38:.24)+.4*Math.max(0,r-.4)+.6*Math.max(0,r-.5);const go=x.s>=thr||(x.draw&&r<=.6);return {r:x.s>=.93?.3:0,c:go?(x.s>=.93?.7:.95):.18,f:go?.05:.82}}},
+  station:{tag:'Calling station · VPIP 52 / PFR 6 / AF 0.8',bet:.5,first:x=>x.s>=.78?.55:x.s>=.6?.15:.04,face:(x,r,st)=>{const thr=Math.min(.62,(st===3?.38:.24)+.3*Math.max(0,r-.5));const go=x.s>=thr||(x.draw&&r<=.8);const cg=x.s>=.88?(r>.75?.9:.95):r>.75?(x.s>=.75?.4:.22):r>.64?(x.s>=.75?.72:.5):.92;return {r:x.s>=.93?.3:0,c:go?(x.s>=.93?.7:cg):.12,f:go?(x.s>=.93?0:1-cg):.88}}},
   maniac:{tag:'Maniac · VPIP 48 / PFR 35 / AF 4.5',bet:.9,first:x=>x.s>=.5?.85:x.draw?.8:.6,face:(x,r,st)=>{const rz=x.s>=.78?.5:x.draw?.4:x.s<.2?.2:.12;const cl=x.s>=.24+.5*Math.max(0,r-.5)||(x.draw&&r<=.6)?.88-rz:.3;return {r:rz,c:Math.max(0,cl),f:Math.max(0,1-rz-Math.max(0,cl))}}},
   nit:{tag:'Nit · VPIP 12 / PFR 10 / AF 1.5',bet:.66,first:x=>x.s>=.78?.75:.03,face:(x,r,st)=>{const strong=x.s>=.72+Math.min(.1,r*.1),dr=x.draw&&st<3&&r<=.4;return {r:x.s>=.93?.6:0,c:x.s>=.93?.4:(strong||dr)?.9:.04,f:x.s>=.93?0:(strong||dr)?.1:.96}}}
 };
@@ -713,7 +715,7 @@ function evs(opts){
   const eqAll=T.vr.reduce((s,v,j)=>s+v.w*e[j],0)/Wt;
   const out=opts.map(op=>{
     if(op.a==='f')return 0;
-    const rem=Math.min(T.hStack,T.vStack),fut=(e,pot,left)=>T.st<3&&left>0?(e-.5)*.35*Math.min(left,pot):0;
+    const rem=Math.min(T.hStack,T.vStack),FK={station:[1,3,1.6],maniac:[.7,2,1],nit:[.3,1,.7]}[T.type]||[.35,1,1],fut=(e,pot,left)=>T.st<3&&left>0?(e-.5)*FK[0]*Math.min(left,pot*(T.st===1?FK[1]:FK[2])):0;
     if(op.a==='c')return eqAll*(P+op.x)-op.x+fut(eqAll,P+op.x,T.hStack-op.x);
     if(op.a==='k'){if(T.heroIP)return eqAll*P+fut(eqAll,P,rem);const amt=Math.min(T.vStack,P*ty.bet);let wb=0,eb=0,ck=0;T.vr.forEach((v,j)=>{const b=ty.first(info[j]);wb+=v.w*b;eb+=v.w*b*e[j];ck+=v.w*(1-b)*(e[j]*P+fut(e[j],P,rem))});const eqB=wb?eb/wb:0;return ck/Wt+(wb/Wt)*Math.max(0,eqB*(P+2*amt)-amt)}
     const d=op.x-toC,r=d/(P+op.x),allin=op.x>=T.hStack-1e-9;let s=0;
@@ -768,6 +770,7 @@ function finish(how){
 function setMode(m){mode=m;$('mGto').setAttribute('aria-pressed',m==='gto');$('mExp').setAttribute('aria-pressed',m==='exp');try{localStorage.setItem('ftt:mode',m)}catch(e){}}
 function goHome(){GEN++;window.scrollTo(0,0);$('acts').innerHTML='';$('play').classList.remove('sheeted');$('play').hidden=true;$('home').hidden=false;$('sheet').hidden=true;renderHome()}
 $('logo').onclick=goHome;
+$('beta').onclick=()=>toast('TiltProof is in beta. AI may make mistakes, especially in Exploit Spots.');
 $('mGto').onclick=()=>setMode('gto');$('mExp').onclick=()=>setMode('exp');
 $('start').onclick=()=>{$('home').hidden=true;$('play').hidden=false;next()};
 try{const m=localStorage.getItem('ftt:mode');if(m)setMode(m)}catch(e){}
