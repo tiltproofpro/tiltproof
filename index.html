@@ -166,6 +166,7 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
 .table>.pot{position:absolute;left:50%;top:59%;transform:translate(-50%,-50%);font-size:16px;z-index:1}
 .bet{min-height:34px}
 .bet.small{transform:translate(-50%,-50%) scale(.82)}
+.bet.tiny{transform:translate(-50%,-50%) scale(.68)}
 .bet:empty{visibility:hidden}
 .stack{position:relative;width:26px;height:26px}
 .stack i{position:absolute;left:0;width:26px;height:9px;border-radius:50%;border:2px dashed #fff8;box-shadow:0 1px 0 #0008}
@@ -556,7 +557,7 @@ function layoutGuard(){const B=boardBox();if(!B)return;const tbl=$('tbl'),T4=R4(
   $('seats').querySelectorAll('.st:not(.vil):not(.me)').forEach(e=>{const obs=[pad(B,6)];if(meR)obs.push(meR);if(vsR)obs.push(vsR);placeEl(e,R4(e.getBoundingClientRect()),obs,T4)});
   const seatR=[...$('seats').querySelectorAll('.st')].map(e=>pad(R4(e.getBoundingClientRect()),3)),placed=[];
   const moved=vs&&(vs.style.top.endsWith('px')||vs.style.left.endsWith('px'));
-  ['vBet','hBet'].forEach(id=>{const el=$(id);el.classList.remove('small');const owner=id==='vBet'?vs:me,W2=30,H2=26;
+  ['vBet','hBet'].forEach(id=>{const el=$(id);el.classList.remove('small','tiny');const owner=id==='vBet'?vs:me,W2=30,H2=26;
     const box=(x,y,w,h)=>({l:T4.l+x-w,r:T4.l+x+w,t:T4.t+y-h,b:T4.t+y+h});
     const obs=[pad(B,6),pad(pot,4),...seatR,...placed];let x=el.offsetLeft,y=el.offsetTop;
     const clear=(x,y,w,h)=>{const r=box(x,y,w,h);return r.l>=T4.l+2&&r.r<=T4.r-2&&r.t>=T4.t+2&&r.b<=T4.b-2&&obs.every(o=>!hitR(r,o))};
@@ -564,9 +565,10 @@ function layoutGuard(){const B=boardBox();if(!B)return;const tbl=$('tbl'),T4=R4(
       /* slide the chips along the line from the player's seat toward the middle of the table, so they always sit in front of him */
       const ov=owner;let best=null;
       if(ov){const o=ov.getBoundingClientRect(),ox=(o.left+o.right)/2-T4.l,oy=(o.top+o.bottom)/2-T4.t,cx=(T4.r-T4.l)*.5,cy=(T4.b-T4.t)*.5,len=Math.hypot(cx-ox,cy-oy)||1,nx=-(cy-oy)/len,ny=(cx-ox)/len;
-        for(const [w,h] of [[W2,H2],[25,22]]){const o2=ov.getBoundingClientRect(),qm=Math.max(o2.width,o2.height)/2+40,qs=[0];for(let q=12;q<=qm;q+=12)qs.push(q,-q);for(const q of qs){for(let t=.04;t<=.75;t+=.03){const px=ox+(cx-ox)*t+nx*q,py=oy+(cy-oy)*t+ny*q;if(clear(px,py,w,h)){best=[px,py,w<W2];break}}if(best)break}if(best)break}}
-      if(!best){const cx=T4.l+x,cy=T4.t+y,d=spot({l:cx-28,r:cx+28,t:cy-26,b:cy+26},[B,pot,...seatR.map(o=>pad(o,-3)),...placed],T4);if(d)best=[x+d[0],y+d[1],true]}
-      if(best){x=best[0];y=best[1];if(best[2])el.classList.add('small');el.style.left=x+'px';el.style.top=y+'px';
+        /* straight ahead first: a smaller stack in front of the player beats a full one off to the side */
+        {const o2=ov.getBoundingClientRect(),qm=Math.max(o2.width,o2.height)/2+40,qs=[0];for(let q=12;q<=qm;q+=12)qs.push(q,-q);for(const q of qs){for(const [w,h,sz] of [[W2,H2,0],[25,22,1],[19,17,2]]){for(let t=.04;t<=.75;t+=.03){const px=ox+(cx-ox)*t+nx*q,py=oy+(cy-oy)*t+ny*q;if(clear(px,py,w,h)){best=[px,py,sz];break}}if(best)break}if(best)break}}}
+      if(!best){const cx=T4.l+x,cy=T4.t+y,d=spot({l:cx-28,r:cx+28,t:cy-26,b:cy+26},[B,pot,...seatR.map(o=>pad(o,-3)),...placed],T4);if(d)best=[x+d[0],y+d[1],1]}
+      if(best){x=best[0];y=best[1];if(best[2])el.classList.add(best[2]===2?'tiny':'small');el.style.left=x+'px';el.style.top=y+'px';
         el.style.setProperty('--dx',((T4.r-T4.l)*.5-x)+'px');el.style.setProperty('--dy',((T4.b-T4.t)*.52-y)+'px')}}
     placed.push(box(x,y,W2,H2))})}
 function fixVil(){}function clearBoard(){}
