@@ -1259,8 +1259,8 @@ const SD=$('sd'),SCR=$('sdScrim');let sdIsOpen=false,sdT=null;
 const sdW=()=>SD.offsetWidth||300;
 /* run fn once the home screen is clear of popups (gives up after ~30s) */
 function whenHome(fn){let k=0,r=0;const iv=setInterval(()=>{if(++k>75){clearInterval(iv);return}if(!homeReady()||sdIsOpen){r=0;return}if(++r>=3){clearInterval(iv);fn()}},400)}
-/* Settings can open from any screen, including mid-hand, unless a full-screen overlay is up */
-function canOpenSd(){return $('land').hidden&&$('daily').hidden&&$('tut').hidden&&$('demoEnd').hidden&&$('crop').hidden}
+/* Settings can open from any screen, including mid-hand, unless an overlay or the grade sheet is up */
+function canOpenSd(){return $('land').hidden&&$('daily').hidden&&$('tut').hidden&&$('demoEnd').hidden&&$('crop').hidden&&$('sheet').hidden}
 function homeReady(){return !$('home').hidden&&$('land').hidden&&$('play').hidden&&$('daily').hidden&&$('tut').hidden&&$('demoEnd').hidden}
 function sdPos(x){const w=sdW();x=Math.max(0,Math.min(w,x));SD.style.transform=`translateX(${x-w}px)`;SCR.hidden=false;SCR.style.opacity=(x/w*.55).toFixed(3)}
 function sdOpen(o,instant){clearTimeout(sdT);sdIsOpen=o;SD.classList.remove('drag','peek');SD.style.transform='';
