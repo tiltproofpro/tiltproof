@@ -20,7 +20,7 @@ Live at https://tilt-proof.pro. This repo (tiltproofpro/tiltproof, branch `main`
 - **Email-code sign-in:** OTP, with email sent through Resend SMTP (login@tilt-proof.pro).
 - **Tables:**
   - `saves(user_id, data jsonb)`
-  - `leaderboard(user_id, name, best, xp, played, lib, played_mtt, lib_mtt)`
+  - `leaderboard(user_id, name, best, xp, played, lib, played_mtt, lib_mtt, pic)`: `pic` is a 64px JPEG data URL (check: under 20,000 chars, `data:image/jpeg|png;base64,` only). The app falls back cleanly if the column is missing.
   - Row-level security: each player reads and writes only their own save; the leaderboard is public read.
 
 ## Scheduled refills (Claude scheduled tasks)
@@ -59,6 +59,13 @@ Live at https://tilt-proof.pro. This repo (tiltproofpro/tiltproof, branch `main`
 - **Chip lock:**
   - After each action animates, `T.chipLock` freezes the bets and the pot until the next node, street or villain action, so redraws can't push chips back out.
   - `T.frozen` freezes the display once the hand ends.
+
+## Settings drawer
+- Opens by swiping from the left edge (first 28px) on the home screen only (`homeReady()`), or with mouse drag / the hidden focusable "Settings" button. Close by swiping left, tapping the scrim, ✕ or Escape.
+- First-open hint: the drawer edge bounces in (`.sd.peek`) on each launch until the player opens it once (`ftt:sdSeen`).
+- Contents: Account (profile photo, leaderboard name, sign in/out), table felt and card backs (green, blue, red, black, yellow), 2/4-color deck, reduced animations, master volume (`OUT()` gain node), play through silent switch (`navigator.audioSession`, only shown where supported), bb/$ units, daily popup toggle, link to the guide.
+- Device settings live in `localStorage['ftt:set']` (`SET`, `applySet()`). The photo lives in the synced save: `save.pic` (160px) and `save.picS` (64px, sent to the leaderboard). Photos go through a circular cropper (`crOpen`).
+- New players without a leaderboard name get the drawer opened automatically (`whenHome()`).
 
 ## Sound
 - `ac()` creates one AudioContext and resumes it from any non-running state (iOS uses `interrupted` after a lock or app switch).
