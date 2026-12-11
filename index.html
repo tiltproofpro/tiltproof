@@ -675,7 +675,16 @@ async function play(id,amt,closes,potTotal){
 async function settle(cb){T.allFolded=true;drawTable();const m=Math.max(shownBet.hBet,shownBet.vBet);if(m){await play(shownBet.hBet<m?'hBet':'vBet',m,true,(T.pot||0));}T.frozen=true;cb()}
 let AC=null,soundOn=true;
 soundOn=true;
-function ac(){if(!soundOn)return null;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+function ac(){if(!soundOn)return null;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume().catch(()=>{});return AC}catch(e){return null}}
+/* phones only allow sound after a tap: wake audio on the first tap, and again after the app was locked or in the background */
+const UNLOCK_EV=['touchend','click','keydown'];
+function unlockAudio(){const a=ac();if(!a)return;try{const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0)}catch(e){}
+  const done=()=>{if(a.state==='running')UNLOCK_EV.forEach(e=>document.removeEventListener(e,unlockAudio,true))};
+  if(a.state==='running')done();else a.resume().then(done).catch(()=>{})}
+function armAudio(){UNLOCK_EV.forEach(e=>document.addEventListener(e,unlockAudio,{capture:true,passive:true}))}
+armAudio();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&AC&&AC.state!=='running'){AC.resume().catch(()=>{});armAudio()}});
+window.addEventListener('pageshow',()=>{if(AC&&AC.state!=='running'){AC.resume().catch(()=>{});armAudio()}});
 function noiseBuf(a,sec,decay){const len=Math.floor(a.sampleRate*sec),b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(len*decay));return b}
 /* single poker chip drop: bright clay clack with a short ring */
 function clack(a,t,vol){
