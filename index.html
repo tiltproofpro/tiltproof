@@ -572,6 +572,7 @@ function layoutGuard(){const B=boardBox();if(!B)return;const tbl=$('tbl'),T4=R4(
 function fixVil(){}function clearBoard(){}
 function drawTable(){
   if(T.X&&T.st){T.hBet=T.hb;T.vBet=T.vb}
+  if(T.chipLock){const k=T.chipLock;T.hBet=k.h;T.vBet=k.v;T.pot=k.pot;T.toCall=Math.max(0,k.v-k.h)}
   {const hx=T.hud?`${T.vil}: ${T.hud}`:(mode==='exp'?'Preflop chart spot · graded on the charts':'');$('vHud').hidden=!hx;$('vHud').textContent=hx}fitTable();
   const L=pfLimit(),tbl=$('tbl'),W=tbl.clientWidth,H=tbl.clientHeight,b=T.board.slice(0,T.shown);
   WIDE=W/H>1.2;tbl.classList.toggle('wide',WIDE);SLOT=T.nine?(WIDE?SLOT9_W:SLOT9_T):(WIDE?SLOT_W:SLOT_T);BETS=T.nine?(WIDE?BETS9_W:BETS9_T):(WIDE?BETS_W:BETS_T);
@@ -592,8 +593,8 @@ function drawTable(){
       if(Math.abs(nl-e.offsetLeft)<shift-2){const up=(r.top+r.bottom)/2<(v.top+v.bottom)/2;e.style.top=(e.offsetTop+(up?-(r.bottom-v.top+6):(v.bottom-r.top+6)))+'px'}else e.style.left=nl+'px'})}}
   [['hBet',T.hero],['vBet',T.vil]].forEach(([id,p])=>{let [x,y]=BETS[slotOf(p)];if(p===T.vil&&!WIDE&&SLOT[slotOf(p)][1]<35){const sx=SLOT[slotOf(p)][0];if(sx===50)y+=11;else{y+=7;x=x<50?x+6:x-6}}const el=$(id);el.style.left=x+'%';el.style.top=y+'%';el.style.setProperty('--dx',((50-x)/100*W)+'px');el.style.setProperty('--dy',((52-y)/100*H)+'px')});
   drawBoard(b);layoutGuard();
-  drawBet('vBet',T.vBet||0);drawBet('hBet',T.hBet||0);
-  setPot(T.pot-(T.hBet||0)-(T.vBet||0)-minisAmt(),T.toCall);
+  if(!T.frozen){drawBet('vBet',T.vBet||0);drawBet('hBet',T.hBet||0);
+  setPot(T.pot-(T.hBet||0)-(T.vBet||0)-minisAmt(),T.toCall)}
   requestAnimationFrame(()=>layoutGuard());
 }
 function drawBoard(b){
@@ -634,8 +635,10 @@ function drawBet(id,amt){
 async function play(id,amt,closes,potTotal){
   drawBet(id,amt);setPot(potTotal-shownBet.hBet-shownBet.vBet-minisAmt(),0);await wait(450);
   if(closes&&(shownBet.hBet||shownBet.vBet)){drawBet('hBet',0);drawBet('vBet',0);setPot(potTotal,0);$('pot').classList.remove('pulse');void $('pot').offsetWidth;$('pot').classList.add('pulse');await wait(380)}
+  /* freeze what's on the felt until the game moves on: redraws can't push chips back out or pull them in */
+  if(T)T.chipLock={h:closes?0:shownBet.hBet,v:closes?0:shownBet.vBet,pot:potTotal};
 }
-async function settle(cb){T.allFolded=true;drawTable();const m=Math.max(shownBet.hBet,shownBet.vBet);if(m){await play(shownBet.hBet<m?'hBet':'vBet',m,true,(T.pot||0));}cb()}
+async function settle(cb){T.allFolded=true;drawTable();const m=Math.max(shownBet.hBet,shownBet.vBet);if(m){await play(shownBet.hBet<m?'hBet':'vBet',m,true,(T.pot||0));}T.frozen=true;cb()}
 let AC=null,soundOn=true;
 soundOn=true;
 function ac(){if(!soundOn)return null;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
@@ -673,7 +676,7 @@ function actLabel(a,chart){
 }
 const blindOf=p=>p==='SB'?.5:p==='BB'?1:0;
 function lineName(line){return {raise:'raise',call:'call'}[line]}
-function preflopStep(steps,i,done){
+function preflopStep(steps,i,done){if(T)T.chipLock=null;
   if(i>=steps.length)return done();
   const p=steps[i],k=p.chart.split(' · ')[1],rfi=k==='RFI'&&!p.chart.includes(' vs ');
   const acts=p.actions.slice(),fq=p.freq.slice();
@@ -731,7 +734,7 @@ async function startGTO(fmt,forceId){
 function parseA(a){return {k:a[0],m:+(a.slice(1)||0)}}
 function aText(a,node,start){const {k,m}=parseA(a),pot=(start+node.tb[0]+node.tb[1]);
   return k==='X'?['Check','']:k==='C'?['Call',M((Math.max(...node.tb)-node.tb[node.p])/10)]:k==='F'?['Fold','']:k==='B'?['Bet '+M(m/10),Math.round(m/pot*100)+'% pot']:k==='R'?['Raise to '+M(m/10),'']:['All-in',M((m-node.tb[node.p])/10)]}
-function setChips(node){const s=T.streetStart;T.pot=(s+node.tb[0]+node.tb[1])/10;const me=T.hp,op=1-me;T.hBet=node.tb[me]/10;T.vBet=node.tb[op]/10;T.toCall=Math.max(0,(node.tb[op]-node.tb[me])/10);
+function setChips(node){T.chipLock=null;const s=T.streetStart;T.pot=(s+node.tb[0]+node.tb[1])/10;const me=T.hp,op=1-me;T.hBet=node.tb[me]/10;T.vBet=node.tb[op]/10;T.toCall=Math.max(0,(node.tb[op]-node.tb[me])/10);
   T.hStack=T.H.eff-(T.inv[0]-T.H.put)-node.tb[me]/10;T.vStack=T.H.eff-(T.inv[1]-T.H.put)-node.tb[op]/10;}
 function gtoNode(node,street){
   if(node&&node.turn!==undefined){const tr=T.H.turns[node.turn];closeStreet();if(!tr.tree)return showdown();T.streetStart=tr.pot;T.shown=4;log('Turn.');return gtoNode(tr.tree,2)}
@@ -748,7 +751,11 @@ function gtoNode(node,street){
 function gtoAnim(node,i){
   const {k,m}=parseA(node.a[i]),act=node.p,tb=node.tb.slice();if(k==='F'){flip();return wait(250)}if(k==='X')knock();
   const amt=k==='C'?Math.max(...tb):'BRA'.includes(k)?m:tb[act],closes=k==='C'||(k==='X'&&act===1);tb[act]=amt;
-  return play(act===T.hp?'hBet':'vBet',amt/10,closes,(T.streetStart+tb[0]+tb[1])/10);
+  const tot=(T.streetStart+tb[0]+tb[1])/10,prev=node.tb[act];
+  return play(act===T.hp?'hBet':'vBet',amt/10,closes,tot).then(()=>{
+    /* commit the action to table state, so any redraw (rotation, toolbar resize, grade sheet) can't put chips back out */
+    T.pot=tot;if(act===T.hp)T.hStack-=(amt-prev)/10;else T.vStack-=(amt-prev)/10;
+    if(closes){T.hBet=T.vBet=0;T.toCall=0}else{if(act===T.hp)T.hBet=amt/10;else T.vBet=amt/10;T.toCall=Math.abs(T.hBet-T.vBet)}});
 }
 function closeStreet(){const n=T.last.node;const mx=Math.max(...n.tb)/10;T.inv=[T.inv[0]+mx,T.inv[1]+mx];T.streetStart=T.streetStart+2*Math.max(...n.tb)}
 function gradeGTO(node,i,street){
@@ -781,7 +788,7 @@ function showdown(){
 }
 function endHand(title,detail,net){
   if(T.H){const P_=PLAYED(T.fmt||'gto');if(!P_.includes(T.H.id))P_.push(T.H.id);persist();reportProgress()}
-  T.showV=true;drawTable();$('acts').innerHTML='';
+  T.showV=true;drawTable();T.frozen=true;$('acts').innerHTML='';
   if(title==='You fold'){next();return}
   sheet('Hand over',title+(net!=null?` (${net>=0?'+':''}${M(net)})`:''),esc(detail),[],[{t:'Next hand',f:next},{t:'Home',sec:1,f:goHome}]);
 }
@@ -922,7 +929,7 @@ async function startExp(){
   preflopStep(steps,0,()=>settle(()=>{const put2=T.open7?7:put;T.pot=2*put2+deadMoney;T.hStack=T.vStack=stack-put2;T.hIn=put2;T.vIn=put2;T.hBet=T.vBet=0;
     log(`${kind==='SRP'?`${o} opens ${M(T.open7?7:openSz)}, ${c} calls`:`${c} 3-bets to ${M(put)}, ${o} calls`}. Flop.`);newStreet(1)}));
 }
-function newStreet(st){T.st=st;T.shown=st+2;T.hb=0;T.vb=0;T.actedH=false;T.actedV=false;T.raises=0;T.start=T.pot;T.toCall=0;drawTable();T.heroIP?vilAct():heroAct()}
+function newStreet(st){T.chipLock=null;T.st=st;T.shown=st+2;T.hb=0;T.vb=0;T.actedH=false;T.actedV=false;T.raises=0;T.start=T.pot;T.toCall=0;drawTable();T.heroIP?vilAct():heroAct()}
 function heroEquities(){
   const b=T.board.slice(0,T.shown).map(cid),hc=T.hand.map(cid),used=new Set(b.concat(hc));
   const rest=[];for(let c=0;c<52;c++)if(!used.has(c))rest.push(c);
@@ -930,7 +937,7 @@ function heroEquities(){
   return T.vr.map(v=>{if(v.w<=0)return 0;let s=0,n=0;for(const r of runs){if(r.includes(v.c[0])||r.includes(v.c[1]))continue;const bb=b.concat(r),h=evalH(hc.concat(bb)),x=evalH(v.c.concat(bb));s+=h>x?1:h===x?.5:0;n++}return n?s/n:.5});
 }
 function vInfo(){const b=T.board.slice(0,T.shown).map(cid);return T.vr.map(v=>v.w>0?strength(v.c,b):{s:0,draw:false})}
-function vilAct(){
+function vilAct(){T.chipLock=null;
   const ty=TYPES[T.type],info=vInfo(),me=strength(T.vhand.map(cid),T.board.slice(0,T.shown).map(cid)),facing=T.hb>T.vb;
   setTimeout(()=>{
     if(!facing){const p=ty.first(me),amt=Math.min(T.vStack,Math.round(T.pot*ty.bet*10)/10);
