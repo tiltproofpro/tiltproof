@@ -208,7 +208,8 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
     <div class="panel"><h3>Your record</h3><div class="stats" id="stats"></div><h3 style="margin-top:16px">Daily accuracy</h3><div class="hist" id="hist"></div><p class="note" id="sync" style="margin-bottom:0"></p></div>
     <div class="panel" id="acct"><h3>Account</h3>
       <div id="acctOut"><p class="note" style="margin:0 0 10px">Sign in to save your progress to your account and get on the leaderboard. We email you a one-tap sign-in link: no password.</p>
-        <form id="loginF" class="frm"><input id="email" type="email" required placeholder="you@email.com" autocomplete="email"><button class="sbtn" type="submit">Email me a link</button></form><p class="note" id="loginMsg" style="margin:8px 0 0"></p></div>
+        <form id="loginF" class="frm"><input id="email" type="email" required placeholder="you@email.com" autocomplete="email"><button class="sbtn" type="submit">Email me a code</button></form><p class="note" id="loginMsg" style="margin:8px 0 0"></p>
+        <form id="codeF" class="frm" hidden style="margin-top:10px"><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="6-digit code"><button class="sbtn" type="submit">Sign in</button></form></div>
       <div id="acctIn" hidden><div class="frm"><input id="dname" maxlength="20" placeholder="Leaderboard name"><button class="sbtn" id="saveName" type="button">Save name</button></div>
         <p class="note" style="margin:8px 0 0"><span id="whoami"></span> · <a href="#" id="logout" style="color:var(--org)">Sign out</a></p></div>
     </div>
@@ -595,7 +596,7 @@ async function pfSpot(){
   preflopStep([{chart:t,actions:c.actions,freq:c.grid[hc],line:null,narr:`<span class="chip" style="background:var(--org);color:#0f0f0b">Preflop spot</span> `+narr,toCall:vb-hb,hb,vb,last:true}],0,next);
 }
 /* ---------- progress reporting for the auto-refill ---------- */
-const SB=window.supabase.createClient('https://hgvosbpcbbzurbilysho.supabase.co','sb_publishable_sNZAPPSHW4WVvyfdIBwb-Q_2BTy_UMp',{auth:{persistSession:true,detectSessionInUrl:true,flowType:'implicit'}});
+const SB=window.supabase.createClient('https://hgvosbpcbbzurbilysho.supabase.co','sb_publishable_sNZAPPSHW4WVvyfdIBwb-Q_2BTy_UMp',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'tiltproof-auth',detectSessionInUrl:true,flowType:'implicit'}});
 let USER=null;
 async function dbu(){if(USER)return USER;try{const {data}=await SB.auth.getSession();if(data.session){USER={id:data.session.user.id,email:data.session.user.email};return USER}}catch(e){}return null}
 SB.auth.onAuthStateChange((ev,sess)=>{const was=!!USER;USER=sess?{id:sess.user.id,email:sess.user.email}:null;renderAcct();if(USER&&!was){pullCloud()}});
@@ -613,7 +614,11 @@ async function renderHof(){
 function renderAcct(){$('acctOut').hidden=!!USER;$('acctIn').hidden=!USER;if(USER){$('whoami').textContent='Signed in as '+(USER.email||'');$('dname').value=save.name||''}renderSync()}
 $('loginF').onsubmit=async e=>{e.preventDefault();const em=$('email').value.trim();$('loginMsg').textContent='Sending…';
   const {error}=await SB.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
-  $('loginMsg').textContent=error?('Could not send: '+error.message):'Check your email and tap the link on this device.'};
+  if(error){$('loginMsg').textContent='Could not send: '+error.message;return}
+  $('loginMsg').textContent='Check your email and type the code here. (Typing the code keeps you signed in in this app, even when the email opens in another browser.)';$('codeF').hidden=false;$('code').focus()};
+$('codeF').onsubmit=async e=>{e.preventDefault();const token=$('code').value.replace(/\D/g,'');if(token.length<6)return;$('loginMsg').textContent='Checking…';
+  const {error}=await SB.auth.verifyOtp({email:$('email').value.trim(),token,type:'email'});
+  $('loginMsg').textContent=error?('That code did not work: '+error.message):'';if(!error){$('codeF').hidden=true;$('code').value=''}};
 $('saveName').onclick=async()=>{const v=$('dname').value.trim().slice(0,20);if(!v)return;save.name=v;persist();await pushLb();toast('Name saved');renderHof()};
 $('logout').onclick=async e=>{e.preventDefault();await SB.auth.signOut();USER=null;renderAcct()};
 /* ---------- Exploit mode ---------- */
@@ -759,6 +764,7 @@ $('mGto').onclick=()=>setMode('gto');$('mExp').onclick=()=>setMode('exp');
 $('start').onclick=()=>{$('home').hidden=true;$('play').hidden=false;next()};
 try{const m=localStorage.getItem('ftt:mode');if(m)setMode(m)}catch(e){}
 renderHome();loadManifest();dbu().then(u=>{renderAcct();if(u)pullCloud()});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
