@@ -51,6 +51,7 @@ header.bar{display:flex;align-items:center;gap:10px;padding:10px 0 8px}
 h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing:-.02em;margin:14px 0 6px}
 .lede{color:var(--mute);margin:0 0 18px;max-width:36em}
 .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mode.wide{grid-column:1/-1;min-height:0}
 .mode{position:relative;text-align:left;border:2px solid var(--line);background:var(--panel);border-radius:16px;padding:14px;min-height:150px;display:flex;flex-direction:column;gap:6px}
 .mode[aria-pressed=true]{border-color:var(--brass);background:var(--felt);color:var(--cream)}
 .mode[aria-pressed=true] p{color:#d9e6cf}.mode[aria-pressed=true] .meta{color:var(--brass)}
@@ -208,8 +209,9 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
     <h1>Put yourself in the spot.</h1>
     <p class="lede">8-handed No Limit Hold'em, 100 or 200 big blinds deep. Preflop decisions come from Jonathan Little's cash game charts. Postflop, every decision gets a grade.</p>
     <div class="modes">
-      <button class="mode" id="mGto" aria-pressed="true"><h2>GTO Spots</h2><p>Hands pre-solved with a postflop solver. Villain plays the solver strategy; you're graded on frequency and EV.</p><span class="meta" id="gtoMeta">Loading library…</span></button>
-      <button class="mode" id="mExp" aria-pressed="false" title="Beta: AI may make mistakes"><svg class="betachip" viewBox="0 0 100 100" role="img" aria-label="Beta"><circle cx="50" cy="50" r="48" fill="#f38420"/><circle cx="50" cy="50" r="48" fill="none" stroke="#c9620d" stroke-width="1.5"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(0 50 50)"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(45 50 50)"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(90 50 50)"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(135 50 50)"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(180 50 50)"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(225 50 50)"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(270 50 50)"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(315 50 50)"/><circle cx="50" cy="50" r="34" fill="none" stroke="#fff" stroke-width="3.2" stroke-dasharray="6.2 5.2"/><circle cx="50" cy="50" r="28.5" fill="#f38420" stroke="#d96a0c" stroke-width="1.5"/><text x="50" y="57.5" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="21" letter-spacing="1" fill="#0f0f0b">BETA</text></svg><h2>Exploit Spots</h2><p>Face a calling station, maniac or nit. Graded on EV vs his tendencies, with his HUD tag shown. <i>Beta: AI may make mistakes.</i></p><span class="meta">Unlimited hands</span></button>
+      <button class="mode" id="mGto" aria-pressed="true"><h2>GTO Cash</h2><p>8-max cash, 100 and 200 BB. Hands pre-solved with a postflop solver; you're graded on frequency and EV.</p><span class="meta" id="gtoMeta">Loading library…</span></button>
+      <button class="mode" id="mMtt" aria-pressed="false"><h2>GTO MTT</h2><p>Tournament spots from 5 to 50 BB with a big blind ante: push/fold, calling shoves, and solved postflop hands.</p><span class="meta" id="mttMeta">Loading library…</span></button>
+      <button class="mode wide" id="mExp" aria-pressed="false" title="Beta: AI may make mistakes"><svg class="betachip" viewBox="0 0 100 100" role="img" aria-label="Beta"><circle cx="50" cy="50" r="48" fill="#f38420"/><circle cx="50" cy="50" r="48" fill="none" stroke="#c9620d" stroke-width="1.5"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(0 50 50)"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(45 50 50)"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(90 50 50)"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(135 50 50)"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(180 50 50)"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(225 50 50)"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(270 50 50)"/><rect x="42" y="2.5" width="16" height="10" rx="1" fill="#fff" transform="rotate(315 50 50)"/><circle cx="50" cy="50" r="34" fill="none" stroke="#fff" stroke-width="3.2" stroke-dasharray="6.2 5.2"/><circle cx="50" cy="50" r="28.5" fill="#f38420" stroke="#d96a0c" stroke-width="1.5"/><text x="50" y="57.5" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="21" letter-spacing="1" fill="#0f0f0b">BETA</text></svg><h2>Exploit Spots</h2><p>Face a calling station, maniac or nit. Graded on EV vs his tendencies, with his HUD tag shown. <i>Beta: AI may make mistakes.</i></p><span class="meta">Unlimited hands</span></button>
     </div>
     <button class="go" id="start">Deal me in</button>
     </div><div class="homeR">
@@ -258,7 +260,7 @@ let lastXP=null;
 const f1=x=>(Math.round(x*10)/10).toString();
 let UNIT='bb';try{UNIT=localStorage.getItem('ftt:unit')||'bb'}catch(e){}
 const BB$=3;
-function M(x,d){if(UNIT==='$'){const h=Math.round(x*2),v=Math.abs(x*2-h)<1e-6&&h%2!==0?x*BB$-Math.sign(x)*.5:x*BB$;return (v<0?'-$':'$')+Math.round(Math.abs(v))}return (d?(+x).toFixed(d):f1(x))+'bb'}
+function M(x,d){if(UNIT==='$'&&mode!=='mtt'){const h=Math.round(x*2),v=Math.abs(x*2-h)<1e-6&&h%2!==0?x*BB$-Math.sign(x)*.5:x*BB$;return (v<0?'-$':'$')+Math.round(Math.abs(v))}return (d?(+x).toFixed(d):f1(x))+'bb'}
 function MS(x,d){return (x>=0?'+':'−')+M(Math.abs(x),UNIT==='$'?0:d)}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -281,6 +283,8 @@ function sessTick(ok){const today=new Date();const d=today.getFullYear()+'-'+Str
   const last=(save.hist||[])[save.hist.length-1];if(!curSess||curSess.d!==d){if(last&&last.d===d)curSess=last;else{curSess={d,n:0,ok:0,xp:0};save.hist=(save.hist||[]).concat([curSess]).slice(-90)}}
   curSess.n++;if(ok)curSess.ok++;}
 let mode='gto',manifest=null,charts=null,chunkCache={},sess={n:0,ok:0};
+let mManifest=null,mcharts=null,pushR=null,callT=null;
+const MAN=f=>f==='mtt'?mManifest:manifest,PLAYED=f=>f==='mtt'?(save.playedMtt||(save.playedMtt=[])):save.played;
 /* ---------- cards & evaluator ---------- */
 const cid=s=>R.indexOf(s[0])*4+S.indexOf(s[1]);
 const cstr=c=>R[c>>2]+S[c&3];
@@ -339,8 +343,7 @@ function renderHome(){
   $('stats').innerHTML=[[save.n,'decisions'],[acc+'%','accuracy'],[(()=>{const l=level();return LV[l.i+1]?(LV[l.i+1][0]-save.xp).toLocaleString():'Max'})(),'XP to next level'],[sess.n?Math.round(sess.ok/sess.n*100)+'%':'–','this session']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
   const L=Object.entries(save.cats).filter(([k,v])=>v.n>=3).map(([k,v])=>[k,v.ok/v.n,v.n]).sort((a,b)=>a[1]-b[1]).slice(0,4);
   $('leaks').innerHTML=L.length?L.map(([k,a,n])=>`<div class="leak"><span>${esc(k)}</span><span class="m"><i style="width:${a*100}%;background:${a<.5?'var(--blu)':a<.75?'var(--mis)':'var(--best)'}"></i></span><span>${Math.round(a*100)}%</span></div>`).join(''):'<p class="note" style="margin:0">Play a few hands and your weakest spot types show up here.</p>';
-  if(manifest){const left=manifest.ids.filter(id=>!save.played.includes(id)).length;$('gtoMeta').textContent=left?`${left} of ${manifest.ids.length} hands left`:'All solved hands played. More are on the way';}
-  else $('gtoMeta').textContent='Library loading…';
+  [['gto','gtoMeta'],['mtt','mttMeta']].forEach(([f,id])=>{const m=MAN(f);if(m){const left=m.ids.filter(x=>!PLAYED(f).includes(x)).length;$(id).textContent=m.ids.length?(left?`${left} of ${m.ids.length} solved hands left`:'All solved hands played. More are on the way'):'Solved hands arriving soon'}else $(id).textContent='Library loading…'});
 }
 function record(grade,cat){
   save.n++;save.g[grade]++;sess.n++;
@@ -368,31 +371,36 @@ const BETS_T=[[50,69],[34,68],[17,54],[31,29],[50,21],[69,29],[83,54],[66,68]];
 /* landscape table on computers */
 const SLOT_W=[[50,86],[19,79],[7,50],[19,21],[50,12],[81,21],[93,50],[81,79]];
 const BETS_W=[[50,71],[31,67],[20,50],[32,33],[50,29],[68,33],[80,50],[69,67]];
+/* 9-handed (push/fold) */
+const POS9=['UTG','UTG+1','UTG+2','LJ','HJ','CO','BTN','SB','BB'],RING9=['BTN','SB','BB','UTG','UTG+1','UTG+2','LJ','HJ','CO'];
+const SLOT9_T=[[50,87],[13,71],[8,45],[15,20],[37,8],[63,8],[85,20],[92,45],[87,71]],BETS9_T=[[50,69],[33,69],[18,55],[30,30],[40,21],[60,21],[70,30],[82,55],[67,69]];
+const SLOT9_W=[[50,86],[17,78],[6,50],[17,22],[38,11],[62,11],[83,22],[94,50],[83,78]],BETS9_W=[[50,71],[30,67],[19,50],[31,33],[42,27],[58,27],[69,33],[81,50],[70,67]];
+const TPOS=()=>T&&T.nine?POS9:POS,TRING=()=>T&&T.nine?RING9:RING;
 let SLOT=SLOT_T,BETS=BETS_T,WIDE=false;
-function pfLimit(){if(T.allFolded||T.shown>0)return 99;let L=POS.indexOf(T.hero);if((T.vBet||0)>blindOf(T.vil))L=Math.max(L,POS.indexOf(T.vil));return L}
-const minisAmt=()=>{if(!T)return 0;const L=pfLimit();return ['SB','BB'].filter(p=>p!==T.hero&&p!==T.vil&&POS.indexOf(p)>=L).reduce((a,p)=>a+blindOf(p),0)};
-function slotOf(p){return (RING.indexOf(p)-RING.indexOf(T.hero)+8)%8}
+function pfLimit(){if(T.allFolded||T.shown>0)return 99;const P_=TPOS();let L=P_.indexOf(T.hero);if((T.vBet||0)>blindOf(T.vil))L=Math.max(L,P_.indexOf(T.vil));return L}
+const minisAmt=()=>{if(!T)return 0;const L=pfLimit();return ['SB','BB'].filter(p=>p!==T.hero&&p!==T.vil&&TPOS().indexOf(p)>=L).reduce((a,p)=>a+blindOf(p),0)};
+function slotOf(p){const R_=TRING();return (R_.indexOf(p)-R_.indexOf(T.hero)+R_.length)%R_.length}
 let animUntil=0;const afterAnim=ms=>ms+Math.max(0,animUntil-Date.now());
 function drawTable(){
   if(T.X&&T.st){T.hBet=T.hb;T.vBet=T.vb}
   const L=pfLimit(),tbl=$('tbl'),W=tbl.clientWidth,H=tbl.clientHeight,b=T.board.slice(0,T.shown);
-  WIDE=W/H>1.2;tbl.classList.toggle('wide',WIDE);SLOT=WIDE?SLOT_W:SLOT_T;BETS=WIDE?BETS_W:BETS_T;
-  $('seats').innerHTML=POS.map(p=>{let [x,y]=SLOT[slotOf(p)];const me=p===T.hero,vil=p===T.vil;if(vil&&!WIDE&&(slotOf(p)===2||slotOf(p)===6))y=31;let cls='st',inner;
+  WIDE=W/H>1.2;tbl.classList.toggle('wide',WIDE);SLOT=T.nine?(WIDE?SLOT9_W:SLOT9_T):(WIDE?SLOT_W:SLOT_T);BETS=T.nine?(WIDE?BETS9_W:BETS9_T):(WIDE?BETS_W:BETS_T);
+  $('seats').innerHTML=TPOS().map(p=>{let [x,y]=SLOT[slotOf(p)];const me=p===T.hero,vil=p===T.vil;if(vil&&!WIDE&&y>38&&y<55)y=31;let cls='st',inner;
     const d=p==='BTN'?'<span class="dbtn">D</span>':'';
     if(me||vil){cls+=' big '+(me?'me':'vil');
       const cards=`<div class="mc">${(me?T.hand:T.showV?T.vhand:['back','back']).map(cardHTML).join('')}</div>`;
       const hs=me?(T.shown?handName(T.hand.map(cid),b.map(cid)):T.hcls||''):'';
       inner=cards+`<div class="ov"><b>${me?'You · ':''}${p}</b><small>${esc(M(me?T.hStack:T.vStack))}</small>${hs?`<small class="hs">${esc(hs)}</small>`:''}${d}</div>`;
-    }else{let sub='';if(POS.indexOf(p)<L){sub='Fold';cls+=' fold'}else if(blindOf(p))sub=`<i></i>${esc(M(blindOf(p)))}`;
+    }else{let sub='';if(TPOS().indexOf(p)<L){sub='Fold';cls+=' fold'}else if(blindOf(p))sub=`<i></i>${esc(M(blindOf(p)))}`;
       inner=`<div class="ov"><b>${p}</b>${d}</div><span class="sub">${sub}</span>`}
-    if(vil&&!WIDE&&[3,4,5].includes(slotOf(p)))cls+=' low';if(vil&&WIDE)cls+=' side'+(x>50?' r':'');
+    if(vil&&!WIDE&&SLOT[slotOf(p)][1]<35)cls+=' low';if(vil&&WIDE)cls+=' side'+(x>50?' r':'');
     return `<div class="${cls}" style="left:${x}%;top:${y}%">${inner}</div>`}).join('');
   $('seats').querySelectorAll('.st').forEach(e=>{const w=e.offsetWidth,l=e.offsetLeft;const lo=w/2+4,hi=W-w/2-4;if(l<lo)e.style.left=lo+'px';else if(l>hi)e.style.left=hi+'px'});
   {const vc=$('seats').querySelector('.st.vil .mc');if(vc){const v=vc.getBoundingClientRect(),vx=(v.left+v.right)/2;
     $('seats').querySelectorAll('.st:not(.big)').forEach(e=>{const r=e.getBoundingClientRect();if(r.right<v.left-3||r.left>v.right+3||r.bottom<v.top-3||r.top>v.bottom+3)return;
       const cx=(r.left+r.right)/2,dir=cx<vx?-1:1,shift=dir<0?(r.right-v.left+6):(v.right-r.left+6);let nl=e.offsetLeft+dir*shift;const w=e.offsetWidth;nl=Math.max(w/2+2,Math.min(W-w/2-2,nl));
       if(Math.abs(nl-e.offsetLeft)<shift-2){const up=(r.top+r.bottom)/2<(v.top+v.bottom)/2;e.style.top=(e.offsetTop+(up?-(r.bottom-v.top+6):(v.bottom-r.top+6)))+'px'}else e.style.left=nl+'px'})}}
-  [['hBet',T.hero],['vBet',T.vil]].forEach(([id,p])=>{let [x,y]=BETS[slotOf(p)];if(p===T.vil&&!WIDE&&SLOT[slotOf(p)][1]<35){const k=slotOf(p);if(k===4)y+=11;else{y+=7;x=k===3?37:63}}const el=$(id);el.style.left=x+'%';el.style.top=y+'%';el.style.setProperty('--dx',((50-x)/100*W)+'px');el.style.setProperty('--dy',((52-y)/100*H)+'px')});
+  [['hBet',T.hero],['vBet',T.vil]].forEach(([id,p])=>{let [x,y]=BETS[slotOf(p)];if(p===T.vil&&!WIDE&&SLOT[slotOf(p)][1]<35){const sx=SLOT[slotOf(p)][0];if(sx===50)y+=11;else{y+=7;x=x<50?x+6:x-6}}const el=$(id);el.style.left=x+'%';el.style.top=y+'%';el.style.setProperty('--dx',((50-x)/100*W)+'px');el.style.setProperty('--dy',((52-y)/100*H)+'px')});
   drawBoard(b);
   $('vHud').hidden=!T.hud;$('vHud').textContent=T.hud?`${T.vil}: ${T.hud}`:'';
   drawBet('vBet',T.vBet||0);drawBet('hBet',T.hBet||0);
@@ -418,7 +426,7 @@ function drawBoard(b){
   fcs.forEach(c=>{later(()=>{c.classList.add('up');flipSound()},t+260);t+=600});
   animUntil=Date.now()+t+80;
 }
-function setPot(c,toCall){$('pot').textContent='Pot '+M(c)+(toCall>0?` · ${M(toCall)} to call`:'')}
+function setPot(c,toCall){$('pot').textContent='Pot '+M(c)+(toCall>0?` · ${M(toCall)} to call`:'')+(T&&T.ante&&!T.shown?' · BB ante':'')}
 const CHIPC=['#ed1f26','#fdc314','#0f0f0b','#f38420','#fbf3d6'];
 const shownBet={vBet:0,hBet:0};
 function chipsFor(amt){return Math.min(7,1+Math.floor(Math.log2(1+amt)))}
@@ -480,19 +488,20 @@ function preflopStep(steps,i,done){
   if(i>=steps.length)return done();
   const p=steps[i],k=p.chart.split(' · ')[1],rfi=k==='RFI'&&!p.chart.includes(' vs ');
   const acts=p.actions.slice(),fq=p.freq.slice();
-  if(rfi){const ri=acts.findIndex(a=>a.startsWith('Raise'));if(ri>=0){acts.splice(ri+1,0,'Open7');fq.splice(ri+1,0,fq[ri])}if(!acts.includes('Call')){const fi=acts.indexOf('Fold');acts.splice(fi,0,'Limp');fq.splice(fi,0,0)}}
-  log(p.narr);T.toCall=p.toCall||0;T.hBet=p.hb??blindOf(T.hero);T.vBet=p.vb??blindOf(T.vil);T.pot=1.5-blindOf(T.hero)-blindOf(T.vil)+T.hBet+T.vBet;drawTable();
+  if(rfi&&mode!=='mtt'&&!p.noExtra){const ri=acts.findIndex(a=>a.startsWith('Raise'));if(ri>=0){acts.splice(ri+1,0,'Open7');fq.splice(ri+1,0,fq[ri])}if(!acts.includes('Call')){const fi=acts.indexOf('Fold');acts.splice(fi,0,'Limp');fq.splice(fi,0,0)}}
+  log(p.narr);T.toCall=p.toCall||0;T.hBet=p.hb??blindOf(T.hero);T.vBet=p.vb??blindOf(T.vil);T.pot=1.5+(T.ante||0)-blindOf(T.hero)-blindOf(T.vil)+T.hBet+T.vBet;drawTable();
   buttons(acts.map((a,j)=>({t:actLabel(a,p.chart),k:/^Fold/.test(a)?'fold':/^(Raise|Allin|Open7)/.test(a)?'agg':'pas',f:async()=>{
     if(a==='Fold'){flip();await wait(250)}
     if(a!=='Fold'){const amt=a==='Open7'?7:a==='Limp'?1:a==='Call'?(rfi?1:T.vBet):a.startsWith('Allin')?T.hStack+T.hBet:parseFloat(a.split(' ')[1]);
       await play('hBet',amt,a==='Call'&&!rfi,T.pot-T.hBet+amt)}
     const chartFq=p.freq,mx=Math.max(...chartFq);let grade=fq[j]>=mx-1e-9||fq[j]>=.4?'Best':fq[j]>=.1?'Good':fq[j]>0?'Mistake':'Blunder';
+    if(p.evs){const best=Math.max(...p.evs),loss=best-p.evs[j];grade=loss<=.1?'Best':loss<=.4?'Good':loss<=1.5?'Mistake':'Blunder'}
     const big=acts[j]==='Open7',limp=acts[j]==='Limp';if(big&&grade==='Best')grade='Good';if(limp)grade='Mistake';
-    record(grade,'Preflop · '+(rfi?'opening':k==='RFI'?'facing an open':k==='3-Bet'?'facing a 3-bet':k==='4-Bet'?'facing a 4-bet':'facing a 5-bet+'));
+    record(grade,(mode==='mtt'?'MTT ':'')+'Preflop · '+(p.cat||(rfi?'opening':k==='RFI'?'facing an open':k==='3-Bet'?'facing a 3-bet':k==='4-Bet'?'facing a 4-bet':k==='All-In'?'facing a shove':k==='Limp'?'vs a limp':'facing a 4-bet shove')));
     p.onPick&&p.onPick(acts[j]);
     const lineIdx=p.line?acts.findIndex(a=>p.line==='raise'?/^(Raise|Allin)/.test(a):a==='Call'):-1;
     const off=lineIdx>=0&&j!==lineIdx&&!(big&&p.keep7);
-    let why=`Little's chart for <b>${esc(T.hcls)}</b> here.`;
+    let why=p.why0||`Little's chart for <b>${esc(T.hcls)}</b> here.`;
     if(limp)why+=` Little's chart never open-limps from ${esc(T.hero)}: hands worth playing are opened, the rest are folded.`;
     if(big)why+=` The chart's GTO open size is ${esc(actLabel(acts[j-1],p.chart).replace('Open ',''))}, so ${esc(M(7))} can't be Best. It's graded on how often the chart opens this hand, capped at Good.`;
     if(off)why+=` This drill continues as if you ${esc(actLabel(acts[lineIdx],p.chart).toLowerCase())}.`;
@@ -508,17 +517,19 @@ function preNarr(kind,o,c,hero,openSz,threeSz,stage){
   if(stage==='vs3')return `You opened ${M(openSz)}. <b>${c}</b> 3-bets to ${M(threeSz)}.`;
 }
 /* ---------- GTO mode ---------- */
-async function loadManifest(){try{const r=await fetch('manifest.json',{cache:'no-store'});manifest=await r.json()}catch(e){manifest={ids:[],chunks:[]}}renderHome()}
-async function getHand(id){const ch=manifest.chunks.find(c=>c.ids.includes(id));if(!chunkCache[ch.f]){const r=await fetch(ch.f);chunkCache[ch.f]=await r.json()}const H=chunkCache[ch.f].find(h=>h.id===id);if(!H._norm){H._norm=1;H.turns.forEach(t=>t.tree&&normRiver(t.tree))}return H}
+async function loadManifest(){try{const r=await fetch('manifest.json',{cache:'no-store'});manifest=await r.json()}catch(e){manifest={ids:[],chunks:[]}}
+  try{const r=await fetch('mtt/manifest.json',{cache:'no-store'});mManifest=r.ok?await r.json():{ids:[],chunks:[]}}catch(e){mManifest={ids:[],chunks:[]}}renderHome()}
+async function getHand(id,fmt){const pre=fmt==='mtt'?'mtt/':'',ch=MAN(fmt).chunks.find(c=>c.ids.includes(id)),f=pre+ch.f;if(!chunkCache[f]){const r=await fetch(f);chunkCache[f]=await r.json()}const H=chunkCache[f].find(h=>h.id===id);if(!H._norm){H._norm=1;H.turns.forEach(t=>t.tree&&normRiver(t.tree))}return H}
 /* the solver reports river bets on top of the turn's; make every street's bets start at 0 */
 function normRiver(n){if(!n||typeof n!=='object')return;if('d' in n){const r=n.d;if(r&&r.tb){const b=r.tb[0];if(b)sub(r,b)}return}(n.c||[]).forEach(normRiver)}
 function sub(n,b){if(!n||typeof n!=='object')return;if('d' in n)return sub(n.d,b);if(n.tb)n.tb=[n.tb[0]-b,n.tb[1]-b];(n.c||[]).forEach(c=>sub(c,b))}
-async function startGTO(){
-  const left=manifest.ids.filter(id=>!save.played.includes(id));
+async function startGTO(fmt){
+  fmt=fmt||'gto';const left=MAN(fmt).ids.filter(id=>!PLAYED(fmt).includes(id));
+  if(!left.length&&fmt==='mtt')return Math.random()<.6?pushSpot():mttChartSpot();
   if(!left.length){sheet('All caught up','You have played every solved hand.','New hands get solved and added automatically when someone nears the end of the library. Try Exploit Spots meanwhile.',[],[{t:'Exploit Spots',f:()=>{setMode('exp');startExp()}},{t:'Home',sec:1,f:goHome}]);return}
-  log('Dealing…');const H=await getHand(rnd(left));
+  log('Dealing…');const H=await getHand(rnd(left),fmt);
   T={H,hero:H.hero,vil:H.villain,hand:[H.hand.slice(0,2),H.hand.slice(2)],vhand:[H.vhand.slice(0,2),H.vhand.slice(2)],board:H.board,shown:0,showV:false,hud:null,hcls:handClass(H.hand),
-     pot:1.5,toCall:0,hStack:H.stack,vStack:H.stack,hp:H.heroIP?1:0};
+     pot:1.5+(H.ante||0),ante:H.ante||0,toCall:0,hStack:H.stack,vStack:H.stack,hp:H.heroIP?1:0,fmt};
   const steps=[],o=H.opener,c=H.other;
   H.pre.forEach(p=>{const st=/ · RFI$/.test(p.chart)&&!p.chart.includes(' vs ')?'rfi':/ · RFI$/.test(p.chart)?'vsrfi':'vs3';
     steps.push(Object.assign({},p,{narr:preNarr(H.kind,o,c,H.hero,H.open,H.put,st),toCall:st==='vsrfi'?H.open-blindOf(H.hero):st==='vs3'?H.put-H.open:0,hb:st==='vsrfi'?blindOf(H.hero):st==='vs3'?H.open:undefined,vb:st==='vsrfi'?H.open:st==='vs3'?H.put:undefined}))});
@@ -555,7 +566,7 @@ function gradeGTO(node,i,street){
   const pot=(T.streetStart+node.tb[0]+node.tb[1])/10,ev=node.ev,mev=Math.max(...ev),loss=mev-ev[i],lp=loss/pot,s=node.s.map(x=>x/1000),mx=Math.max(...s);
   const grade=(s[i]>=mx-1e-9||s[i]>=.3||lp<=.002)?'Best':(s[i]>=.05||lp<=.02)?'Good':lp<=.08?'Mistake':'Blunder';
   const facing=node.tb[1-node.p]>node.tb[node.p];
-  record(grade,`${STREET[street]} · ${facing?'facing a bet':'checked to you / first in'}`);
+  record(grade,`${mode==='mtt'?'MTT ':''}${STREET[street]} · ${facing?'facing a bet':'checked to you / first in'}`);
   const [t]=aText(node.a[i],node,T.streetStart),bi=s.indexOf(mx),[bt]=aText(node.a[bi],node,T.streetStart);
   const why=`Solver's top play: <b>${esc(bt)}</b> (${Math.round(mx*100)}%). ${loss>0.005?`Your line gives up ${M(loss,loss<1?2:1)} of EV (${(lp*100).toFixed(1)}% of the pot).`:'No EV lost.'} Equity vs his range: ${Math.round(node.eq/10)}%.`;
   T.last={node,i,who:'h'};
@@ -580,12 +591,58 @@ function showdown(){
   endHand(h>v?'You win':h<v?`${T.vil} wins`:'Split pot',`${handName(T.hand.map(cid),b)} vs ${handName(T.vhand.map(cid),b)}.`,res);
 }
 function endHand(title,detail,net){
-  if(mode==='gto'&&T.H){if(!save.played.includes(T.H.id))save.played.push(T.H.id);persist();reportProgress()}
+  if(T.H){const P_=PLAYED(T.fmt||'gto');if(!P_.includes(T.H.id))P_.push(T.H.id);persist();reportProgress()}
   T.showV=true;drawTable();$('acts').innerHTML='';
   if(title==='You fold'){next();return}
   sheet('Hand over',title+(net!=null?` (${net>=0?'+':''}${M(net)})`:''),esc(detail),[],[{t:'Next hand',f:next},{t:'Home',sec:1,f:goHome}]);
 }
-function next(){shownBet.vBet=shownBet.hBet=0;if(Math.random()<.3)return pfSpot();mode==='gto'?startGTO():startExp()}
+function next(){shownBet.vBet=shownBet.hBet=0;
+  if(mode==='mtt'){const r=Math.random();return r<.3?pushSpot():r<.5?mttChartSpot():startGTO('mtt')}
+  if(Math.random()<.3)return pfSpot();mode==='gto'?startGTO('gto'):startExp()}
+/* ---------- MTT preflop spots ---------- */
+async function loadMtt(){if(!mcharts){const [a,b,c]=await Promise.all(['mtt/charts.json','mtt/pushfold.json','mtt/calls.json'].map(u=>fetch(u).then(r=>r.json())));mcharts=a;pushR=b;callT=c}}
+const PUSHERS=['UTG','UTG+1','UTG+2','LJ','HJ','CO','BTN','SB'];
+function pickClass(wfn){const H=callT.H,w=H.map(h=>wfn(h)*ncomb(h));let x=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<H.length;i++){x-=w[i];if(x<=0)return H[i]}return H[0]}
+async function pushSpot(){
+  await loadMtt();
+  if(Math.random()<.55){ // shove or fold
+    const S=5+Math.floor(Math.random()*11),X=rnd(PUSHERS),R=new Set(pushR[S+'|'+X]);
+    const hc=pickClass(h=>R.has(h)?1:.45),inR=R.has(hc),cmb=rnd(combosOf(hc)),vil=X==='BB'?'SB':'BB';
+    T={hero:X,vil,nine:true,ante:1,hand:[cmb.slice(0,2),cmb.slice(2)],vhand:['back','back'],board:[],shown:0,showV:false,hud:null,hcls:hc,pot:2.5,toCall:0,hStack:S-blindOf(X),vStack:S,mtt:1};
+    preflopStep([{chart:`${X} · Push/Fold`,actions:['Allin '+S+'bb','Fold'],freq:inR?[1,0]:[0,1],line:null,noExtra:1,cat:'push/fold ('+(S<=9?'5-9':'10-15')+' BB)',
+      why0:`Nash push/fold chart (9-handed, BB ante): <b>${esc(hc)}</b> ${inR?'is a shove':'is a fold'} from ${esc(X)} at ${S} BB.`,
+      narr:`<span class="chip" style="background:var(--org);color:#0f0f0b">Push/fold · ${S} BB</span> ${X==='UTG'?`You're first to act`:`Folds to you`} in <b>${X}</b>. Shove or fold?`,last:true}],0,next);
+  }else{ // facing a shove: call or fold
+    const S=5+Math.floor(Math.random()*11),Y=rnd(PUSHERS),after=POS9.slice(POS9.indexOf(Y)+1),X=rnd(after.concat(['BB','BB'].filter(p=>after.includes(p))));
+    const tab=callT.T[S+'|'+Y+'|'+X];if(!tab)return pushSpot();
+    const idx=h=>callT.H.indexOf(h),hc=pickClass(h=>{const e=tab[idx(h)];return e==null?0:Math.abs(e)<1.2?1:.35}),ev=tab[idx(hc)],cmb=rnd(combosOf(hc));
+    T={hero:X,vil:Y,nine:true,ante:1,hand:[cmb.slice(0,2),cmb.slice(2)],vhand:['back','back'],board:[],shown:0,showV:false,hud:null,hcls:hc,pot:2.5,toCall:0,hStack:S-blindOf(X),vStack:0,mtt:1};
+    const close=Math.abs(ev)<=.1;
+    preflopStep([{chart:`${X} vs ${Y} · Shove`,actions:['Call','Fold'],freq:close?[.5,.5]:ev>0?[1,0]:[0,1],evs:[ev,0],line:null,noExtra:1,cat:'calling shoves',hb:blindOf(X),vb:S,toCall:S-blindOf(X),
+      why0:`Calling with <b>${esc(hc)}</b> is worth <b>${ev>=0?'+':''}${ev.toFixed(1)} BB</b> vs ${esc(Y)}'s Nash shoving range (chip EV, BB ante, everyone else folds). Calculated by TiltProof from the push/fold chart.`,
+      narr:`<span class="chip" style="background:var(--org);color:#0f0f0b">Push/fold · ${S} BB</span> <b>${Y}</b> shoves ${S} BB. You're in <b>${X}</b>.`,last:true}],0,next);
+  }
+}
+async function mttChartSpot(){
+  await loadMtt();
+  const S=rnd([12,20,30,50]),keys=Object.keys(mcharts).filter(k=>k.startsWith(S+'|'));
+  const key=rnd(keys),t=key.split('|')[1],c=mcharts[key],[who,kind]=t.split(' · '),[X,Y]=who.split(' vs ');
+  const W2=(title,kd)=>{const ch=mcharts[S+'|'+title];if(!ch)return null;const i=ch.actions.findIndex(n=>kd==='call'?n==='Call':n.startsWith('Raise'));if(i<0)return null;const o={};for(const h in ch.grid)if(ch.grid[h][i]>=.01)o[h]=ch.grid[h][i];return o};
+  const sz=(title,pre)=>{const ch=mcharts[S+'|'+title];const a=ch&&ch.actions.find(n=>n.startsWith(pre||'Raise'));return a?parseFloat(a.split(' ')[1]):null};
+  let wr=null,narr,hb,vb;
+  if(!Y){narr=X==='UTG'?`You're first to act in <b>${X}</b>.`:`Folds to you in <b>${X}</b>.`;hb=blindOf(X);vb=X==='SB'?1:blindOf('BB')}
+  else if(kind==='RFI'||kind==='All-In'){const op=kind==='All-In'?S:sz(Y+' · RFI');if(!op)return mttChartSpot();hb=blindOf(X);vb=op;narr=kind==='All-In'?`<b>${Y}</b> shoves ${S} BB. Folds to you in <b>${X}</b>.`:`<b>${Y}</b> opens to ${M(op)}. Folds to you in <b>${X}</b>.`}
+  else if(kind==='Limp'){hb=1;vb=1;narr=`<b>${Y}</b> limps. You're in the <b>BB</b>.`}
+  else if(kind==='3-Bet'){const op=sz(X+' · RFI'),tb=sz(Y+' vs '+X+' · RFI');if(!op||!tb)return mttChartSpot();wr=W2(X+' · RFI','raise');hb=op;vb=tb;narr=`You open ${M(op)} from <b>${X}</b>. <b>${Y}</b> 3-bets to ${M(tb)}.`}
+  else{const op=sz(Y+' · RFI'),tb=sz(X+' vs '+Y+' · RFI');if(!op||!tb)return mttChartSpot();wr=W2(X+' vs '+Y+' · RFI','raise');const shove=/All-In/.test(kind),fb=shove?S:(sz(Y+' vs '+X+' · 3-Bet')||tb*2.4);hb=tb;vb=fb;narr=`<b>${Y}</b> opens ${M(op)}. You 3-bet to ${M(tb)} from <b>${X}</b>. <b>${Y}</b> ${shove?'shoves '+S+' BB':'4-bets to '+M(fb)}.`}
+  const cls=Object.keys(c.grid).filter(h=>!wr||wr[h]),fi=c.actions.indexOf('Fold');
+  const wt=cls.map(h=>(wr?wr[h]:1)*ncomb(h)*(fi>=0&&c.grid[h][fi]>.99?.15:1));let x=Math.random()*wt.reduce((a,b)=>a+b,0),hc=cls[0];
+  for(let i=0;i<cls.length;i++){x-=wt[i];if(x<=0){hc=cls[i];break}}
+  const cmb=rnd(combosOf(hc));
+  T={hero:X,vil:Y||(X==='BB'?'SB':'BB'),ante:1,hand:[cmb.slice(0,2),cmb.slice(2)],vhand:['back','back'],board:[],shown:0,showV:false,hud:null,hcls:hc,pot:0,toCall:0,hStack:S-hb,vStack:S-vb,mtt:1};
+  preflopStep([{chart:t,actions:c.actions,freq:c.grid[hc]||c.actions.map(a=>a==='Fold'?1:0),line:null,toCall:Math.max(0,vb-hb),hb,vb,noExtra:1,
+    why0:`Little's tournament chart (${S} BB) for <b>${esc(hc)}</b> here.`,narr:`<span class="chip" style="background:var(--org);color:#0f0f0b">MTT · ${S} BB</span> `+narr,last:true}],0,next);
+}
 async function pfSpot(){
   await loadCharts();
   const stack=rnd([100,200]),r=Math.random(),kind=r<.5?'RFI':r<.8?'3-Bet':'4-Bet';
@@ -608,8 +665,8 @@ const SB=window.supabase.createClient('https://hgvosbpcbbzurbilysho.supabase.co'
 let USER=null;
 async function dbu(){if(USER)return USER;try{const {data}=await SB.auth.getSession();if(data.session){USER={id:data.session.user.id,email:data.session.user.email};return USER}}catch(e){}return null}
 SB.auth.onAuthStateChange((ev,sess)=>{const was=!!USER;USER=sess?{id:sess.user.id,email:sess.user.email}:null;renderAcct();if(USER&&!was){pullCloud()}});
-function lbRow(){return {user_id:USER.id,name:(save.name||'Player').slice(0,20),best:save.best||0,xp:save.xp||0,played:manifest?save.played.filter(x=>manifest.ids.includes(x)).length:save.played.length,lib:manifest?manifest.ids.length:0,updated_at:new Date().toISOString()}}
-async function pushLb(){try{const d=await dbu();if(!d||!save.name)return;await SB.from('leaderboard').upsert(lbRow())}catch(e){}}
+function lbRow(){const m=manifest,mm=mManifest;return {user_id:USER.id,name:(save.name||'Player').slice(0,20),best:save.best||0,xp:save.xp||0,played:m?save.played.filter(x=>m.ids.includes(x)).length:save.played.length,lib:m?m.ids.length:0,played_mtt:mm?PLAYED('mtt').filter(x=>mm.ids.includes(x)).length:0,lib_mtt:mm?mm.ids.length:0,updated_at:new Date().toISOString()}}
+async function pushLb(){try{const d=await dbu();if(!d||!save.name)return;const row=lbRow();const {error}=await SB.from('leaderboard').upsert(row);if(error){delete row.played_mtt;delete row.lib_mtt;await SB.from('leaderboard').upsert(row)}}catch(e){}}
 let streakT=null;
 function reportStreak(){clearTimeout(streakT);streakT=setTimeout(pushLb,1500)}
 async function reportProgress(){pushLb()}
@@ -768,11 +825,11 @@ function finish(how){
   endHand(h>v?'You win':h<v?`${T.vil} wins`:'Split pot',`${handName(T.hand.map(cid),b)} vs ${handName(T.vhand.map(cid),b)}.`,h>v?m+T.dead:h<v?-m:T.dead/2);
 }
 /* ---------- navigation ---------- */
-function setMode(m){mode=m;$('mGto').setAttribute('aria-pressed',m==='gto');$('mExp').setAttribute('aria-pressed',m==='exp');try{localStorage.setItem('ftt:mode',m)}catch(e){}}
+function setMode(m){mode=m;$('mGto').setAttribute('aria-pressed',m==='gto');$('mMtt').setAttribute('aria-pressed',m==='mtt');$('mExp').setAttribute('aria-pressed',m==='exp');try{localStorage.setItem('ftt:mode',m)}catch(e){}}
 function goHome(){GEN++;window.scrollTo(0,0);$('acts').innerHTML='';$('play').classList.remove('sheeted');$('play').hidden=true;$('home').hidden=false;$('sheet').hidden=true;renderHome()}
 $('logo').onclick=goHome;
 
-$('mGto').onclick=()=>setMode('gto');$('mExp').onclick=()=>setMode('exp');
+$('mGto').onclick=()=>setMode('gto');$('mMtt').onclick=()=>setMode('mtt');$('mExp').onclick=()=>setMode('exp');
 $('start').onclick=()=>{$('home').hidden=true;$('play').hidden=false;next()};
 try{const m=localStorage.getItem('ftt:mode');if(m)setMode(m)}catch(e){}
 renderHome();loadManifest();dbu().then(u=>{renderAcct();if(u)pullCloud()});
