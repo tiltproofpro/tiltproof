@@ -13,10 +13,17 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>TiltProof</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="vendor/supabase.js"></script>
 <style>
+@font-face{font-family:'Barlow';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/barlow-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:800;font-style:normal;font-display:swap;src:url(fonts/barlow-condensed-latin-800-normal.woff2) format('woff2')}
+
 /* VOICE occasion (game), confident and clean
    IDEA a live casino table: green baize, brass rail, chips, four-color deck
    PICTURE the table itself, villain seat top, board and pot centre, hero cards bottom
@@ -62,7 +69,7 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
 .leak .m{height:8px;background:#fbf3d61a;border-radius:9px;overflow:hidden}.leak .m i{display:block;height:100%}
 .note{font-size:13px;color:var(--mute);margin-top:12px}
 .play{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;overflow-y:auto;overscroll-behavior:contain}
-.table{position:relative;flex:0 0 auto;width:100%;aspect-ratio:1/1.18;max-height:58vh;min-height:330px;margin-inline:auto;border-radius:44% / 22%;background:radial-gradient(ellipse at 50% 40%,#2b8a59,var(--felt) 55%,var(--felt2));border:10px solid #0f0f0b;box-shadow:inset 0 0 0 3px var(--brass),inset 0 0 40px #0007,0 8px 24px #0f0f0b40;}
+.table{position:relative;flex:0 0 auto;width:100%;aspect-ratio:1/1.18;max-height:58vh;min-height:330px;margin:10px auto 6px;width:calc(100% - 20px);border-radius:44% / 22%;background:radial-gradient(ellipse at 50% 40%,#2b8a59,var(--felt) 55%,var(--felt2));border:3px solid var(--brass);background-clip:padding-box;box-shadow:0 0 0 9px #0f0f0b,0 0 0 10px #fdc31426,inset 0 0 40px #0007,0 10px 30px #000a;}
 .pos{font:800 16px/1 'Barlow Condensed';color:var(--cream);background:#0f0f0bcc;border:1px solid var(--brass);padding:5px 10px;border-radius:99px;white-space:nowrap}
 .stk{font-size:13px;color:#e3eedb;white-space:nowrap}
 .hud{font:600 13px/1.2 Barlow;background:var(--org);color:#0f0f0b;border-radius:6px;padding:3px 7px;white-space:nowrap}
@@ -70,6 +77,7 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
 .pot{font:700 18px/1 'Barlow Condensed';color:var(--cream);background:#0f0f0bb3;padding:6px 12px;border-radius:99px;white-space:nowrap}
 .card{width:clamp(44px,12.5vw,60px);aspect-ratio:5/7;border-radius:7px;background:#fff;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 clamp(22px,6.5vw,30px)/.9 'Barlow Condensed';box-shadow:0 2px 0 #0004}
 .card small{font-size:.8em}
+.card .su{width:.82em;height:.82em;margin-top:.08em;display:block}
 .card.s{color:#111}.card.h{color:#d4161d}.card.d{color:#1556d1}.card.c{color:#118238}
 .card.back{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 70'%3E%3Cdefs%3E%3Cpattern id='p' width='5' height='5' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'%3E%3Crect width='5' height='5' fill='%23a3121a'/%3E%3Crect width='2.5' height='5' fill='%23ed1f26'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='50' height='70' fill='%230f0f0b'/%3E%3Crect x='3' y='3' width='44' height='64' rx='3' fill='url(%23p)'/%3E%3Crect x='3' y='3' width='44' height='64' rx='3' fill='none' stroke='%23fdc314' stroke-width='1'/%3E%3Ccircle cx='25' cy='35' r='13.5' fill='%230f0f0b' stroke='%23fdc314' stroke-width='1.2'/%3E%3Ctext x='25' y='37.5' text-anchor='middle' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='11' fill='%23fbf3d6'%3ETP%3C/text%3E%3Crect x='16' y='41' width='18' height='4' rx='2' fill='none' stroke='%23fdc314' stroke-width='.9'/%3E%3Ccircle cx='25' cy='43' r='1.4' fill='%23f38420'/%3E%3C/svg%3E") center/100% 100%}
 .card.slot{background:#ffffff10;box-shadow:inset 0 0 0 2px #ffffff22}
@@ -133,6 +141,28 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
 .str{font-size:13px;font-weight:600;color:var(--brass);white-space:nowrap}
 .log{font-size:14px;color:var(--mute);min-height:2.6em;text-align:center}
 .log b{color:var(--ink)}
+.table.wide .st.vil{flex-direction:row;transform:translate(-50%,-50%)}.table.wide .st.vil.r{flex-direction:row-reverse}
+.table.wide .st.vil .mc .card{width:54px;font-size:27px;border-radius:6px}
+.table.wide .st.me .mc .card{width:72px;font-size:36px;border-radius:7px}
+.table.wide .center .card,.table.wide .center .fc{width:60px;font-size:30px;border-radius:6px}
+.table.wide .ov b{font-size:15px}.table.wide .st.big .ov b{font-size:20px}.table.wide .st.big .ov small{font-size:13px}
+.table.wide>.pot{top:60%;font-size:19px}.table.wide .amt{font-size:17px}
+@media(min-width:960px){
+  .app{max-width:1280px;padding-inline:28px}
+  h1{font-size:68px;margin-top:28px}
+  .home{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);column-gap:40px;align-items:start}
+  .homeR{padding-top:24px}
+  .mode{min-height:190px;padding:20px}.mode h2{font-size:34px}.mode p{font-size:16px}
+  .go{font-size:30px;padding:20px}
+  .play{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto auto auto minmax(0,1fr);column-gap:28px;align-content:start;overflow:hidden}
+  .play>.hudline{grid-column:1;grid-row:1;justify-self:center}
+  .play>.table{grid-column:1;grid-row:2/5;aspect-ratio:1.62/1;width:min(100% - 24px,calc((100vh - 120px)*1.62));max-height:none;min-height:0;margin:14px auto;border-radius:50% / 50%}
+  .play>.log{grid-column:2;grid-row:1;text-align:left;padding-top:16px;font-size:16px}
+  .play>.acts{grid-column:2;grid-row:2;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .play>.acts .act{min-height:62px;font-size:22px}
+  .play>.sheet{grid-column:2;grid-row:3/5;overflow:auto;min-height:0;max-height:calc(100vh - 150px)}
+  .play.sheeted .log{display:block}
+}
 .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;padding-bottom:10px}
 .act{min-height:54px;border-radius:12px;border:0;background:var(--panel);box-shadow:0 2px 0 #0f0f0b30;font:700 19px/1.05 'Barlow Condensed';padding:6px}
 .act small{display:block;font:500 12px/1.2 Barlow;color:var(--mute)}
@@ -166,6 +196,7 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
     <div class="lvl"><small id="lvlName">Lv 1 · Fish</small><div class="xp"><i id="xpBar" style="width:0%"></i></div></div>
   </header>
   <section class="home" id="home">
+    <div class="homeL">
     <h1>Put yourself in the spot.</h1>
     <p class="lede">8-handed No Limit Hold'em, 100 or 200 big blinds deep. Preflop decisions come from Jonathan Little's cash game charts. Postflop, every decision gets a grade.</p>
     <div class="modes">
@@ -173,6 +204,7 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
       <button class="mode" id="mExp" aria-pressed="false"><h2>Exploit Spots</h2><p>Face a calling station, maniac or nit. Graded on EV vs his tendencies, with his HUD tag shown.</p><span class="meta">Unlimited hands</span></button>
     </div>
     <button class="go" id="start">Deal me in</button>
+    </div><div class="homeR">
     <div class="panel"><h3>Your record</h3><div class="stats" id="stats"></div><h3 style="margin-top:16px">Daily accuracy</h3><div class="hist" id="hist"></div><p class="note" id="sync" style="margin-bottom:0"></p></div>
     <div class="panel" id="acct"><h3>Account</h3>
       <div id="acctOut"><p class="note" style="margin:0 0 10px">Sign in to save your progress to your account and get on the leaderboard. We email you a one-tap sign-in link: no password.</p>
@@ -183,6 +215,7 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
     <div class="panel"><h3>Longest streaks</h3><div class="hof" id="hof"></div></div>
     <div class="panel"><h3>Biggest leaks</h3><div id="leaks"></div></div>
     <p class="note">Grades: <b style="color:var(--best)">Best</b> · <b style="color:var(--good)">Good</b> · <b style="color:var(--mis)">Mistake</b> · <b style="color:var(--blu)">Blunder</b>. GTO postflop uses solver trees with 33/75% flop, 50/100% turn and 33/75/125% river bets. Exploit grading is equity-based and ignores future streets, so treat it as a guide. Progress is saved in this browser.</p>
+    </div>
   </section>
   <section class="play" id="play" hidden>
     <div class="hudline" id="vHud" hidden></div>
@@ -283,7 +316,9 @@ function strength(hole,board){
   return {s,draw};
 }
 /* ---------- ui helpers ---------- */
-const cardHTML=c=>c==null?'<div class="card slot"></div>':c==='back'?'<div class="card back"></div>':`<div class="card ${c[1]}">${c[0]==='T'?'10':c[0]}<small>${SYM[c[1]]}</small></div>`;
+const SUITP={s:'M12 1.8C9.6 5.4 3 9.2 3 14.1a4.6 4.6 0 0 0 7.7 3.4L9.6 22.2h4.8l-1.1-4.7A4.6 4.6 0 0 0 21 14.1C21 9.2 14.4 5.4 12 1.8z',h:'M12 21.6S2.6 15.9 2.6 9.1A5 5 0 0 1 12 6.3a5 5 0 0 1 9.4 2.8c0 6.8-9.4 12.5-9.4 12.5z',d:'M12 1.6l8.2 10.4L12 22.4 3.8 12z',c:'M12 2.2a4.4 4.4 0 0 0-4 6.3 4.4 4.4 0 1 0 2.8 7.6l-1.2 6.1h4.8l-1.2-6.1a4.4 4.4 0 1 0 2.8-7.6 4.4 4.4 0 0 0-4-6.3z'};
+const suitSVG=x=>`<svg class="su" viewBox="0 0 24 24" aria-hidden="true"><path d="${SUITP[x]}" fill="currentColor"/></svg>`;
+const cardHTML=c=>c==null?'<div class="card slot"></div>':c==='back'?'<div class="card back"></div>':`<div class="card ${c[1]}" aria-label="${c[0]}${({s:'♠',h:'♥',d:'♦',c:'♣'})[c[1]]}">${c[0]==='T'?'10':c[0]}${suitSVG(c[1])}</div>`;
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1600)}
 function level(){let i=0;while(i+1<LV.length&&save.xp>=LV[i+1][0])i++;const lo=LV[i][0],hi=LV[i+1]?.[0]??lo+1;return {i,name:LV[i][1],pct:LV[i+1]?(save.xp-lo)/(hi-lo)*100:100}}
 function renderBar(){const l=level();$('lvlName').textContent=`Lv ${l.i+1} · ${l.name}`;$('xpBar').style.width=l.pct+'%';$('streak').innerHTML='<svg class="fl" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 1c1 7 8 10 8 19a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 5 3 5-1-6 1-11 1-16z" fill="#ed1f26"/><path d="M12 9c1 5 6 7 6 12a6 6 0 0 1-12 0c0-3 1.5-4.5 3-6 0 2 1 3.5 2.5 3.5-.5-4 .5-6.5.5-9.5z" fill="#f38420"/><path d="M12 17c.6 2.5 3.5 3.5 3.5 6a3.5 3.5 0 0 1-7 0c0-1.6.8-2.6 1.6-3.3 0 1 .6 1.8 1.4 1.8-.3-1.8.2-3 .5-4.5z" fill="#fdc314"/></svg>'+save.streak}
@@ -319,8 +354,12 @@ function buttons(list){const d=animUntil-Date.now();if(d>0){$('acts').innerHTML=
 let T=null;
 const RING=['BTN','SB','BB','UTG','UTG+1','LJ','HJ','CO'];
 /* slot 0 = you at bottom centre, then clockwise */
-const SLOT=[[50,90],[13,69],[9,41],[16,17],[50,9],[84,17],[91,41],[87,69]];
-const BETS=[[50,71],[34,68],[17,54],[31,29],[50,21],[69,29],[83,54],[66,68]];
+const SLOT_T=[[50,87],[13,69],[9,41],[16,17],[50,9],[84,17],[91,41],[87,69]];
+const BETS_T=[[50,69],[34,68],[17,54],[31,29],[50,21],[69,29],[83,54],[66,68]];
+/* landscape table on computers */
+const SLOT_W=[[50,86],[19,79],[7,50],[19,21],[50,12],[81,21],[93,50],[81,79]];
+const BETS_W=[[50,71],[31,67],[20,50],[32,33],[50,29],[68,33],[80,50],[69,67]];
+let SLOT=SLOT_T,BETS=BETS_T,WIDE=false;
 function pfLimit(){if(T.allFolded||T.shown>0)return 99;let L=POS.indexOf(T.hero);if((T.vBet||0)>blindOf(T.vil))L=Math.max(L,POS.indexOf(T.vil));return L}
 const minisAmt=()=>{if(!T)return 0;const L=pfLimit();return ['SB','BB'].filter(p=>p!==T.hero&&p!==T.vil&&POS.indexOf(p)>=L).reduce((a,p)=>a+blindOf(p),0)};
 function slotOf(p){return (RING.indexOf(p)-RING.indexOf(T.hero)+8)%8}
@@ -328,7 +367,8 @@ let animUntil=0;const afterAnim=ms=>ms+Math.max(0,animUntil-Date.now());
 function drawTable(){
   if(T.X&&T.st){T.hBet=T.hb;T.vBet=T.vb}
   const L=pfLimit(),tbl=$('tbl'),W=tbl.clientWidth,H=tbl.clientHeight,b=T.board.slice(0,T.shown);
-  $('seats').innerHTML=POS.map(p=>{const [x,y]=SLOT[slotOf(p)],me=p===T.hero,vil=p===T.vil;let cls='st',inner;
+  WIDE=W/H>1.2;tbl.classList.toggle('wide',WIDE);SLOT=WIDE?SLOT_W:SLOT_T;BETS=WIDE?BETS_W:BETS_T;
+  $('seats').innerHTML=POS.map(p=>{let [x,y]=SLOT[slotOf(p)];const me=p===T.hero,vil=p===T.vil;if(vil&&!WIDE&&(slotOf(p)===2||slotOf(p)===6))y=31;let cls='st',inner;
     const d=p==='BTN'?'<span class="dbtn">D</span>':'';
     if(me||vil){cls+=' big '+(me?'me':'vil');
       const cards=`<div class="mc">${(me?T.hand:T.showV?T.vhand:['back','back']).map(cardHTML).join('')}</div>`;
@@ -336,14 +376,14 @@ function drawTable(){
       inner=cards+`<div class="ov"><b>${me?'You · ':''}${p}</b><small>${esc(M(me?T.hStack:T.vStack))}</small>${hs?`<small class="hs">${esc(hs)}</small>`:''}${d}</div>`;
     }else{let sub='';if(POS.indexOf(p)<L){sub='Fold';cls+=' fold'}else if(blindOf(p))sub=`<i></i>${esc(M(blindOf(p)))}`;
       inner=`<div class="ov"><b>${p}</b>${d}</div><span class="sub">${sub}</span>`}
-    if(vil&&y<35)cls+=' low';
+    if(vil&&!WIDE&&[3,4,5].includes(slotOf(p)))cls+=' low';if(vil&&WIDE)cls+=' side'+(x>50?' r':'');
     return `<div class="${cls}" style="left:${x}%;top:${y}%">${inner}</div>`}).join('');
   $('seats').querySelectorAll('.st').forEach(e=>{const w=e.offsetWidth,l=e.offsetLeft;const lo=w/2+4,hi=W-w/2-4;if(l<lo)e.style.left=lo+'px';else if(l>hi)e.style.left=hi+'px'});
   {const vc=$('seats').querySelector('.st.vil .mc');if(vc){const v=vc.getBoundingClientRect(),vx=(v.left+v.right)/2;
     $('seats').querySelectorAll('.st:not(.big)').forEach(e=>{const r=e.getBoundingClientRect();if(r.right<v.left-3||r.left>v.right+3||r.bottom<v.top-3||r.top>v.bottom+3)return;
       const cx=(r.left+r.right)/2,dir=cx<vx?-1:1,shift=dir<0?(r.right-v.left+6):(v.right-r.left+6);let nl=e.offsetLeft+dir*shift;const w=e.offsetWidth;nl=Math.max(w/2+2,Math.min(W-w/2-2,nl));
       if(Math.abs(nl-e.offsetLeft)<shift-2){const up=(r.top+r.bottom)/2<(v.top+v.bottom)/2;e.style.top=(e.offsetTop+(up?-(r.bottom-v.top+6):(v.bottom-r.top+6)))+'px'}else e.style.left=nl+'px'})}}
-  [['hBet',T.hero],['vBet',T.vil]].forEach(([id,p])=>{let [x,y]=BETS[slotOf(p)];if(p===T.vil&&SLOT[slotOf(p)][1]<35){const k=slotOf(p);if(k===4)y+=11;else{y+=7;x=k===3?37:63}}const el=$(id);el.style.left=x+'%';el.style.top=y+'%';el.style.setProperty('--dx',((50-x)/100*W)+'px');el.style.setProperty('--dy',((52-y)/100*H)+'px')});
+  [['hBet',T.hero],['vBet',T.vil]].forEach(([id,p])=>{let [x,y]=BETS[slotOf(p)];if(p===T.vil&&!WIDE&&SLOT[slotOf(p)][1]<35){const k=slotOf(p);if(k===4)y+=11;else{y+=7;x=k===3?37:63}}const el=$(id);el.style.left=x+'%';el.style.top=y+'%';el.style.setProperty('--dx',((50-x)/100*W)+'px');el.style.setProperty('--dy',((52-y)/100*H)+'px')});
   drawBoard(b);
   $('vHud').hidden=!T.hud;$('vHud').textContent=T.hud?`${T.vil}: ${T.hud}`:'';
   drawBet('vBet',T.vBet||0);drawBet('hBet',T.hBet||0);
