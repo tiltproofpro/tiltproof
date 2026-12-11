@@ -200,7 +200,7 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
 .frm{display:flex;gap:8px;flex-wrap:wrap}.frm input{flex:1 1 180px;font:16px Barlow;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0f0f0b;color:var(--ink)}
 .sbtn{border:0;border-radius:10px;padding:11px 14px;background:var(--brass);color:#0f0f0b;font:800 17px/1 'Barlow Condensed'}
 .hof{display:grid;grid-template-columns:24px 26px minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:15px}
-.hof .n{font:800 18px/1 'Barlow Condensed';color:var(--mute)}.hof .s{font:800 20px/1 'Barlow Condensed';color:#f38420;white-space:nowrap}.hof .me{color:var(--brass)}
+.hof .n{font:800 18px/1 'Barlow Condensed';color:var(--mute)}.hof .s{font:800 20px/1 'Barlow Condensed';color:#f38420;white-space:nowrap}.hof .me{color:var(--brass)}.hof .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .str{font-size:13px;font-weight:600;color:var(--brass);white-space:nowrap}
 .log{font-size:14px;color:var(--mute);min-height:2.6em;text-align:center}
 .log b{color:var(--ink)}
@@ -1060,9 +1060,9 @@ async function reportProgress(){pushLb()}
 function avEl(pic,name){if(typeof pic==='string'&&/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(pic)&&pic.length<20000){const i=document.createElement('img');i.className='av';i.alt='';i.src=pic;return i}
   const d=document.createElement('span');d.className='av';d.setAttribute('aria-hidden','true');d.textContent=((name||'?').trim()[0]||'?').toUpperCase();return d}
 async function renderHof(){
-  const el=$('hof');el.innerHTML=`<span class="n">–</span>`;el.append(avEl(save.picS,save.name||'You'));el.insertAdjacentHTML('beforeend',`<span class="me">You</span><span class="s">${FLM}${save.best}</span>`);
+  const el=$('hof');el.innerHTML=`<span class="n">–</span>`;el.append(avEl(save.picS,save.name||'You'));el.insertAdjacentHTML('beforeend',`<span class="nm me">You</span><span class="s">${FLM}${save.best}</span>`);
   try{const q=c=>SB.from('leaderboard').select(c).gt('best',0).order('best',{ascending:false}).limit(15);let {data,error}=await q('user_id,name,best,pic');if(error)({data,error}=await q('user_id,name,best'));if(error||!data||!data.length)return;
-    el.innerHTML='';data.forEach((r,k)=>{const n=document.createElement('span');n.className='n';n.textContent=k+1;el.append(n,avEl(USER&&r.user_id===USER.id?(save.picS||r.pic):r.pic,r.name));const nm=document.createElement('span');nm.textContent=r.name||'Player';if(USER&&r.user_id===USER.id)nm.className='me';const st=document.createElement('span');st.className='s';st.innerHTML=FLM;st.append(String(r.best));el.append(nm,st)});
+    el.innerHTML='';data.forEach((r,k)=>{const n=document.createElement('span');n.className='n';n.textContent=k+1;el.append(n,avEl(USER&&r.user_id===USER.id?(save.picS||r.pic):r.pic,r.name));const nm=document.createElement('span');nm.textContent=r.name||'Player';nm.className='nm'+(USER&&r.user_id===USER.id?' me':'');const st=document.createElement('span');st.className='s';st.innerHTML=FLM;st.append(String(r.best));el.append(nm,st)});
   }catch(e){}
 }
 let editingName=false;
