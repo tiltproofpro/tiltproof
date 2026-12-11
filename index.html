@@ -197,7 +197,7 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
 .lnk{border:0;background:none;color:var(--org);font:600 15px Barlow;text-decoration:underline;padding:4px;margin-left:4px}
 .frm{display:flex;gap:8px;flex-wrap:wrap}.frm input{flex:1 1 180px;font:16px Barlow;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0f0f0b;color:var(--ink)}
 .sbtn{border:0;border-radius:10px;padding:11px 14px;background:var(--brass);color:#0f0f0b;font:800 17px/1 'Barlow Condensed'}
-.hof{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:15px}
+.hof{display:grid;grid-template-columns:24px 26px minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:15px}
 .hof .n{font:800 18px/1 'Barlow Condensed';color:var(--mute)}.hof .s{font:800 20px/1 'Barlow Condensed';color:#f38420;white-space:nowrap}.hof .me{color:var(--brass)}
 .str{font-size:13px;font-weight:600;color:var(--brass);white-space:nowrap}
 .log{font-size:14px;color:var(--mute);min-height:2.6em;text-align:center}
@@ -322,6 +322,17 @@ html.rm .sd.peek{animation:sdPeekR 1.8s ease-in-out 1!important;animation-durati
 .pfpImg span{display:grid;place-items:center;width:100%;height:100%;font:800 34px/1 'Barlow Condensed';color:var(--cream)}
 .pfpImg i{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:var(--brass);color:#0f0f0b;display:grid;place-items:center;font:800 20px/1 Barlow;font-style:normal;border:2px solid var(--panel)}
 .pfpAct{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.pfpAct .lnk{margin:0;padding:4px 0}
+.crop{position:fixed;inset:0;z-index:30;background:#0f0f0bf2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px))}
+.crop h2{font:800 30px/1 'Barlow Condensed';margin:0;color:var(--cream)}
+.crop p{margin:-8px 0 0;font-size:14px;color:var(--mute);text-align:center}
+.cropBox{position:relative;width:min(280px,78vw);aspect-ratio:1;overflow:hidden;border-radius:18px;background:#000;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.cropBox:active{cursor:grabbing}
+.cropBox img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none;-webkit-user-drag:none}
+.cropBox i{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 400px #0f0f0bb3;outline:2px solid var(--brass);outline-offset:-2px;pointer-events:none}
+.cropZoom{display:flex;align-items:center;gap:10px;width:min(280px,78vw);color:var(--mute);font:700 18px/1 Barlow}.cropZoom input{flex:1;accent-color:var(--brass)}
+.cropBtns{display:flex;gap:10px;width:min(280px,78vw)}.cropBtns button{flex:1;padding:13px;border-radius:12px;border:0;font:800 20px/1 'Barlow Condensed'}
+.cropBtns .sec{background:#fbf3d61a;color:var(--ink)}.cropBtns .pri{background:var(--brass);color:#0f0f0b}
+.hof .av{width:26px;height:26px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:var(--felt);color:var(--cream);font:800 14px/1 'Barlow Condensed';border:1px solid #fbf3d633;overflow:hidden}
 .sdLink{display:flex;width:100%;align-items:center;justify-content:space-between;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 0;font:600 16px Barlow;color:var(--cream);text-align:left}
 .sdLink::after{content:"›";color:var(--brass);font-size:22px;line-height:1}
 .sdFoot{margin-top:18px;font-size:12px;color:var(--mute)}
@@ -393,6 +404,12 @@ html.rm .sd.peek{animation:sdPeekR 1.8s ease-in-out 1!important;animation-durati
       <p class="sdFoot">Settings are saved on this device. Your photo and name sync with your account.</p>
     </div>
   </aside>
+  <div class="crop" id="crop" hidden role="dialog" aria-modal="true" aria-labelledby="cropT">
+    <h2 id="cropT">Crop your photo</h2><p>Drag to move. Pinch or use the slider to zoom.</p>
+    <div class="cropBox" id="cropBox"><img id="cropImg" alt=""><i aria-hidden="true"></i></div>
+    <label class="cropZoom"><span aria-hidden="true">−</span><input type="range" id="cropZ" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><span aria-hidden="true">+</span></label>
+    <div class="cropBtns"><button class="sec" id="cropNo" type="button">Cancel</button><button class="pri" id="cropOk" type="button">Use photo</button></div>
+  </div>
   <section class="land" id="land" aria-label="Welcome to TiltProof" hidden>
     <div class="lIn">
       <div class="lBrand"><i class="lmark" aria-hidden="true"></i><div class="lWord">Tilt<b>Proof</b></div></div>
@@ -997,15 +1014,18 @@ const SB=window.supabase.createClient('https://hgvosbpcbbzurbilysho.supabase.co'
 let USER=null;
 async function dbu(){if(USER)return USER;try{const {data}=await SB.auth.getSession();if(data.session){USER={id:data.session.user.id,email:data.session.user.email};return USER}}catch(e){}return null}
 SB.auth.onAuthStateChange((ev,sess)=>{const was=!!USER;USER=sess?{id:sess.user.id,email:sess.user.email}:null;renderAcct();if(USER){hideLand();DEMO=false}if(USER&&!was){pullCloud()}});
-function lbRow(){const m=manifest,mm=mManifest;return {user_id:USER.id,name:(save.name||'Player').slice(0,20),best:save.best||0,xp:save.xp||0,played:m?save.played.filter(x=>m.ids.includes(x)).length:save.played.length,lib:m?m.ids.length:0,played_mtt:mm?PLAYED('mtt').filter(x=>mm.ids.includes(x)).length:0,lib_mtt:mm?mm.ids.length:0,updated_at:new Date().toISOString()}}
-async function pushLb(){try{const d=await dbu();if(!d||!save.name)return;const row=lbRow();const {error}=await SB.from('leaderboard').upsert(row);if(error){delete row.played_mtt;delete row.lib_mtt;await SB.from('leaderboard').upsert(row)}}catch(e){}}
+function lbRow(){const m=manifest,mm=mManifest;return {user_id:USER.id,name:(save.name||'Player').slice(0,20),best:save.best||0,xp:save.xp||0,played:m?save.played.filter(x=>m.ids.includes(x)).length:save.played.length,lib:m?m.ids.length:0,played_mtt:mm?PLAYED('mtt').filter(x=>mm.ids.includes(x)).length:0,lib_mtt:mm?mm.ids.length:0,pic:save.picS||null,updated_at:new Date().toISOString()}}
+async function pushLb(){try{const d=await dbu();if(!d||!save.name)return;const row=lbRow();let {error}=await SB.from('leaderboard').upsert(row);if(error){delete row.pic;({error}=await SB.from('leaderboard').upsert(row))}if(error){delete row.played_mtt;delete row.lib_mtt;await SB.from('leaderboard').upsert(row)}}catch(e){}}
 let streakT=null;
 function reportStreak(){clearTimeout(streakT);streakT=setTimeout(pushLb,1500)}
 async function reportProgress(){pushLb()}
+/* leaderboard avatar: photo if it is a small inline JPEG, otherwise the first letter */
+function avEl(pic,name){if(typeof pic==='string'&&/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(pic)&&pic.length<20000){const i=document.createElement('img');i.className='av';i.alt='';i.src=pic;return i}
+  const d=document.createElement('span');d.className='av';d.setAttribute('aria-hidden','true');d.textContent=((name||'?').trim()[0]||'?').toUpperCase();return d}
 async function renderHof(){
-  const el=$('hof');el.innerHTML=`<span class="n">–</span><span class="me">You</span><span class="s">${FLM}${save.best}</span>`;
-  try{const {data,error}=await SB.from('leaderboard').select('user_id,name,best').gt('best',0).order('best',{ascending:false}).limit(15);if(error||!data||!data.length)return;
-    el.innerHTML='';data.forEach((r,k)=>{const n=document.createElement('span');n.className='n';n.textContent=k+1;const nm=document.createElement('span');nm.textContent=r.name||'Player';if(USER&&r.user_id===USER.id)nm.className='me';const st=document.createElement('span');st.className='s';st.innerHTML=FLM;st.append(String(r.best));el.append(n,nm,st)});
+  const el=$('hof');el.innerHTML=`<span class="n">–</span>`;el.append(avEl(save.picS,save.name||'You'));el.insertAdjacentHTML('beforeend',`<span class="me">You</span><span class="s">${FLM}${save.best}</span>`);
+  try{const q=c=>SB.from('leaderboard').select(c).gt('best',0).order('best',{ascending:false}).limit(15);let {data,error}=await q('user_id,name,best,pic');if(error)({data,error}=await q('user_id,name,best'));if(error||!data||!data.length)return;
+    el.innerHTML='';data.forEach((r,k)=>{const n=document.createElement('span');n.className='n';n.textContent=k+1;el.append(n,avEl(USER&&r.user_id===USER.id?(save.picS||r.pic):r.pic,r.name));const nm=document.createElement('span');nm.textContent=r.name||'Player';if(USER&&r.user_id===USER.id)nm.className='me';const st=document.createElement('span');st.className='s';st.innerHTML=FLM;st.append(String(r.best));el.append(nm,st)});
   }catch(e){}
 }
 let editingName=false;
@@ -1246,18 +1266,40 @@ applySet();syncSet();
     SD.classList.remove('peek');void SD.offsetWidth;SD.classList.add('peek');SD.addEventListener('animationend',()=>SD.classList.remove('peek'),{once:true})},400)})();
 
 /* profile picture: center-cropped to a 160px JPEG and kept in the synced save */
-function renderPfp(){const has=!!save.pic,n=(save.name||USER&&USER.email||'?').trim();
+function renderPfp(){if(save.pic&&!save.picS){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=64;c.getContext('2d').drawImage(im,0,0,64,64);save.picS=c.toDataURL('image/jpeg',.82);persist()};im.src=save.pic}
+  const has=!!save.pic,n=(save.name||USER&&USER.email||'?').trim();
   $('pfpImg').hidden=!has;if(has)$('pfpImg').src=save.pic;$('pfpIni').hidden=has;$('pfpIni').textContent=(n[0]||'?').toUpperCase();
   $('pfpPick').textContent=has?'Change photo':'Add photo';$('pfpDel').hidden=!has}
 $('pfpPick').onclick=$('pfpBtn').onclick=()=>$('pfpFile').click();
+/* circular cropper: drag to pan, pinch / wheel / slider to zoom; the image always covers the circle */
+const CR={im:null,url:'',s:1,min:1,x:0,y:0,V:280,pts:new Map(),pinch:null};
+function crBox(){return $('cropBox').clientWidth||280}
+function crClamp(){const w=CR.im.naturalWidth*CR.s,h=CR.im.naturalHeight*CR.s;CR.x=Math.min(0,Math.max(CR.V-w,CR.x));CR.y=Math.min(0,Math.max(CR.V-h,CR.y))}
+function crDraw(){crClamp();$('cropImg').style.transform=`translate(${CR.x}px,${CR.y}px) scale(${CR.s})`;$('cropZ').value=(CR.s/CR.min).toFixed(2)}
+function crZoom(ns,cx,cy){ns=Math.max(CR.min,Math.min(CR.min*4,ns));CR.x=cx-(cx-CR.x)*ns/CR.s;CR.y=cy-(cy-CR.y)*ns/CR.s;CR.s=ns;crDraw()}
+function crOpen(f){const url=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{CR.im=im;CR.url=url;$('cropImg').src=url;$('crop').hidden=false;CR.V=crBox();CR.min=CR.s=CR.V/Math.min(im.naturalWidth,im.naturalHeight);
+    CR.x=(CR.V-im.naturalWidth*CR.s)/2;CR.y=(CR.V-im.naturalHeight*CR.s)/2;crDraw();$('cropOk').focus()};
+  im.onerror=()=>{URL.revokeObjectURL(url);toast("Couldn't open that picture. Try a JPG or PNG.")};im.src=url}
+function crClose(){$('crop').hidden=true;CR.pts.clear();CR.pinch=null;if(CR.url)URL.revokeObjectURL(CR.url);CR.url='';CR.im=null}
+function crExport(S){const c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),r=S/CR.V;x.fillStyle='#1b1a14';x.fillRect(0,0,S,S);
+  x.drawImage(CR.im,CR.x*r,CR.y*r,CR.im.naturalWidth*CR.s*r,CR.im.naturalHeight*CR.s*r);return c.toDataURL('image/jpeg',.82)}
+const cb=$('cropBox');
+cb.addEventListener('pointerdown',e=>{cb.setPointerCapture(e.pointerId);CR.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(CR.pts.size===2){const [a,b]=[...CR.pts.values()];CR.pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s:CR.s}}});
+cb.addEventListener('pointermove',e=>{const p=CR.pts.get(e.pointerId);if(!p||!CR.im)return;const r=cb.getBoundingClientRect();
+  if(CR.pts.size===1){CR.x+=e.clientX-p.x;CR.y+=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;crDraw();return}
+  p.x=e.clientX;p.y=e.clientY;const [a,b]=[...CR.pts.values()];if(CR.pinch)crZoom(CR.pinch.s*Math.hypot(a.x-b.x,a.y-b.y)/CR.pinch.d,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top)});
+const crUp=e=>{CR.pts.delete(e.pointerId);if(CR.pts.size<2)CR.pinch=null};
+cb.addEventListener('pointerup',crUp);cb.addEventListener('pointercancel',crUp);
+cb.addEventListener('wheel',e=>{if(!CR.im)return;e.preventDefault();const r=cb.getBoundingClientRect();crZoom(CR.s*Math.exp(-e.deltaY*.002),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+$('cropZ').addEventListener('input',e=>crZoom(CR.min*+e.target.value,CR.V/2,CR.V/2));
+$('cropNo').onclick=crClose;
+$('cropOk').onclick=()=>{if(!CR.im)return;save.pic=crExport(160);save.picS=crExport(64);crClose();persist();renderPfp();toast('Profile picture saved')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('crop').hidden){e.stopPropagation();crClose()}},true);
 $('pfpFile').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
-  if(!/^image\//.test(f.type)){toast('That file is not a picture.');return}
-  const url=URL.createObjectURL(f),im=new Image();
-  im.onload=()=>{const S=160,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),m=Math.min(im.naturalWidth,im.naturalHeight);
-    x.drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)/2,m,m,0,0,S,S);URL.revokeObjectURL(url);
-    save.pic=c.toDataURL('image/jpeg',.82);persist();renderPfp();toast('Profile picture saved')};
-  im.onerror=()=>{URL.revokeObjectURL(url);toast("Couldn't open that picture. Try a JPG or PNG.")};im.src=url};
-$('pfpDel').onclick=()=>{delete save.pic;persist();renderPfp()};
+  if(!/^image\//.test(f.type)){toast('That file is not a picture.');return}crOpen(f)};
+$('pfpDel').onclick=()=>{delete save.pic;delete save.picS;persist();renderPfp()};
 $('start').onclick=()=>{$('home').hidden=true;$('play').hidden=false;next()};
 try{const m=localStorage.getItem('ftt:mode');if(m)setMode(m)}catch(e){}
 {let has=false;try{has=!!localStorage.getItem('tiltproof-auth')}catch(e){}if(!has)$('land').hidden=false}
