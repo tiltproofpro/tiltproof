@@ -654,8 +654,8 @@ async function getHand(id,fmt){const pre=fmt==='mtt'?'mtt/':'',ch=MAN(fmt).chunk
 /* the solver reports river bets on top of the turn's; make every street's bets start at 0 */
 function normRiver(n){if(!n||typeof n!=='object')return;if('d' in n){const r=n.d;if(r&&r.tb){const b=r.tb[0];if(b)sub(r,b)}return}(n.c||[]).forEach(normRiver)}
 function sub(n,b){if(!n||typeof n!=='object')return;if('d' in n)return sub(n.d,b);if(n.tb)n.tb=[n.tb[0]-b,n.tb[1]-b];(n.c||[]).forEach(c=>sub(c,b))}
-async function startGTO(fmt){
-  fmt=fmt||'gto';const left=MAN(fmt).ids.filter(id=>!PLAYED(fmt).includes(id));
+async function startGTO(fmt,forceId){
+  fmt=fmt||'gto';const left=forceId?[forceId]:MAN(fmt).ids.filter(id=>!PLAYED(fmt).includes(id));
   if(!left.length&&fmt==='mtt')return Math.random()<.6?pushSpot():mttChartSpot();
   if(!left.length){sheet('All caught up','You have played every solved hand.','New hands get solved and added automatically when someone nears the end of the library. Try Exploit Spots meanwhile.',[],[{t:'Exploit Spots',f:()=>{setMode('exp');startExp()}},{t:'Home',sec:1,f:goHome}]);return}
   log('Dealing…');const H=await getHand(rnd(left),fmt);
@@ -680,7 +680,7 @@ function gtoNode(node,street){
   if(node&&node.d!==undefined){closeStreet();T.shown=5;if(!node.d)return showdown();log('River.');return gtoNode(node.d,3)}
   setChips(node);T.node=node;drawTable();
   if(node.p!==T.hp){
-    const r=Math.random()*1000;let acc=0,i=0;for(;i<node.s.length;i++){acc+=node.s[i];if(r<acc&&node.c[i]!==0)break}
+    const r=Math.random()*1000;let acc=0,i=0;if(DEMO){let b=-1;node.s.forEach((x,j)=>{if(node.c[j]!==0&&(b<0||x>node.s[b]))b=j});i=b}else for(;i<node.s.length;i++){acc+=node.s[i];if(r<acc&&node.c[i]!==0)break}
     if(i>=node.s.length)i=node.s.findIndex((x,j)=>node.c[j]!==0);
     const [t]=aText(node.a[i],node,T.streetStart);T.last={node,i,who:'v'};
     setTimeout(()=>{log(`<b>${T.vil}</b> ${esc(t.toLowerCase())}.`);gtoAnim(node,i).then(()=>advance(node,i,street))},afterAnim(450));return;
@@ -727,7 +727,9 @@ function endHand(title,detail,net){
   if(title==='You fold'){next();return}
   sheet('Hand over',title+(net!=null?` (${net>=0?'+':''}${M(net)})`:''),esc(detail),[],[{t:'Next hand',f:next},{t:'Home',sec:1,f:goHome}]);
 }
+const DEMO_ID=123;/* 7h6h, BTN opens and faces an SB 3-bet, 8h5h5s 9s As */
 function next(){if(DEMO&&!USER&&DEMO_N++>=1){DEMO=false;showLand('Nice hand. Sign in to keep playing and save your streak.');return}shownBet.vBet=shownBet.hBet=0;
+  if(DEMO){mode='gto';return (async()=>{for(let k=0;k<80&&!(manifest&&manifest.chunks&&manifest.chunks.length);k++)await new Promise(r=>window.setTimeout(r,100));return startGTO('gto',DEMO_ID)})()}
   if(mode==='mtt'){const r=Math.random();return r<.3?pushSpot():r<.5?mttChartSpot():startGTO('mtt')}
   if(Math.random()<.3)return pfSpot();mode==='gto'?startGTO('gto'):startExp()}
 /* ---------- MTT preflop spots ---------- */
