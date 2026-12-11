@@ -425,7 +425,7 @@ function fitTable(){const t=$('tbl');if(innerWidth>=960||$('play').hidden){t.sty
 let rzT=null;addEventListener('resize',()=>{clearTimeout(rzT);rzT=window.setTimeout(()=>{if(T&&!$('play').hidden){fitTable();drawTable()}},150)});
 function drawTable(){
   if(T.X&&T.st){T.hBet=T.hb;T.vBet=T.vb}
-  $('vHud').hidden=!T.hud;$('vHud').textContent=T.hud?`${T.vil}: ${T.hud}`:'';fitTable();
+  {const hx=T.hud?`${T.vil}: ${T.hud}`:(mode==='exp'?'Preflop chart spot · no villain read, graded on the charts':'');$('vHud').hidden=!hx;$('vHud').textContent=hx}fitTable();
   const L=pfLimit(),tbl=$('tbl'),W=tbl.clientWidth,H=tbl.clientHeight,b=T.board.slice(0,T.shown);
   WIDE=W/H>1.2;tbl.classList.toggle('wide',WIDE);SLOT=T.nine?(WIDE?SLOT9_W:SLOT9_T):(WIDE?SLOT_W:SLOT_T);BETS=T.nine?(WIDE?BETS9_W:BETS9_T):(WIDE?BETS_W:BETS_T);
   $('seats').innerHTML=TPOS().map(p=>{let [x,y]=SLOT[slotOf(p)];const me=p===T.hero,vil=p===T.vil;if(vil&&!WIDE&&y>38&&y<55)y=31;let cls='st',inner;
@@ -445,7 +445,6 @@ function drawTable(){
       if(Math.abs(nl-e.offsetLeft)<shift-2){const up=(r.top+r.bottom)/2<(v.top+v.bottom)/2;e.style.top=(e.offsetTop+(up?-(r.bottom-v.top+6):(v.bottom-r.top+6)))+'px'}else e.style.left=nl+'px'})}}
   [['hBet',T.hero],['vBet',T.vil]].forEach(([id,p])=>{let [x,y]=BETS[slotOf(p)];if(p===T.vil&&!WIDE&&SLOT[slotOf(p)][1]<35){const sx=SLOT[slotOf(p)][0];if(sx===50)y+=11;else{y+=7;x=x<50?x+6:x-6}}const el=$(id);el.style.left=x+'%';el.style.top=y+'%';el.style.setProperty('--dx',((50-x)/100*W)+'px');el.style.setProperty('--dy',((52-y)/100*H)+'px')});
   drawBoard(b);
-  $('vHud').hidden=!T.hud;$('vHud').textContent=T.hud?`${T.vil}: ${T.hud}`:'';
   drawBet('vBet',T.vBet||0);drawBet('hBet',T.hBet||0);
   setPot(T.pot-(T.hBet||0)-(T.vBet||0)-minisAmt(),T.toCall);
 }
