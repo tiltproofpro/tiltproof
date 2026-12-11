@@ -135,6 +135,8 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
 .hist .b i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--best);min-height:3px}
 .hist .b span{white-space:nowrap}
 .xpg{font:700 13px/1.2 Barlow;color:var(--brass);margin-top:3px}
+.nameShow{font-size:17px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.nameShow span{color:var(--mute)}.nameShow b{font:800 24px/1 'Barlow Condensed';color:var(--brass)}
+.lnk{border:0;background:none;color:var(--org);font:600 15px Barlow;text-decoration:underline;padding:4px;margin-left:4px}
 .frm{display:flex;gap:8px;flex-wrap:wrap}.frm input{flex:1 1 180px;font:16px Barlow;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0f0f0b;color:var(--ink)}
 .sbtn{border:0;border-radius:10px;padding:11px 14px;background:var(--brass);color:#0f0f0b;font:800 17px/1 'Barlow Condensed'}
 .hof{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:15px}
@@ -213,7 +215,7 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
       <div id="acctOut"><p class="note" style="margin:0 0 10px">Sign in to save your progress to your account and get on the leaderboard. We email you a one-tap sign-in link: no password.</p>
         <form id="loginF" class="frm"><input id="email" type="email" required placeholder="you@email.com" autocomplete="email"><button class="sbtn" type="submit">Email me a code</button></form><p class="note" id="loginMsg" style="margin:8px 0 0"></p>
         <form id="codeF" class="frm" hidden style="margin-top:10px"><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="6-digit code"><button class="sbtn" type="submit">Sign in</button></form></div>
-      <div id="acctIn" hidden><div class="frm"><input id="dname" maxlength="20" placeholder="Leaderboard name"><button class="sbtn" id="saveName" type="button">Save name</button></div>
+      <div id="acctIn" hidden><div class="nameShow" id="nameShow" hidden><span>Playing as</span> <b id="nameTxt"></b> <button class="lnk" id="editName" type="button">Change</button></div><div class="frm" id="nameEdit"><input id="dname" maxlength="20" placeholder="Pick a leaderboard name"><button class="sbtn" id="saveName" type="button">Save name</button></div>
         <p class="note" style="margin:8px 0 0"><span id="whoami"></span> · <a href="#" id="logout" style="color:var(--org)">Sign out</a></p></div>
     </div>
     <div class="panel"><h3>Longest streaks</h3><div class="hof" id="hof"></div></div>
@@ -614,7 +616,9 @@ async function renderHof(){
     el.innerHTML='';data.forEach((r,k)=>{const n=document.createElement('span');n.className='n';n.textContent=k+1;const nm=document.createElement('span');nm.textContent=r.name||'Player';if(USER&&r.user_id===USER.id){nm.className='me';nm.textContent+=' (you)'}const st=document.createElement('span');st.className='s';st.innerHTML=FLM;st.append(String(r.best));el.append(n,nm,st)});
   }catch(e){}
 }
-function renderAcct(){$('acctOut').hidden=!!USER;$('acctIn').hidden=!USER;if(USER){$('whoami').textContent='Signed in as '+(USER.email||'');$('dname').value=save.name||''}renderSync()}
+let editingName=false;
+function renderAcct(){$('acctOut').hidden=!!USER;$('acctIn').hidden=!USER;if(USER){$('whoami').textContent='Signed in as '+(USER.email||'');const has=!!save.name&&!editingName;$('nameShow').hidden=!has;$('nameEdit').hidden=has;$('nameTxt').textContent=save.name||'';if(!has)$('dname').value=save.name||''}renderSync()}
+$('editName').onclick=()=>{editingName=true;renderAcct();$('dname').focus();$('dname').select()};
 $('loginF').onsubmit=async e=>{e.preventDefault();const em=$('email').value.trim();$('loginMsg').textContent='Sending…';
   const {error}=await SB.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
   if(error){$('loginMsg').textContent='Could not send: '+error.message;return}
@@ -622,7 +626,8 @@ $('loginF').onsubmit=async e=>{e.preventDefault();const em=$('email').value.trim
 $('codeF').onsubmit=async e=>{e.preventDefault();const token=$('code').value.replace(/\D/g,'');if(token.length<6)return;$('loginMsg').textContent='Checking…';
   const {error}=await SB.auth.verifyOtp({email:$('email').value.trim(),token,type:'email'});
   $('loginMsg').textContent=error?('That code did not work: '+error.message):'';if(!error){$('codeF').hidden=true;$('code').value=''}};
-$('saveName').onclick=async()=>{const v=$('dname').value.trim().slice(0,20);if(!v)return;save.name=v;persist();await pushLb();toast('Name saved');renderHof()};
+$('saveName').onclick=async()=>{const v=$('dname').value.trim().slice(0,20);if(!v)return;save.name=v;editingName=false;persist();renderAcct();await pushLb();toast('Name saved');renderHof()};
+$('dname').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('saveName').click()}};
 $('logout').onclick=async e=>{e.preventDefault();await SB.auth.signOut();USER=null;renderAcct()};
 /* ---------- Exploit mode ---------- */
 const TYPES={
