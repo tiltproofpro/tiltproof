@@ -4,7 +4,7 @@ Live at https://tilt-proof.pro. This repo (tiltproofpro/tiltproof, branch `main`
 
 ## What's where
 - `index.html`: the entire app (HTML, CSS, JS in one file).
-- `sw.js`: service worker. Bump the cache name (`tiltproof-vNN`, currently v57) on every change so phones pick up the new version.
+- `sw.js`: service worker. Bump the cache name (`tiltproof-vNN`, currently v58) on every change so phones pick up the new version.
 - `charts.json`: Jonathan Little cash preflop charts.
 - `manifest.json` + `hands/cNNN.json`: solved GTO Cash hands.
 - `mtt/`: tournament data.
