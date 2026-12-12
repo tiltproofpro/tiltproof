@@ -4,7 +4,7 @@ Live at https://tilt-proof.pro. This repo (tiltproofpro/tiltproof, branch `main`
 
 ## What's where
 - `index.html`: the entire app (HTML, CSS, JS in one file).
-- `sw.js`: service worker. Bump the cache name (`tiltproof-vNN`, currently v56) on every change so phones pick up the new version.
+- `sw.js`: service worker. Bump the cache name (`tiltproof-vNN`, currently v57) on every change so phones pick up the new version.
 - `charts.json`: Jonathan Little cash preflop charts.
 - `manifest.json` + `hands/cNNN.json`: solved GTO Cash hands.
 - `mtt/`: tournament data.
@@ -45,10 +45,10 @@ Live at https://tilt-proof.pro. This repo (tiltproofpro/tiltproof, branch `main`
   - Your record, Biggest leaks, grades key. (Account moved into the Settings drawer.)
 - **Header (Dec 11, 2026):** a 3-column grid: logo left (returns to Training home), section dropdown center, hand-streak flame right (a larger pill, Barlow Condensed 21px, to balance the logo). The dropdown caret is yellow. Level/XP and the bb/$ toggle moved into the Settings drawer. The ? button was removed earlier: the guide is in Settings and on the welcome screen.
   - **Section dropdown** (`#navBtn` / `#navMenu`, iOS-style blurred rounded menu with a dim/blur scrim `#navScrim`): Training, Bankroll, Player Notes. `setView(v)`; `VIEW` holds the current one; `viewReset()` runs in `goHome()`/`showLand()`. Leaving Training mid-hand keeps the hand and comes back to it (`trainWasPlay`, then `drawTable()`). Hidden when signed out. Under 375px wide the logo wordmark hides.
-- **Bankroll** (`#bank`): sessions with date, game (cash/tourney), hours, buy-in, cash out (tourney labels: "Buy-ins + rebuys", "Prize won"). All/Cash/Tourney filter. Sticky totals panel at the bottom: hours, buy-ins, cash-outs, per session, net profit/loss, hourly. Tap a row to edit; delete is a two-tap button (no browser dialogs).
+- **Bankroll** (`#bank`): sessions with date (or just a year, for imported history), game (cash/tourney), hours, optional where (`w`), and either buy-in + cash out (`bi`/`co`) or profit only (`p`, "Record: Profit only" in the editor). Buy-in/cash-out totals only include sessions that have them (a note says so); net and hourly include all (tourney labels: "Buy-ins + rebuys", "Prize won"). All/Cash/Tourney filter. Sticky totals panel at the bottom: hours, buy-ins, cash-outs, per session, net profit/loss, hourly. Tap a row to edit; delete is a two-tap button (no browser dialogs).
 - **Player Notes** (`#notes`): red floating + button (`.fab`) adds a player: name/description, optional "where", player-type tags (`TAGS`: Nit, TAG, LAG, Maniac, Calling station, Fish, Whale, Reg, Tilts easily, Bluffs a lot, Never bluffs, Limps a lot, 3-bets light, Overfolds, Slowplays, Short stack, Deep stack) and free-text notes. Search box filters by name, place, tag or text. Newest-updated first.
 - The "How TiltProof works" guide (`#tut`) covers the menu, Bankroll, Player Notes and Settings (updated Dec 11, 2026).
-- **Storage for both:** in the synced save as `save.bank` and `save.notes` (items have `id` and `u` = last update; deletes are tombstones `{id,u,del:1}`). `pullCloud()` merges them by id, newest `u` wins (`mergeById`), so entries from two devices don't overwrite each other. Shared editor sheet: `edShow()`/`edClose()` (`#ed`).
+- **Storage for both:** in the synced save as `save.bank` and `save.notes` (items have `id` and `u` = last update; deletes are tombstones `{id,u,del:1}`). `pullCloud()` and `pushCloud()` (before every upsert) merge them by id, newest `u` wins (`mergeById`), so entries from two devices don't overwrite each other. Shared editor sheet: `edShow()`/`edClose()` (`#ed`).
 - **15 levels:** Fish 0, Calling Station 300, Limper 800, Weekend Warrior 1.5k, Nit 2.5k, Rounder 4.5k, Reg 7k, Bluff Catcher 10k, Grinder 14k, River Rat 19.5k, Shark 26.5k, Crusher 36k, High Roller 50k, Final Tabler 72k, TiltProof 100k.
 - **Streaks:**
   - Hand streak: Best or Good extends it; Exploit hands don't count.

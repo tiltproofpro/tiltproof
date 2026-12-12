@@ -433,7 +433,7 @@ html.rm .navMenu,html.rm .navScrim{animation:none}
 .edIn textarea{min-height:130px;resize:vertical;line-height:1.4}
 .edIn input[type=date]{min-height:46px}
 .ed2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
-.edIn .seg{display:inline-flex}
+.edIn .seg{display:inline-flex}.edIn label small{font-weight:400}
 .edPrev{margin-top:12px;font:600 15px Barlow;color:var(--mute)}.edPrev b{font-weight:800}
 .edErr{color:var(--org);font-size:14px;margin:10px 0 0;min-height:1em}
 .tags{display:flex;flex-wrap:wrap;gap:7px}
@@ -671,7 +671,9 @@ let save=FRESH();
 try{const s=JSON.parse(localStorage.getItem('ftt:v1'));if(s)save=Object.assign(save,s)}catch(e){}
 let cloudT=null,cloudState='local';
 const persist=()=>{save.u=Date.now();try{localStorage.setItem('ftt:v1',JSON.stringify(save))}catch(e){}clearTimeout(cloudT);cloudT=window.setTimeout(pushCloud,1500)};
-async function pushCloud(){try{const d=await dbu();if(!d)return;const {error}=await SB.from('saves').upsert({user_id:d.id,data:save,updated_at:new Date().toISOString()});cloudState=error?'local':'cloud';renderSync();if(!error)pushLb()}catch(e){cloudState='local';renderSync()}}
+async function pushCloud(){try{const d=await dbu();if(!d)return;
+  try{const {data:r}=await SB.from('saves').select('bank:data->bank,notes:data->notes').eq('user_id',d.id).maybeSingle();if(r&&save.uid===d.id){const b0=JSON.stringify(save.bank||[]),n0=JSON.stringify(save.notes||[]);save.bank=mergeById(save.bank,r.bank);save.notes=mergeById(save.notes,r.notes);if(JSON.stringify(save.bank)!==b0||JSON.stringify(save.notes)!==n0){try{localStorage.setItem('ftt:v1',JSON.stringify(save))}catch(e){}if(VIEW==='bank')renderBank();if(VIEW==='notes')renderNotes()}}}catch(e){}
+  const {error}=await SB.from('saves').upsert({user_id:d.id,data:save,updated_at:new Date().toISOString()});cloudState=error?'local':'cloud';renderSync();if(!error)pushLb()}catch(e){cloudState='local';renderSync()}}
 async function pullCloud(){try{const d=await dbu();if(!d){renderSync();return}const {data}=await SB.from('saves').select('data').eq('user_id',d.id).maybeSingle();
   const c=data&&data.data?data.data:null,ld=save.days;let fresh=false;
   const keepL=save.uid===d.id||(!save.uid&&!save.name),lb=save.bank,ln=save.notes;
@@ -1392,7 +1394,7 @@ const num=v=>{const n=parseFloat(String(v).replace(/[$,\s]/g,''));return isFinit
 const money=n=>{const a=Math.round(Math.abs(n)*100)/100;return '$'+(Number.isInteger(a)?a.toLocaleString():a.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}))};
 const sMoney=n=>(n>0.004?'+':n<-0.004?'−':'')+money(n);
 const pn=n=>n>0.004?'bkUp':n<-0.004?'bkDn':'';
-function fmtDay(s_){if(!s_)return '';const [y,m,d]=s_.split('-').map(Number),t=new Date(y,m-1,d);return t.toLocaleDateString(undefined,{month:'short',day:'numeric',...(y!==new Date().getFullYear()?{year:'numeric'}:{})})}
+function fmtDay(s_){if(!s_)return '';if(/^\d{4}$/.test(s_))return s_;const [y,m,d]=s_.split('-').map(Number),t=new Date(y,m-1,d);return t.toLocaleDateString(undefined,{month:'short',day:'numeric',...(y!==new Date().getFullYear()?{year:'numeric'}:{})})}
 const hrs=h=>(Math.round(h*100)/100).toLocaleString()+' h';
 
 /* ---------- editor sheet ---------- */
@@ -1403,39 +1405,52 @@ $('ed').addEventListener('click',e=>{if(e.target===$('ed'))edClose()});
 
 /* ---------- bankroll ---------- */
 let bkFilter='all';
+const bkNet=x=>x.p!=null?x.p:x.co-x.bi;
+const hasIO=x=>x.p==null&&isFinite(x.bi)&&isFinite(x.co);
 function renderBank(){
   const all=live('bank').sort((a,b)=>(b.d||'').localeCompare(a.d||'')||(b.c||0)-(a.c||0));
   const L=bkFilter==='all'?all:all.filter(x=>x.m===bkFilter);
   $('bkF').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===bkFilter));
-  $('bkList').innerHTML=L.length?L.map(x=>{const net=x.co-x.bi;return `<button class="bkRow" type="button" data-id="${esc(x.id)}"><span class="d">${esc(fmtDay(x.d))} <span class="gm${x.m==='mtt'?' t':''}">${x.m==='mtt'?'Tourney':'Cash'}</span></span>`+
-    `<span class="n ${pn(net)}">${sMoney(net)}<small>${x.h>0?sMoney(net/x.h)+'/hr':''}</small></span><span class="s">${hrs(x.h)} · In ${money(x.bi)} · Out ${money(x.co)}</span></button>`}).join('')
+  $('bkList').innerHTML=L.length?L.map(x=>{const net=bkNet(x);return `<button class="bkRow" type="button" data-id="${esc(x.id)}"><span class="d">${esc(fmtDay(x.d))} <span class="gm${x.m==='mtt'?' t':''}">${x.m==='mtt'?'Tourney':'Cash'}</span></span>`+
+    `<span class="n ${pn(net)}">${sMoney(net)}<small>${x.h>0?sMoney(net/x.h)+'/hr':''}</small></span><span class="s">${[hrs(x.h),x.w?esc(x.w):'',hasIO(x)?`In ${money(x.bi)} · Out ${money(x.co)}`:''].filter(Boolean).join(' · ')}</span></button>`}).join('')
     :`<p class="pgEmpty">${all.length?'No '+(bkFilter==='mtt'?'tournament':'cash')+' sessions yet.':'No sessions yet. Log one every time you play and your results add up here.'}</p>`;
-  const H=L.reduce((a,x)=>a+x.h,0),BI=L.reduce((a,x)=>a+x.bi,0),CO=L.reduce((a,x)=>a+x.co,0),NET=CO-BI;
+  const IO=L.filter(hasIO),H=L.reduce((a,x)=>a+x.h,0),BI=IO.reduce((a,x)=>a+x.bi,0),CO=IO.reduce((a,x)=>a+x.co,0),NET=L.reduce((a,x)=>a+bkNet(x),0);
+  const part=IO.length&&IO.length<L.length?`<p class="note" style="margin:6px 0 0">Buy-ins and cash-outs cover the ${IO.length} session${IO.length===1?'':'s'} logged with them; net and hourly count all ${L.length}.</p>`:'';
   $('bkTot').innerHTML=`<h3>${bkFilter==='all'?'All games':bkFilter==='mtt'?'Tournaments':'Cash games'}<small>${L.length} session${L.length===1?'':'s'}</small></h3>`+
-    `<div class="tGrid"><div><span>Hours</span><b>${hrs(H)}</b></div><div><span>Buy-ins</span><b>${money(BI)}</b></div><div><span>Cash-outs</span><b>${money(CO)}</b></div><div><span>Per session</span><b class="${pn(NET)}">${L.length?sMoney(NET/L.length):'$0'}</b></div></div>`+
+    `<div class="tGrid"><div><span>Hours</span><b>${hrs(H)}</b></div><div><span>Buy-ins</span><b>${IO.length?money(BI):'–'}</b></div><div><span>Cash-outs</span><b>${IO.length?money(CO):'–'}</b></div><div><span>Per session</span><b class="${pn(NET)}">${L.length?sMoney(NET/L.length):'$0'}</b></div></div>`+part+
     `<div class="tNet"><div><span>Net ${NET<-0.004?'loss':'profit'}</span><b class="${pn(NET)}">${sMoney(NET)}</b></div><div><span>Hourly</span><b class="${pn(NET)}">${H>0?sMoney(NET/H)+'/hr':'–'}</b></div></div>`}
 $('bkF').onclick=e=>{const b=e.target.closest('button');if(b){bkFilter=b.dataset.v;renderBank()}};
 $('bkList').onclick=e=>{const b=e.target.closest('.bkRow');if(b)bkEdit(live('bank').find(x=>x.id===b.dataset.id))};
 $('bkAdd').onclick=()=>bkEdit(null);
 function bkEdit(x){const isNew=!x;x=x||{id:uid36(),c:Date.now(),d:dayStr(new Date()),m:bkFilter==='mtt'?'mtt':'cash'};
-  const v=k=>x[k]!=null&&isFinite(x[k])?x[k]:'';
+  const v=k=>x[k]!=null&&isFinite(x[k])?x[k]:'';const dOk=/^\d{4}-\d\d-\d\d$/.test(x.d||'');
   edShow(`<h2 id="edT">${isNew?'Log a session':'Edit session'}</h2>
   <span class="lb">Game</span><div class="seg" id="eM"><button type="button" data-v="cash">Cash</button><button type="button" data-v="mtt">Tourney</button></div>
-  <div class="ed2"><div><label for="eD">Date</label><input id="eD" type="date" value="${esc(x.d)}"></div><div><label for="eH">Hours played</label><input id="eH" inputmode="decimal" placeholder="4.5" value="${v('h')}" data-focus></div></div>
-  <div class="ed2"><div><label for="eB" id="eBl">Buy-in ($)</label><input id="eB" inputmode="decimal" placeholder="300" value="${v('bi')}"></div><div><label for="eC" id="eCl">Cash out ($)</label><input id="eC" inputmode="decimal" placeholder="0" value="${v('co')}"></div></div>
+  <div class="ed2"><div><label for="eD">Date${dOk?'':` <small>(${esc(x.d||'none')})</small>`}</label><input id="eD" type="date" value="${dOk?esc(x.d):''}"></div><div><label for="eH">Hours played</label><input id="eH" inputmode="decimal" placeholder="4.5" value="${v('h')}" data-focus></div></div>
+  <label for="eW">Where (optional)</label><input id="eW" maxlength="60" placeholder="e.g. Cherokee" value="${esc(x.w||'')}" autocomplete="off">
+  <span class="lb">Record</span><div class="seg" id="eK"><button type="button" data-v="io">Buy-in &amp; cash out</button><button type="button" data-v="p">Profit only</button></div>
+  <div class="ed2" id="eIO"><div><label for="eB" id="eBl">Buy-in ($)</label><input id="eB" inputmode="decimal" placeholder="300" value="${v('bi')}"></div><div><label for="eC" id="eCl">Cash out ($)</label><input id="eC" inputmode="decimal" placeholder="0" value="${v('co')}"></div></div>
+  <div id="eP"><label for="ePr">Profit or loss ($, use − for a loss)</label><input id="ePr" inputmode="text" placeholder="150 or -100" value="${v('p')}"></div>
   <div class="edPrev" id="ePrev"></div><p class="edErr" id="eErr" aria-live="polite"></p>
   <div class="edBtns"><button class="ghost" type="button" id="eNo">Cancel</button><button class="sbtn" type="button" id="eOk">Save</button></div>
   ${isNew?'':'<button class="edDel" type="button" id="eDel">Delete session</button>'}`);
-  let m=x.m;const setM=g=>{m=g;$('eM').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m));$('eBl').textContent=m==='mtt'?'Buy-ins + rebuys ($)':'Buy-in ($)';$('eCl').textContent=m==='mtt'?'Prize won ($)':'Cash out ($)'};
-  const prev=()=>{const h=num($('eH').value),bi=num($('eB').value),co=num($('eC').value);if(isNaN(bi)||isNaN(co)){$('ePrev').innerHTML='';return}const n=co-bi;$('ePrev').innerHTML=`Result <b class="${pn(n)}">${sMoney(n)}</b>${h>0?` · <b class="${pn(n)}">${sMoney(n/h)}/hr</b>`:''}`};
-  setM(m);prev();
+  let m=x.m,k=x.p!=null?'p':'io';
+  const setM=g=>{m=g;$('eM').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m));$('eBl').textContent=m==='mtt'?'Buy-ins + rebuys ($)':'Buy-in ($)';$('eCl').textContent=m==='mtt'?'Prize won ($)':'Cash out ($)'};
+  const setK=g=>{k=g;$('eK').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===k));$('eIO').hidden=k!=='io';$('eP').hidden=k!=='p';prev()};
+  const res=()=>{if(k==='p'){return num($('ePr').value.replace(/[−–]/g,'-'))}const bi=num($('eB').value),co=num($('eC').value);return isNaN(bi)||isNaN(co)?NaN:co-bi};
+  const prev=()=>{const h=num($('eH').value),n=res();if(isNaN(n)){$('ePrev').innerHTML='';return}$('ePrev').innerHTML=`Result <b class="${pn(n)}">${sMoney(n)}</b>${h>0?` · <b class="${pn(n)}">${sMoney(n/h)}/hr</b>`:''}`};
+  setM(m);setK(k);
   $('eM').onclick=e=>{const b=e.target.closest('button');if(b)setM(b.dataset.v)};
-  ['eH','eB','eC'].forEach(id=>$(id).oninput=prev);
+  $('eK').onclick=e=>{const b=e.target.closest('button');if(b)setK(b.dataset.v)};
+  ['eH','eB','eC','ePr'].forEach(id=>$(id).oninput=prev);
   $('eNo').onclick=edClose;
-  $('eOk').onclick=()=>{const h=num($('eH').value),bi=num($('eB').value),co=num($('eC').value),d=$('eD').value||dayStr(new Date());
-    const err=!(h>0)?'Enter the hours you played.':isNaN(bi)||bi<0?'Enter your buy-in.':isNaN(co)||co<0?(m==='mtt'?'Enter what you won (0 if you busted).':'Enter your cash out (0 if you lost it all).'):'';
-    if(err){$('eErr').textContent=err;return}
-    upsert('bank',{id:x.id,c:x.c||Date.now(),d,m,h,bi,co});edClose();renderBank()};
+  $('eOk').onclick=()=>{const h=num($('eH').value),d=$('eD').value||(isNew?dayStr(new Date()):x.d),w=$('eW').value.trim();let item;
+    if(!(h>0)){$('eErr').textContent='Enter the hours you played.';return}
+    if(k==='p'){const p_=res();if(isNaN(p_)){$('eErr').textContent='Enter your profit, or a loss with a minus sign.';return}item={p:p_}}
+    else{const bi=num($('eB').value),co=num($('eC').value);
+      const err=isNaN(bi)||bi<0?'Enter your buy-in.':isNaN(co)||co<0?(m==='mtt'?'Enter what you won (0 if you busted).':'Enter your cash out (0 if you lost it all).'):'';
+      if(err){$('eErr').textContent=err;return}item={bi,co}}
+    upsert('bank',Object.assign({id:x.id,c:x.c||Date.now(),d,m,h,w},item));edClose();renderBank()};
   if(!isNew)$('eDel').onclick=()=>{if(!confirmDel($('eDel')))return;tomb('bank',x.id);edClose();renderBank();toast('Session deleted')}}
 /* two-tap delete (no browser dialogs) */
 function confirmDel(b){if(b.dataset.arm)return true;const t=b.textContent;b.dataset.arm=1;b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent=t}},3000);return false}
