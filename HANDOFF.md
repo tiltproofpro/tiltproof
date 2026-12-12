@@ -4,7 +4,7 @@ Live at https://tilt-proof.pro. This repo (tiltproofpro/tiltproof, branch `main`
 
 ## What's where
 - `index.html`: the entire app (HTML, CSS, JS in one file).
-- `sw.js`: service worker. Bump the cache name (`tiltproof-vNN`, currently v53) on every change so phones pick up the new version.
+- `sw.js`: service worker. Bump the cache name (`tiltproof-vNN`, currently v54) on every change so phones pick up the new version.
 - `charts.json`: Jonathan Little cash preflop charts.
 - `manifest.json` + `hands/cNNN.json`: solved GTO Cash hands.
 - `mtt/`: tournament data.
@@ -43,12 +43,11 @@ Live at https://tilt-proof.pro. This repo (tiltproofpro/tiltproof, branch `main`
   - Deal me in.
   - Longest streaks leaderboard: rank, avatar (photo or first letter, `avEl()`), bold name (`.nm`, the player's own row in yellow), best streak.
   - Your record, Biggest leaks, grades key. (Account moved into the Settings drawer.)
-- **Header:**
-  - Logo (returns home).
-  - $/bb toggle.
-  - Hand-streak flame.
-  - Level button with a dropdown showing XP to the next level and all 15 levels. The level label is bold, yellow in dark mode and black in light mode.
-  - The ? button was removed: the guide is in Settings and on the welcome screen.
+- **Header (Dec 11, 2026):** a 3-column grid: logo left (returns to Training home), section dropdown center, hand-streak flame right. Level/XP and the bb/$ toggle moved into the Settings drawer. The ? button was removed earlier: the guide is in Settings and on the welcome screen.
+  - **Section dropdown** (`#navBtn` / `#navMenu`, iOS-style blurred rounded menu with a dim/blur scrim `#navScrim`): Training, Bankroll, Player Notes. `setView(v)`; `VIEW` holds the current one; `viewReset()` runs in `goHome()`/`showLand()`. Leaving Training mid-hand keeps the hand and comes back to it (`trainWasPlay`, then `drawTable()`). Hidden when signed out. Under 375px wide the logo wordmark hides.
+- **Bankroll** (`#bank`): sessions with date, game (cash/tourney), hours, buy-in, cash out (tourney labels: "Buy-ins + rebuys", "Prize won"). All/Cash/Tourney filter. Sticky totals panel at the bottom: hours, buy-ins, cash-outs, per session, net profit/loss, hourly. Tap a row to edit; delete is a two-tap button (no browser dialogs).
+- **Player Notes** (`#notes`): red floating + button (`.fab`) adds a player: name/description, optional "where", player-type tags (`TAGS`: Nit, TAG, LAG, Maniac, Calling station, Fish, Whale, Reg, Tilts easily, Bluffs a lot, Never bluffs, Limps a lot, 3-bets light, Overfolds, Slowplays, Short stack, Deep stack) and free-text notes. Search box filters by name, place, tag or text. Newest-updated first.
+- **Storage for both:** in the synced save as `save.bank` and `save.notes` (items have `id` and `u` = last update; deletes are tombstones `{id,u,del:1}`). `pullCloud()` merges them by id, newest `u` wins (`mergeById`), so entries from two devices don't overwrite each other. Shared editor sheet: `edShow()`/`edClose()` (`#ed`).
 - **15 levels:** Fish 0, Calling Station 300, Limper 800, Weekend Warrior 1.5k, Nit 2.5k, Rounder 4.5k, Reg 7k, Bluff Catcher 10k, Grinder 14k, River Rat 19.5k, Shark 26.5k, Crusher 36k, High Roller 50k, Final Tabler 72k, TiltProof 100k.
 - **Streaks:**
   - Hand streak: Best or Good extends it; Exploit hands don't count.
@@ -64,7 +63,7 @@ Live at https://tilt-proof.pro. This repo (tiltproofpro/tiltproof, branch `main`
 ## Settings drawer
 - Opens by swiping from the left edge (first 28px) on any screen, mid-hand included, unless an overlay or the grade sheet (Best/Good/Mistake/Blunder, Hand over) is up (`canOpenSd()`), or with mouse drag / the hidden focusable "Settings" button. Close by swiping left, tapping the scrim, ✕ or Escape.
 - First-open hint: the drawer edge bounces in (`.sd.peek`) on each launch until the player opens it once (`ftt:sdSeen`).
-- Contents: Account (profile photo, leaderboard name, sign in/out), Dark/Light theme (`html[data-theme=light]` overrides near the end of the CSS, applied before first paint by an inline script in the head), table felt and card backs (green, blue, red, black, yellow), 2/4-color deck, reduced animations, master volume (`OUT()` gain node), play through silent switch (`navigator.audioSession`, only shown where supported), bb/$ units, daily popup toggle, link to the guide.
+- Contents: Account (profile photo, leaderboard name, sign in/out, then level/XP with progress bar and a collapsible list of all 15 levels in `#lvlDrop`, then the bb/$ toggle), Dark/Light theme (`html[data-theme=light]` overrides near the end of the CSS, applied before first paint by an inline script in the head), table felt and card backs (green, blue, red, black, yellow), 2/4-color deck, reduced animations, master volume (`OUT()` gain node), play through silent switch (`navigator.audioSession`, only shown where supported), daily popup toggle, link to the guide.
 - Device settings live in `localStorage['ftt:set']` (`SET`, `applySet()`). The photo lives in the synced save: `save.pic` (160px) and `save.picS` (64px, sent to the leaderboard). Photos go through a circular cropper (`crOpen`).
 - New players without a leaderboard name get the drawer opened automatically (`whenHome()`).
 - Each felt has a bright accent (`--feltAcc`: green, blue, red, silver for black, yellow) used for the drawer's right edge, its grip and the name after "Playing as". Light mode + black felt uses a dark edge.

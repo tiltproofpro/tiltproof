@@ -40,8 +40,8 @@ body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(s
 body{margin:0;background:radial-gradient(ellipse at 50% 0%,#1d1c15,transparent 70%),#0f0f0b;color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer}
 .app{min-height:100vh;min-height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;max-width:720px;margin:0 auto;padding:0 max(3vw,12px,env(safe-area-inset-left,0px)) calc(16px + env(safe-area-inset-bottom,0px))}
-header.bar{display:flex;align-items:center;gap:10px;padding:10px 0 8px}
-.logo{border:0;background:none;color:inherit;padding:0;cursor:pointer;font:800 24px/1 'Barlow Condensed',sans-serif;letter-spacing:-.01em;margin-right:auto;white-space:nowrap;display:flex;align-items:center;gap:8px}
+header.bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:10px 0 8px;position:relative;z-index:12}header.bar #streak{justify-self:end}
+.logo{border:0;background:none;color:inherit;padding:0;cursor:pointer;font:800 24px/1 'Barlow Condensed',sans-serif;letter-spacing:-.01em;white-space:nowrap;display:flex;align-items:center;gap:8px;justify-self:start}
 .logo i,.lmark{width:34px;height:34px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='22 35 146 148'%3E%3Cdefs%3E%3Cpattern id='p' width='6' height='6' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'%3E%3Crect width='6' height='6' fill='%23a3121a'/%3E%3Crect width='3' height='6' fill='%23ed1f26'/%3E%3C/pattern%3E%3C/defs%3E%3Cg transform='rotate(-20 92 112)'%3E%3Crect x='44' y='46' width='86' height='122' rx='10' fill='%23fbf3d6'/%3E%3Crect x='48' y='50' width='78' height='114' rx='7' fill='url(%23p)'/%3E%3Crect x='48' y='50' width='78' height='114' rx='7' fill='none' stroke='%23fdc314' stroke-width='1.5'/%3E%3C/g%3E%3Cg transform='rotate(10 112 112)'%3E%3Crect x='76' y='56' width='86' height='122' rx='10' fill='%23000' opacity='.45'/%3E%3Crect x='70' y='50' width='86' height='122' rx='10' fill='%23fbf3d6'/%3E%3Cg transform='translate(86 68) scale(.65) translate(-12 -15)'%3E%3Cpath d='M12 1c1 7 8 10 8 19a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 5 3 5-1-6 1-11 1-16z' fill='%23ed1f26'/%3E%3C/g%3E%3Cg transform='translate(113 116) scale(2.1) translate(-12 -15)'%3E%3Cpath d='M12 1c1 7 8 10 8 19a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 5 3 5-1-6 1-11 1-16z' fill='%23ed1f26'/%3E%3Cpath d='M12 9c1 5 6 7 6 12a6 6 0 0 1-12 0c0-3 1.5-4.5 3-6 0 2 1 3.5 2.5 3.5-.5-4 .5-6.5.5-9.5z' fill='%23f38420'/%3E%3Cpath d='M12 17c.6 2.5 3.5 3.5 3.5 6a3.5 3.5 0 0 1-7 0c0-1.6.8-2.6 1.6-3.3 0 1 .6 1.8 1.4 1.8-.3-1.8.2-3 .5-4.5z' fill='%23fdc314'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
 .logo b{color:var(--red)}
 .chip{font:600 13px/1 Barlow;padding:6px 9px;border-radius:99px;background:#fbf3d614;white-space:nowrap}
@@ -49,7 +49,9 @@ header.bar{display:flex;align-items:center;gap:10px;padding:10px 0 8px}
 .lvlW{position:relative}
 .helpChip{font:800 20px/1 'Barlow Condensed';color:var(--brass);min-width:40px}
 .lvl small::after{content:" ▾";font-size:10px}
-.lvlDrop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:min(300px,calc(100vw - 28px));max-height:72vh;overflow-y:auto;background:var(--panel);border:1px solid var(--brass);border-radius:16px;padding:16px;box-shadow:0 18px 40px #000c;animation:mdIn .2s ease-out}
+.lvlDrop{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.lvlDrop .ldAll{margin-top:2px}.lvlDrop .ldAll summary{cursor:pointer;font:700 15px/1 Barlow;color:var(--brass);padding:6px 0 10px;list-style-position:inside}
+.sdAcct .acctU{border-bottom:0;padding-bottom:0;margin-top:4px;border-top:1px solid var(--line)}
 .lvlDrop .ldNow{font:800 26px/1 'Barlow Condensed';color:var(--cream)}
 .lvlDrop .ldXp{font-size:14px;color:var(--mute);margin-top:4px}
 .lvlDrop .ldBar{height:8px;border-radius:4px;background:#fbf3d61a;margin:10px 0 6px;overflow:hidden}.lvlDrop .ldBar i{display:block;height:100%;background:var(--red)}
@@ -374,17 +376,93 @@ html[data-theme=light] .tg{background:#17160f2e}html[data-theme=light] .tg::afte
 html[data-theme=light] .swatches button{border-color:#17160f33}html[data-theme=light] .swatches button[aria-pressed=true]{border-color:var(--lt-ink);box-shadow:0 0 0 2px #fbf5e1 inset}
 html[data-theme=light][data-felt=black] .sd{border-right-color:#26261f}html[data-theme=light][data-felt=black] .sd::after{background:#26261f}
 html[data-theme=light] .sdSkip{color:#0f0f0b}
+/* ---- top nav (Training / Bankroll / Player Notes) ---- */
+.navW{position:relative;justify-self:center}
+.navBtn{display:flex;align-items:center;gap:7px;border:0;background:none;padding:8px 4px;font:800 23px/1 'Barlow Condensed',sans-serif;color:var(--cream);white-space:nowrap}
+.navBtn i{width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:7px solid var(--red);margin-top:2px;transition:transform .2s}
+.navBtn[aria-expanded=true] i{transform:rotate(180deg)}
+.navMenu{position:absolute;left:50%;top:-10px;z-index:41;min-width:250px;transform:translateX(-50%);transform-origin:50% 0;padding:10px 0;border-radius:28px;background:#1b1a14d9;-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);border:1px solid #fbf3d62e;box-shadow:0 24px 60px #000b;animation:navIn .2s cubic-bezier(.2,.9,.3,1.15)}
+.navMenu button{display:block;width:100%;text-align:left;border:0;background:none;padding:14px 34px;font:600 25px/1.1 Barlow,sans-serif;color:var(--cream);white-space:nowrap}
+.navMenu button[aria-current=page]{color:var(--brass);font-weight:700}
+.navMenu button:hover,.navMenu button:focus-visible{background:#fbf3d612;outline:0}
+.navScrim{position:fixed;inset:0;z-index:11;background:#0f0f0b33;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:fadeIn .2s}
+@keyframes navIn{from{opacity:0;transform:translateX(-50%) scale(.86)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+@keyframes fadeIn{from{opacity:0}}
+html.rm .navMenu,html.rm .navScrim{animation:none}
+@media(prefers-reduced-motion:reduce){.navMenu,.navScrim{animation:none}}
+@media(max-width:430px){.logo{font-size:21px;gap:6px}.logo i{width:30px;height:30px}.navBtn{font-size:21px}}
+@media(max-width:374px){.logo span{display:none}}
+/* ---- bankroll + notes pages ---- */
+.pg{flex:1;padding-bottom:24px}
+.pgH{margin:14px 0 14px}
+.pgTop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pgTop .sbtn{padding:11px 16px;font-size:19px}
+.pgEmpty{margin:26px 4px;text-align:center;color:var(--mute);font-size:15px}
+.bkRow,.ntCard{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:8px;color:var(--cream)}
+.bkRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;align-items:center}
+.bkRow .d{font:700 17px/1.2 Barlow;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bkRow .s{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.bkRow .n{grid-column:2;grid-row:1/3;text-align:right;font:800 25px/1 'Barlow Condensed';font-variant-numeric:tabular-nums}
+.bkRow .n small{display:block;font:600 13px/1.3 Barlow;color:var(--mute);margin-top:3px}
+.gm{font:700 11px/1 Barlow;letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:99px;background:#fbf3d61a;color:var(--mute)}.gm.t{background:#f384202e;color:var(--org)}
+.bkUp{color:var(--best)}.bkDn{color:var(--red)}
+.bkTot{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));margin-top:14px;box-shadow:0 -8px 30px #0f0f0bcc;color:var(--cream)}
+.bkTot h3{display:flex;justify-content:space-between;align-items:baseline}.bkTot h3 small{font:600 13px Barlow;color:var(--mute)}
+.tGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-variant-numeric:tabular-nums}
+.tGrid span,.tNet span{display:block;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.tGrid b{font:700 16px/1.3 Barlow}
+.tNet{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.tNet b{font:800 30px/1.05 'Barlow Condensed';font-variant-numeric:tabular-nums}
+@media(max-width:400px){.tGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pgSearch{width:100%;font:16px Barlow;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:#fbf3d60d;color:var(--ink)}
+.ntName{font:800 23px/1.1 'Barlow Condensed'}
+.ntWhere{font-size:13px;color:var(--mute);margin-top:2px}
+.ntTags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.ntTags span{font:700 12px/1 Barlow;padding:5px 9px;border-radius:99px;background:#fdc31424;color:var(--brass)}
+.ntTxt{font-size:14px;line-height:1.4;color:#d9d3b8;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.ntDate{font-size:12px;color:var(--mute);margin-top:8px}
+.fab{position:fixed;right:max(18px,calc(50vw - 360px + 18px),env(safe-area-inset-right,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:15;width:62px;height:62px;border-radius:50%;border:0;background:var(--red);color:#fbf3d6;font:500 40px/1 Barlow;display:grid;place-items:center;padding:0 0 4px;box-shadow:0 8px 24px #000a,0 0 0 4px #ed1f2633}
+#notes{padding-bottom:100px}
+/* ---- editor sheet ---- */
+.ed{position:fixed;inset:0;z-index:28;background:#0f0f0bb3;display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .15s}
+.edIn{width:min(560px,100%);max-height:92vh;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));color:var(--cream);animation:up .22s ease-out}
+@media(min-width:600px){.ed{align-items:center}.edIn{border-radius:22px;border-bottom:1px solid var(--line)}}
+.edIn h2{font:800 30px/1 'Barlow Condensed';margin:0 0 6px}
+.edIn label,.edIn .lb{display:block;font:600 14px/1.2 Barlow;color:var(--mute);margin:14px 0 6px}
+.edIn input,.edIn textarea{width:100%;font:16px Barlow;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0f0f0b;color:var(--ink)}
+.edIn textarea{min-height:130px;resize:vertical;line-height:1.4}
+.edIn input[type=date]{min-height:46px}
+.ed2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.edIn .seg{display:inline-flex}
+.edPrev{margin-top:12px;font:600 15px Barlow;color:var(--mute)}.edPrev b{font-weight:800}
+.edErr{color:var(--org);font-size:14px;margin:10px 0 0;min-height:1em}
+.tags{display:flex;flex-wrap:wrap;gap:7px}
+.tag{border:1px solid var(--line);background:#fbf3d60f;border-radius:99px;padding:8px 12px;font:600 14px/1 Barlow;color:var(--cream)}
+.tag[aria-pressed=true]{background:var(--brass);border-color:var(--brass);color:#0f0f0b}
+.edBtns{display:flex;gap:10px;margin-top:16px}
+.edBtns button{flex:1;padding:14px;border-radius:12px;font:800 21px/1 'Barlow Condensed'}
+.edBtns .ghost{border:1px solid var(--line);background:none;color:var(--cream)}
+.edBtns .sbtn{border:0}
+.edDel{display:block;margin:14px auto 0;border:0;background:none;color:var(--red);font:600 15px Barlow;text-decoration:underline;padding:6px}
+html[data-theme=light] .navBtn{color:var(--lt-ink)}
+html[data-theme=light] .navScrim{background:#fbf2d64d}
+html[data-theme=light] .pgEmpty{color:var(--lt-mute)}
+html[data-theme=light] .pgSearch{background:#fffdf5;border-color:#17160f33;color:var(--lt-ink)}
+html[data-theme=light] .bkTot{box-shadow:0 -8px 30px #fbf2d6}
+html[data-theme=light] .sdAcct .sdRow>span{color:var(--cream)}html[data-theme=light] .sdAcct .sdRow>span small{color:var(--mute)}html[data-theme=light] .sdAcct .sdRow{border-color:var(--line)}
+html[data-theme=light] .sdAcct .seg{background:#fbf3d614}html[data-theme=light] .sdAcct .seg button{color:var(--mute)}html[data-theme=light] .sdAcct .seg button[aria-pressed=true]{color:#0f0f0b}
+html[data-theme=light] .pgTop .seg{background:#17160f12}
 </style>
 </head>
 <body>
 <div class="app" id="app">
   <header class="bar">
     <button class="logo" id="logo" aria-label="TiltProof, back to main menu"><i aria-hidden="true"></i><span>Tilt<b>Proof</b></span></button>
-    <button class="chip" id="unit" aria-label="Show amounts in big blinds or dollars" style="border:0">bb</button>
+    <div class="navW" id="navW"><button class="navBtn" id="navBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="navMenu"><span id="navTxt">Training</span><i aria-hidden="true"></i></button>
+    <div class="navMenu" id="navMenu" role="menu" hidden><button type="button" role="menuitem" data-v="train">Training</button><button type="button" role="menuitem" data-v="bank">Bankroll</button><button type="button" role="menuitem" data-v="notes">Player Notes</button></div></div>
     <span class="chip" id="streak" title="Streak of Best/Good decisions">0</span>
-    <div class="lvlW"><button class="lvl" id="lvlBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lvlDrop"><small id="lvlName">Lv 1 · Fish</small><div class="xp"><i id="xpBar" style="width:0%"></i></div></button>
-    <div class="lvlDrop" id="lvlDrop" hidden></div></div>
   </header>
+  <div class="navScrim" id="navScrim" hidden></div>
   <section class="home" id="home">
     <div class="homeL">
     <h1>Build your streak.<br><span style="color:var(--red)">Become TiltProof.</span></h1>
@@ -402,6 +480,18 @@ html[data-theme=light] .sdSkip{color:#0f0f0b}
     <p class="note">Grades: <b style="color:var(--best)">Best</b> · <b style="color:var(--good)">Good</b> · <b style="color:var(--mis)">Mistake</b> · <b style="color:var(--blu)">Blunder</b>. GTO postflop uses solver trees with 33/75% flop, 50/100% turn and 33/75/125% river bets. Exploit grading is equity-based and ignores future streets, so treat it as a guide. Progress is saved in this browser.</p>
     </div>
   </section>
+  <section class="pg" id="bank" hidden aria-labelledby="bkH">
+    <h1 class="pgH" id="bkH">Bankroll</h1>
+    <div class="pgTop"><div class="seg" id="bkF" role="group" aria-label="Show sessions"><button type="button" data-v="all" aria-pressed="true">All</button><button type="button" data-v="cash" aria-pressed="false">Cash</button><button type="button" data-v="mtt" aria-pressed="false">Tourney</button></div><button class="sbtn" id="bkAdd" type="button">+ Log session</button></div>
+    <div id="bkList"></div>
+    <div class="panel bkTot" id="bkTot"></div>
+  </section>
+  <section class="pg" id="notes" hidden aria-labelledby="ntH">
+    <h1 class="pgH" id="ntH">Player Notes</h1>
+    <input class="pgSearch" id="ntQ" type="search" placeholder="Search players, tags or notes" aria-label="Search player notes" autocomplete="off">
+    <div id="ntList"></div>
+    <button class="fab" id="ntAdd" type="button" aria-label="Add a player note">+</button>
+  </section>
   <button class="sdSkip" id="sdSkip" type="button">Settings</button>
   <div class="sdScrim" id="sdScrim" hidden></div>
   <aside class="sd" id="sd" aria-label="Settings" aria-hidden="true" inert>
@@ -413,6 +503,8 @@ html[data-theme=light] .sdSkip{color:#0f0f0b}
         <form id="codeF" class="frm" hidden style="margin-top:10px"><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="8-digit code"><button class="sbtn" type="submit">Sign in</button></form></div>
       <div id="acctIn" hidden><div class="pfp"><button class="pfpImg" id="pfpBtn" type="button" aria-label="Change profile picture"><img id="pfpImg" alt="" hidden><span id="pfpIni" aria-hidden="true">?</span><i aria-hidden="true">+</i></button><div class="pfpAct"><button class="sbtn" id="pfpPick" type="button">Add photo</button><button class="lnk" id="pfpDel" type="button" hidden>Remove</button><input type="file" id="pfpFile" accept="image/*" hidden></div></div><div class="nameShow" id="nameShow" hidden><span>Playing as</span> <b id="nameTxt"></b> <button class="lnk" id="editName" type="button">Change</button></div><div class="frm" id="nameEdit"><input id="dname" name="tp-display-name" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="Pick a leaderboard name"><button class="sbtn" id="saveName" type="button">Save name</button></div>
         <p class="note" style="margin:8px 0 0"><span id="whoami"></span> · <a href="#" id="logout" style="color:var(--org)">Sign out</a></p></div>
+      <div class="lvlDrop" id="lvlDrop"></div>
+      <div class="sdRow acctU"><span>Show amounts in<small>Dollars at $1/$3. Tournaments always use bb</small></span><div class="seg" id="setUnit"><button type="button" data-v="bb">bb</button><button type="button" data-v="$">$</button></div></div>
     </div>
       <h3>Appearance</h3>
       <div class="sdRow"><span>Theme</span><div class="seg" id="setTheme"><button type="button" data-v="dark">Dark</button><button type="button" data-v="light">Light</button></div></div>
@@ -434,13 +526,13 @@ html[data-theme=light] .sdSkip{color:#0f0f0b}
       <div class="sdRow col"><span>Volume <b id="volOut">100%</b></span><input type="range" id="setVol" min="0" max="100" step="5" aria-label="Volume"></div>
       <div class="sdRow" id="silRow" hidden><span>Play with silent switch on<small>Also pauses your music while you play</small></span><button class="tg" id="setSil" type="button" role="switch" aria-checked="false" aria-label="Play sound with the silent switch on"></button></div>
       <h3>Preferences</h3>
-      <div class="sdRow"><span>Show amounts in<small>Dollars at $1/$3. Tournaments always use bb</small></span><div class="seg" id="setUnit"><button type="button" data-v="bb">bb</button><button type="button" data-v="$">$</button></div></div>
       <div class="sdRow"><span>Daily streak popup<small>The "Day N" screen on your first open each day</small></span><button class="tg" id="setDaily" type="button" role="switch" aria-checked="true" aria-label="Show the daily streak popup"></button></div>
       <h3>More</h3>
       <button class="sdLink" id="sdHelp" type="button">How TiltProof works</button>
       <p class="sdFoot">Settings are saved on this device. Your photo and name sync with your account.</p>
     </div>
   </aside>
+  <div class="ed" id="ed" hidden role="dialog" aria-modal="true" aria-labelledby="edT"><div class="edIn" id="edIn"></div></div>
   <div class="crop" id="crop" hidden role="dialog" aria-modal="true" aria-labelledby="cropT">
     <h2 id="cropT">Crop your photo</h2><p>Drag to move. Pinch or use the slider to zoom.</p>
     <div class="cropBox" id="cropBox"><img id="cropImg" alt=""><i aria-hidden="true"></i></div>
@@ -558,6 +650,7 @@ const persist=()=>{save.u=Date.now();try{localStorage.setItem('ftt:v1',JSON.stri
 async function pushCloud(){try{const d=await dbu();if(!d)return;const {error}=await SB.from('saves').upsert({user_id:d.id,data:save,updated_at:new Date().toISOString()});cloudState=error?'local':'cloud';renderSync();if(!error)pushLb()}catch(e){cloudState='local';renderSync()}}
 async function pullCloud(){try{const d=await dbu();if(!d){renderSync();return}const {data}=await SB.from('saves').select('data').eq('user_id',d.id).maybeSingle();
   const c=data&&data.data?data.data:null,ld=save.days;let fresh=false;
+  const keepL=save.uid===d.id||(!save.uid&&!save.name),lb=save.bank,ln=save.notes;
   if(save.uid!==d.id){/* this device's save belongs to another account (or an old save): never carry it over */
     const guest=!save.uid&&!save.name;
     if(c){const played=guest?[...new Set([...(c.played||[]),...save.played])]:(c.played||[]);save=Object.assign(FRESH(),c,{played});if(guest)save.days=mergeDays(ld,c.days)}
@@ -567,8 +660,9 @@ async function pullCloud(){try{const d=await dbu();if(!d){renderSync();return}co
     if((c.n||0)>save.n){const played=[...new Set([...(c.played||[]),...save.played])];save=Object.assign(save,c,{played});}
     else{save.played=[...new Set([...(c.played||[]),...save.played])];if(!save.name&&c.name)save.name=c.name}
     save.days=mergeDays(ld,c.days)}
+  if(keepL){save.bank=mergeById(lb,c&&c.bank);save.notes=mergeById(ln,c&&c.notes)}
   save.uid=d.id;
-  try{localStorage.setItem('ftt:v1',JSON.stringify(save))}catch(e){}
+  try{localStorage.setItem('ftt:v1',JSON.stringify(save))}catch(e){}if(VIEW==='bank')renderBank();if(VIEW==='notes')renderNotes();
   await pushCloud();renderBar();renderHome();renderAcct();if(!save.name){toast('Welcome! Pick a leaderboard name to get on the board.');whenHome(()=>{if(!save.name)sdOpen(true)})}dailyTick()}catch(e){renderSync()}}
 const dayStr=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
 const prevDay=s_=>{const [y,m,dd]=s_.split('-').map(Number);return dayStr(new Date(y,m-1,dd-1))};
@@ -639,7 +733,7 @@ const suitSVG=x=>`<svg class="su" viewBox="0 0 24 24" aria-hidden="true"><path d
 const cardHTML=c=>c==null?'<div class="card slot"></div>':c==='back'?'<div class="card back"></div>':`<div class="card ${c[1]}" aria-label="${c[0]}${({s:'♠',h:'♥',d:'♦',c:'♣'})[c[1]]}">${c[0]==='T'?'10':c[0]}${suitSVG(c[1])}</div>`;
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);window.setTimeout(()=>d.remove(),Math.max(1600,t.length*55))}
 function level(){let i=0;while(i+1<LV.length&&save.xp>=LV[i+1][0])i++;const lo=LV[i][0],hi=LV[i+1]?.[0]??lo+1;return {i,name:LV[i][1],pct:LV[i+1]?(save.xp-lo)/(hi-lo)*100:100}}
-function renderBar(){const l=level();$('lvlName').textContent=`Lv ${l.i+1} · ${l.name}`;$('xpBar').style.width=l.pct+'%';$('streak').innerHTML='<svg class="fl" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 1c1 7 8 10 8 19a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 5 3 5-1-6 1-11 1-16z" fill="#ed1f26"/><path d="M12 9c1 5 6 7 6 12a6 6 0 0 1-12 0c0-3 1.5-4.5 3-6 0 2 1 3.5 2.5 3.5-.5-4 .5-6.5.5-9.5z" fill="#f38420"/><path d="M12 17c.6 2.5 3.5 3.5 3.5 6a3.5 3.5 0 0 1-7 0c0-1.6.8-2.6 1.6-3.3 0 1 .6 1.8 1.4 1.8-.3-1.8.2-3 .5-4.5z" fill="#fdc314"/></svg>'+save.streak}
+function renderBar(){renderLvlDrop();$('streak').innerHTML='<svg class="fl" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 1c1 7 8 10 8 19a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 5 3 5-1-6 1-11 1-16z" fill="#ed1f26"/><path d="M12 9c1 5 6 7 6 12a6 6 0 0 1-12 0c0-3 1.5-4.5 3-6 0 2 1 3.5 2.5 3.5-.5-4 .5-6.5.5-9.5z" fill="#f38420"/><path d="M12 17c.6 2.5 3.5 3.5 3.5 6a3.5 3.5 0 0 1-7 0c0-1.6.8-2.6 1.6-3.3 0 1 .6 1.8 1.4 1.8-.3-1.8.2-3 .5-4.5z" fill="#fdc314"/></svg>'+save.streak}
 function renderHome(){
   renderBar();renderHof();renderSync();
   const H=(save.hist||[]).slice(-20);
@@ -848,9 +942,7 @@ function flip(){const a=ac();if(!a)return;const t=a.currentTime;
   const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.45,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.16);n.connect(hp).connect(g).connect(OUT(a));n.start(t);
   const s2=a.createBufferSource();s2.buffer=noiseBuf(a,.03,.08);const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2600;const g2=a.createGain();g2.gain.value=.6;s2.connect(bp).connect(g2).connect(OUT(a));s2.start(t+.15)}
 
-$('unit').textContent=UNIT==='$'?'$ 1/3':'bb';
-function setUnit(u){UNIT=u;$('unit').textContent=UNIT==='$'?'$ 1/3':'bb';try{localStorage.setItem('ftt:unit',UNIT)}catch(e){}if(T&&!$('play').hidden)drawTable();syncSet&&syncSet()}
-$('unit').onclick=()=>setUnit(UNIT==='bb'?'$':'bb');
+function setUnit(u){UNIT=u;try{localStorage.setItem('ftt:unit',UNIT)}catch(e){}if(T&&!$('play').hidden)drawTable();syncSet&&syncSet()}
 const log=h=>{$('log').innerHTML=h};
 const STREET=['Preflop','Flop','Turn','River'];
 /* ---------- preflop (both modes) ---------- */
@@ -1066,7 +1158,7 @@ async function renderHof(){
   }catch(e){}
 }
 let editingName=false;
-function renderAcct(){try{renderPfp()}catch(e){}$('acctOut').hidden=!!USER;$('acctIn').hidden=!USER;if(USER){$('whoami').textContent='Signed in as '+(USER.email||'');const has=!!save.name&&!editingName;$('nameShow').hidden=!has;$('nameEdit').hidden=has;$('nameTxt').textContent=save.name||'';if(!has)$('dname').value=save.name||''}renderSync()}
+function renderAcct(){try{renderPfp()}catch(e){}$('navW').hidden=!USER;$('acctOut').hidden=!!USER;$('acctIn').hidden=!USER;if(USER){$('whoami').textContent='Signed in as '+(USER.email||'');const has=!!save.name&&!editingName;$('nameShow').hidden=!has;$('nameEdit').hidden=has;$('nameTxt').textContent=save.name||'';if(!has)$('dname').value=save.name||''}renderSync()}
 $('editName').onclick=()=>{editingName=true;renderAcct();$('dname').focus();$('dname').select()};
 $('loginF').onsubmit=async e=>{e.preventDefault();const em=$('email').value.trim();$('loginMsg').textContent='Sending…';
   const {error}=await SB.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
@@ -1215,7 +1307,7 @@ function finish(how){
 }
 /* ---------- navigation ---------- */
 function setMode(m){mode=m;$('mGto').setAttribute('aria-pressed',m==='gto');$('mMtt').setAttribute('aria-pressed',m==='mtt');$('mExp').setAttribute('aria-pressed',m==='exp');try{localStorage.setItem('ftt:mode',m)}catch(e){}}
-function goHome(){if(!USER){DEMO=false;showLand();return}GEN++;window.scrollTo(0,0);$('acts').innerHTML='';$('play').classList.remove('sheeted');$('play').hidden=true;$('home').hidden=false;$('sheet').hidden=true;renderHome()}
+function goHome(){viewReset();if(!USER){DEMO=false;showLand();return}GEN++;window.scrollTo(0,0);$('acts').innerHTML='';$('play').classList.remove('sheeted');$('play').hidden=true;$('home').hidden=false;$('sheet').hidden=true;renderHome()}
 $('logo').onclick=goHome;
 
 $('mGto').onclick=()=>setMode('gto');$('mMtt').onclick=()=>setMode('mtt');$('mExp').onclick=()=>setMode('exp');
@@ -1223,7 +1315,7 @@ $('mGto').onclick=()=>setMode('gto');$('mMtt').onclick=()=>setMode('mtt');$('mEx
 /* ---- landing / demo ---- */
 let DEMO=false,DEMO_N=0;
 function demoEnd(){$('deFl').innerHTML=FLMB;$('sheet').hidden=true;$('acts').innerHTML='';$('demoEnd').hidden=false;$('deGo').focus()}
-function showLand(msg){GEN++;$('play').hidden=true;$('sheet').hidden=true;$('play').classList.remove('sheeted');$('acts').innerHTML='';$('home').hidden=false;$('land').hidden=false;if(msg)$('lMsg').textContent=msg;window.scrollTo(0,0)}
+function showLand(msg){viewReset();GEN++;$('play').hidden=true;$('sheet').hidden=true;$('play').classList.remove('sheeted');$('acts').innerHTML='';$('home').hidden=false;$('land').hidden=false;if(msg)$('lMsg').textContent=msg;window.scrollTo(0,0)}
 function hideLand(){$('land').hidden=true}
 $('lLoginF').onsubmit=async e=>{e.preventDefault();const em=$('lEmail').value.trim();if(!em)return;$('lMsg').textContent='Sending…';
   const {error}=await SB.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
@@ -1243,11 +1335,113 @@ function renderLvlDrop(){const l=level(),x=save.xp,nx=LV[l.i+1],fmt=n=>n.toLocal
   const rows=LV.map(([t,n],i)=>`<li class="${i<l.i?'done':i===l.i?'cur':''}"><b>Lv ${i+1} · ${esc(n)}</b><span>${fmt(t)} XP</span></li>`).join('');
   $('lvlDrop').innerHTML=`<div class="ldNow">Lv ${l.i+1} · ${esc(l.name)}</div><div class="ldXp">${fmt(x)} XP</div><div class="ldBar"><i style="width:${l.pct.toFixed(1)}%"></i></div>`+
    (nx?`<div class="ldNext"><b>${fmt(nx[0]-x)} XP</b> to Lv ${l.i+2} · ${esc(nx[1])}</div>`:`<div class="ldNext"><b>Max level.</b> You're TiltProof.</div>`)+
-   `<div class="ldTip">Longer streaks multiply your XP, up to 3x.</div><ol>${rows}</ol>`}
-function lvlOpen(o){$('lvlDrop').hidden=!o;$('lvlBtn').setAttribute('aria-expanded',o);if(o){renderLvlDrop();const c=$('lvlDrop').querySelector('.cur');if(c)c.scrollIntoView({block:'nearest'})}}
-$('lvlBtn').onclick=e=>{e.stopPropagation();lvlOpen($('lvlDrop').hidden)};
-document.addEventListener('click',e=>{if(!$('lvlDrop').hidden&&!e.target.closest('.lvlW'))lvlOpen(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lvlDrop').hidden)lvlOpen(false)});
+   `<div class="ldTip">Longer streaks multiply your XP, up to 3x.</div><details class="ldAll"><summary>All ${LV.length} levels</summary><ol>${rows}</ol></details>`}
+
+
+/* ---------- top nav: Training / Bankroll / Player Notes ---------- */
+let VIEW='train',trainWasPlay=false;
+const NAVN={train:'Training',bank:'Bankroll',notes:'Player Notes'};
+function navOpen(o){$('navMenu').hidden=!o;$('navScrim').hidden=!o;$('navBtn').setAttribute('aria-expanded',o);
+  $('navMenu').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===VIEW?'page':'false'));
+  if(o){const c=$('navMenu').querySelector('[aria-current=page]');(c||$('navMenu').querySelector('button')).focus({preventScroll:true})}}
+function viewReset(){VIEW='train';$('bank').hidden=true;$('notes').hidden=true;$('navTxt').textContent=NAVN.train;if(!$('navMenu').hidden)navOpen(false)}
+function setView(v){navOpen(false);if(v===VIEW)return;
+  if(VIEW==='train')trainWasPlay=!$('play').hidden;
+  $('bank').hidden=v!=='bank';$('notes').hidden=v!=='notes';VIEW=v;$('navTxt').textContent=NAVN[v];
+  if(v==='train'){if(trainWasPlay){$('home').hidden=true;$('play').hidden=false;if(T)drawTable()}else{$('play').hidden=true;$('home').hidden=false;renderHome()}}
+  else{$('home').hidden=true;$('play').hidden=true;v==='bank'?renderBank():renderNotes()}
+  window.scrollTo(0,0)}
+$('navBtn').onclick=e=>{e.stopPropagation();navOpen($('navMenu').hidden)};
+$('navScrim').onclick=()=>navOpen(false);
+$('navMenu').onclick=e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)};
+$('navMenu').addEventListener('keydown',e=>{const bs=[...$('navMenu').querySelectorAll('button')],i=bs.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();bs[(i+(e.key==='ArrowDown'?1:bs.length-1))%bs.length].focus()}});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('ed').hidden){edClose();return}if(!$('navMenu').hidden){navOpen(false);$('navBtn').focus()}});
+
+/* ---------- shared list helpers (synced in the save, merged by id + last update) ---------- */
+const uid36=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function mergeById(a,b){const m=new Map();for(const x of [...(a||[]),...(b||[])]){if(!x||!x.id)continue;const o=m.get(x.id);if(!o||(x.u||0)>(o.u||0))m.set(x.id,x)}return [...m.values()]}
+const live=k=>(save[k]||[]).filter(x=>!x.del);
+function upsert(k,item){item.u=Date.now();save[k]=(save[k]||[]).filter(x=>x.id!==item.id);save[k].push(item);persist()}
+function tomb(k,id){save[k]=(save[k]||[]).filter(x=>x.id!==id);save[k].push({id,u:Date.now(),del:1});persist()}
+const num=v=>{const n=parseFloat(String(v).replace(/[$,\s]/g,''));return isFinite(n)?n:NaN};
+const money=n=>{const a=Math.round(Math.abs(n)*100)/100;return '$'+(Number.isInteger(a)?a.toLocaleString():a.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}))};
+const sMoney=n=>(n>0.004?'+':n<-0.004?'−':'')+money(n);
+const pn=n=>n>0.004?'bkUp':n<-0.004?'bkDn':'';
+function fmtDay(s_){if(!s_)return '';const [y,m,d]=s_.split('-').map(Number),t=new Date(y,m-1,d);return t.toLocaleDateString(undefined,{month:'short',day:'numeric',...(y!==new Date().getFullYear()?{year:'numeric'}:{})})}
+const hrs=h=>(Math.round(h*100)/100).toLocaleString()+' h';
+
+/* ---------- editor sheet ---------- */
+let edLast=null;
+function edShow(html){edLast=document.activeElement;$('edIn').innerHTML=html;$('ed').hidden=false;$('edIn').scrollTop=0;const f=$('edIn').querySelector('[data-focus]');if(f&&matchMedia('(hover:hover)').matches)f.focus()}
+function edClose(){$('ed').hidden=true;$('edIn').innerHTML='';if(edLast&&edLast.focus)edLast.focus({preventScroll:true})}
+$('ed').addEventListener('click',e=>{if(e.target===$('ed'))edClose()});
+
+/* ---------- bankroll ---------- */
+let bkFilter='all';
+function renderBank(){
+  const all=live('bank').sort((a,b)=>(b.d||'').localeCompare(a.d||'')||(b.c||0)-(a.c||0));
+  const L=bkFilter==='all'?all:all.filter(x=>x.m===bkFilter);
+  $('bkF').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===bkFilter));
+  $('bkList').innerHTML=L.length?L.map(x=>{const net=x.co-x.bi;return `<button class="bkRow" type="button" data-id="${esc(x.id)}"><span class="d">${esc(fmtDay(x.d))} <span class="gm${x.m==='mtt'?' t':''}">${x.m==='mtt'?'Tourney':'Cash'}</span></span>`+
+    `<span class="n ${pn(net)}">${sMoney(net)}<small>${x.h>0?sMoney(net/x.h)+'/hr':''}</small></span><span class="s">${hrs(x.h)} · In ${money(x.bi)} · Out ${money(x.co)}</span></button>`}).join('')
+    :`<p class="pgEmpty">${all.length?'No '+(bkFilter==='mtt'?'tournament':'cash')+' sessions yet.':'No sessions yet. Log one every time you play and your results add up here.'}</p>`;
+  const H=L.reduce((a,x)=>a+x.h,0),BI=L.reduce((a,x)=>a+x.bi,0),CO=L.reduce((a,x)=>a+x.co,0),NET=CO-BI;
+  $('bkTot').innerHTML=`<h3>${bkFilter==='all'?'All games':bkFilter==='mtt'?'Tournaments':'Cash games'}<small>${L.length} session${L.length===1?'':'s'}</small></h3>`+
+    `<div class="tGrid"><div><span>Hours</span><b>${hrs(H)}</b></div><div><span>Buy-ins</span><b>${money(BI)}</b></div><div><span>Cash-outs</span><b>${money(CO)}</b></div><div><span>Per session</span><b class="${pn(NET)}">${L.length?sMoney(NET/L.length):'$0'}</b></div></div>`+
+    `<div class="tNet"><div><span>Net ${NET<-0.004?'loss':'profit'}</span><b class="${pn(NET)}">${sMoney(NET)}</b></div><div><span>Hourly</span><b class="${pn(NET)}">${H>0?sMoney(NET/H)+'/hr':'–'}</b></div></div>`}
+$('bkF').onclick=e=>{const b=e.target.closest('button');if(b){bkFilter=b.dataset.v;renderBank()}};
+$('bkList').onclick=e=>{const b=e.target.closest('.bkRow');if(b)bkEdit(live('bank').find(x=>x.id===b.dataset.id))};
+$('bkAdd').onclick=()=>bkEdit(null);
+function bkEdit(x){const isNew=!x;x=x||{id:uid36(),c:Date.now(),d:dayStr(new Date()),m:bkFilter==='mtt'?'mtt':'cash'};
+  const v=k=>x[k]!=null&&isFinite(x[k])?x[k]:'';
+  edShow(`<h2 id="edT">${isNew?'Log a session':'Edit session'}</h2>
+  <span class="lb">Game</span><div class="seg" id="eM"><button type="button" data-v="cash">Cash</button><button type="button" data-v="mtt">Tourney</button></div>
+  <div class="ed2"><div><label for="eD">Date</label><input id="eD" type="date" value="${esc(x.d)}"></div><div><label for="eH">Hours played</label><input id="eH" inputmode="decimal" placeholder="4.5" value="${v('h')}" data-focus></div></div>
+  <div class="ed2"><div><label for="eB" id="eBl">Buy-in ($)</label><input id="eB" inputmode="decimal" placeholder="300" value="${v('bi')}"></div><div><label for="eC" id="eCl">Cash out ($)</label><input id="eC" inputmode="decimal" placeholder="0" value="${v('co')}"></div></div>
+  <div class="edPrev" id="ePrev"></div><p class="edErr" id="eErr" aria-live="polite"></p>
+  <div class="edBtns"><button class="ghost" type="button" id="eNo">Cancel</button><button class="sbtn" type="button" id="eOk">Save</button></div>
+  ${isNew?'':'<button class="edDel" type="button" id="eDel">Delete session</button>'}`);
+  let m=x.m;const setM=g=>{m=g;$('eM').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m));$('eBl').textContent=m==='mtt'?'Buy-ins + rebuys ($)':'Buy-in ($)';$('eCl').textContent=m==='mtt'?'Prize won ($)':'Cash out ($)'};
+  const prev=()=>{const h=num($('eH').value),bi=num($('eB').value),co=num($('eC').value);if(isNaN(bi)||isNaN(co)){$('ePrev').innerHTML='';return}const n=co-bi;$('ePrev').innerHTML=`Result <b class="${pn(n)}">${sMoney(n)}</b>${h>0?` · <b class="${pn(n)}">${sMoney(n/h)}/hr</b>`:''}`};
+  setM(m);prev();
+  $('eM').onclick=e=>{const b=e.target.closest('button');if(b)setM(b.dataset.v)};
+  ['eH','eB','eC'].forEach(id=>$(id).oninput=prev);
+  $('eNo').onclick=edClose;
+  $('eOk').onclick=()=>{const h=num($('eH').value),bi=num($('eB').value),co=num($('eC').value),d=$('eD').value||dayStr(new Date());
+    const err=!(h>0)?'Enter the hours you played.':isNaN(bi)||bi<0?'Enter your buy-in.':isNaN(co)||co<0?(m==='mtt'?'Enter what you won (0 if you busted).':'Enter your cash out (0 if you lost it all).'):'';
+    if(err){$('eErr').textContent=err;return}
+    upsert('bank',{id:x.id,c:x.c||Date.now(),d,m,h,bi,co});edClose();renderBank()};
+  if(!isNew)$('eDel').onclick=()=>{if(!confirmDel($('eDel')))return;tomb('bank',x.id);edClose();renderBank();toast('Session deleted')}}
+/* two-tap delete (no browser dialogs) */
+function confirmDel(b){if(b.dataset.arm)return true;const t=b.textContent;b.dataset.arm=1;b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent=t}},3000);return false}
+
+/* ---------- player notes ---------- */
+const TAGS=['Nit','TAG','LAG','Maniac','Calling station','Fish','Whale','Reg','Tilts easily','Bluffs a lot','Never bluffs','Limps a lot','3-bets light','Overfolds','Slowplays','Short stack','Deep stack'];
+function renderNotes(){const q=$('ntQ').value.trim().toLowerCase();
+  const all=live('notes').sort((a,b)=>(b.u||0)-(a.u||0));
+  const L=q?all.filter(x=>[x.n,x.w,x.t,...(x.g||[])].join(' ').toLowerCase().includes(q)):all;
+  $('ntList').innerHTML=L.length?L.map(x=>`<button class="ntCard" type="button" data-id="${esc(x.id)}"><div class="ntName">${esc(x.n)}</div>${x.w?`<div class="ntWhere">${esc(x.w)}</div>`:''}`+
+    `${(x.g||[]).length?`<div class="ntTags">${x.g.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}${x.t?`<div class="ntTxt">${esc(x.t)}</div>`:''}<div class="ntDate">Updated ${esc(fmtDay(dayStr(new Date(x.u||Date.now()))))}</div></button>`).join('')
+    :`<p class="pgEmpty">${all.length?'No players match “'+esc(q)+'”.':'No reads yet. Tap the + button to add notes on a player.'}</p>`}
+$('ntQ').oninput=renderNotes;
+$('ntList').onclick=e=>{const b=e.target.closest('.ntCard');if(b)ntEdit(live('notes').find(x=>x.id===b.dataset.id))};
+$('ntAdd').onclick=()=>ntEdit(null);
+function ntEdit(x){const isNew=!x;x=x||{id:uid36(),n:'',w:'',g:[],t:''};const sel=new Set(x.g||[]);
+  const extra=(x.g||[]).filter(t=>!TAGS.includes(t));
+  edShow(`<h2 id="edT">${isNew?'New player':'Edit player'}</h2>
+  <label for="eN">Player</label><input id="eN" maxlength="60" placeholder="Name or description, e.g. Seat 4, red hat" value="${esc(x.n)}" data-focus autocomplete="off">
+  <label for="eW">Where (optional)</label><input id="eW" maxlength="60" placeholder="e.g. Cherokee 1/3" value="${esc(x.w||'')}" autocomplete="off">
+  <span class="lb">Player type</span><div class="tags" id="eG">${[...TAGS,...extra].map(t=>`<button class="tag" type="button" aria-pressed="${sel.has(t)}">${esc(t)}</button>`).join('')}</div>
+  <label for="eT">Notes</label><textarea id="eT" maxlength="4000" placeholder="Hands, sizing tells, how he plays draws, when he tilts…">${esc(x.t||'')}</textarea>
+  <p class="edErr" id="eErr" aria-live="polite"></p>
+  <div class="edBtns"><button class="ghost" type="button" id="eNo">Cancel</button><button class="sbtn" type="button" id="eOk">Save</button></div>
+  ${isNew?'':'<button class="edDel" type="button" id="eDel">Delete player</button>'}`);
+  $('eG').onclick=e=>{const b=e.target.closest('.tag');if(!b)return;const t=b.textContent;sel.has(t)?sel.delete(t):sel.add(t);b.setAttribute('aria-pressed',sel.has(t))};
+  $('eNo').onclick=edClose;
+  $('eOk').onclick=()=>{const n=$('eN').value.trim();if(!n){$('eErr').textContent='Give the player a name or short description.';$('eN').focus();return}
+    upsert('notes',{id:x.id,n,w:$('eW').value.trim(),g:[...TAGS,...extra].filter(t=>sel.has(t)),t:$('eT').value.trim()});edClose();renderNotes()};
+  if(!isNew)$('eDel').onclick=()=>{if(!confirmDel($('eDel')))return;tomb('notes',x.id);edClose();renderNotes();toast('Player deleted')}}
 
 /* ---------- settings sidebar ---------- */
 var syncSet=function(){
@@ -1260,7 +1454,7 @@ const sdW=()=>SD.offsetWidth||300;
 /* run fn once the home screen is clear of popups (gives up after ~30s) */
 function whenHome(fn){let k=0,r=0;const iv=setInterval(()=>{if(++k>75){clearInterval(iv);return}if(!homeReady()||sdIsOpen){r=0;return}if(++r>=3){clearInterval(iv);fn()}},400)}
 /* Settings can open from any screen, including mid-hand, unless an overlay or the grade sheet is up */
-function canOpenSd(){return $('land').hidden&&$('daily').hidden&&$('tut').hidden&&$('demoEnd').hidden&&$('crop').hidden&&$('sheet').hidden}
+function canOpenSd(){return $('ed').hidden&&$('navMenu').hidden&&$('land').hidden&&$('daily').hidden&&$('tut').hidden&&$('demoEnd').hidden&&$('crop').hidden&&$('sheet').hidden}
 function homeReady(){return !$('home').hidden&&$('land').hidden&&$('play').hidden&&$('daily').hidden&&$('tut').hidden&&$('demoEnd').hidden}
 function sdPos(x){const w=sdW();x=Math.max(0,Math.min(w,x));SD.style.transform=`translateX(${x-w}px)`;SCR.hidden=false;SCR.style.opacity=(x/w*.55).toFixed(3)}
 function sdOpen(o,instant){clearTimeout(sdT);sdIsOpen=o;SD.classList.remove('drag','peek');SD.style.transform='';
