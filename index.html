@@ -408,9 +408,9 @@ html[data-theme=light] .sdSkip{color:#0f0f0b}
     <div class="sdIn">
       <div class="sdHead"><h2>Settings</h2><button class="x" id="sdX" type="button" aria-label="Close settings">✕</button></div>
       <div class="sdAcct" id="acct"><h3>Account</h3>
-      <div id="acctOut"><p class="note" style="margin:0 0 10px">Sign in to save your progress to your account and get on the leaderboard. We email you a 6-digit code: no password.</p>
+      <div id="acctOut"><p class="note" style="margin:0 0 10px">Sign in to save your progress to your account and get on the leaderboard. We email you an 8-digit code: no password.</p>
         <form id="loginF" class="frm"><input id="email" type="email" required placeholder="you@email.com" autocomplete="email"><button class="sbtn" type="submit">Email me a code</button></form><p class="note" id="loginMsg" style="margin:8px 0 0"></p>
-        <form id="codeF" class="frm" hidden style="margin-top:10px"><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="6-digit code"><button class="sbtn" type="submit">Sign in</button></form></div>
+        <form id="codeF" class="frm" hidden style="margin-top:10px"><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="8-digit code"><button class="sbtn" type="submit">Sign in</button></form></div>
       <div id="acctIn" hidden><div class="pfp"><button class="pfpImg" id="pfpBtn" type="button" aria-label="Change profile picture"><img id="pfpImg" alt="" hidden><span id="pfpIni" aria-hidden="true">?</span><i aria-hidden="true">+</i></button><div class="pfpAct"><button class="sbtn" id="pfpPick" type="button">Add photo</button><button class="lnk" id="pfpDel" type="button" hidden>Remove</button><input type="file" id="pfpFile" accept="image/*" hidden></div></div><div class="nameShow" id="nameShow" hidden><span>Playing as</span> <b id="nameTxt"></b> <button class="lnk" id="editName" type="button">Change</button></div><div class="frm" id="nameEdit"><input id="dname" name="tp-display-name" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="Pick a leaderboard name"><button class="sbtn" id="saveName" type="button">Save name</button></div>
         <p class="note" style="margin:8px 0 0"><span id="whoami"></span> · <a href="#" id="logout" style="color:var(--org)">Sign out</a></p></div>
     </div>
@@ -453,7 +453,7 @@ html[data-theme=light] .sdSkip{color:#0f0f0b}
       <h1>Build your streak.<br><span>Become TiltProof.</span></h1>
       <p class="lLede">The habit app for players who want to improve their game and become tilt-free. Practice spots and battle your friends to reach the top of the leaderboard.</p>
       <form id="lLoginF"><label for="lEmail">Sign in or create an account</label><input id="lEmail" type="email" required placeholder="you@email.com" autocomplete="email"><button class="go" type="submit">Email me a code</button></form>
-      <form id="lCodeF" hidden style="margin-top:14px"><label for="lCode">Enter the 6-digit code we emailed you</label><input id="lCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456"><button class="go" type="submit">Sign in</button></form>
+      <form id="lCodeF" hidden style="margin-top:14px"><label for="lCode">Enter the 8-digit code we emailed you</label><input id="lCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="12345678"><button class="go" type="submit">Sign in</button></form>
       <p class="lMsg" id="lMsg" aria-live="polite">No password. We email you a code.</p>
       <div class="lOr">or</div>
       <button class="demo" id="lDemo" type="button">Play a demo hand</button>
@@ -1072,7 +1072,7 @@ $('loginF').onsubmit=async e=>{e.preventDefault();const em=$('email').value.trim
   const {error}=await SB.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
   if(error){$('loginMsg').textContent='Could not send: '+error.message;return}
   $('loginMsg').textContent='Check your email and type the code here. (Typing the code keeps you signed in in this app, even when the email opens in another browser.)';$('codeF').hidden=false;$('code').focus()};
-$('codeF').onsubmit=async e=>{e.preventDefault();const token=$('code').value.replace(/\D/g,'');if(token.length<6)return;$('loginMsg').textContent='Checking…';
+$('codeF').onsubmit=async e=>{e.preventDefault();const token=$('code').value.replace(/\D/g,'');if(token.length<8)return;$('loginMsg').textContent='Checking…';
   const {error}=await SB.auth.verifyOtp({email:$('email').value.trim(),token,type:'email'});
   $('loginMsg').textContent=error?('That code did not work: '+error.message):'';if(!error){$('codeF').hidden=true;$('code').value=''}};
 $('saveName').onclick=async()=>{const v=$('dname').value.trim().slice(0,20);if(!v)return;save.name=v;editingName=false;persist();renderAcct();await pushLb();toast('Name saved');renderHof()};
@@ -1229,7 +1229,7 @@ $('lLoginF').onsubmit=async e=>{e.preventDefault();const em=$('lEmail').value.tr
   const {error}=await SB.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
   if(error){$('lMsg').textContent='Could not send: '+error.message;return}
   $('email').value=em;$('lMsg').textContent='Code sent to '+em+'. Check your inbox.';$('lCodeF').hidden=false;$('lCode').focus()};
-$('lCodeF').onsubmit=async e=>{e.preventDefault();const token=$('lCode').value.replace(/\D/g,'');if(token.length<6)return;$('lMsg').textContent='Checking…';
+$('lCodeF').onsubmit=async e=>{e.preventDefault();const token=$('lCode').value.replace(/\D/g,'');if(token.length<8)return;$('lMsg').textContent='Checking…';
   const {error}=await SB.auth.verifyOtp({email:$('lEmail').value.trim(),token,type:'email'});
   if(error){$('lMsg').textContent='That code did not work: '+error.message;return}
   $('lMsg').textContent='';$('lCodeF').hidden=true;$('lCode').value='';hideLand()};
