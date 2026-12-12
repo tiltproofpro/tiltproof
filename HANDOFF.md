@@ -4,7 +4,7 @@ Live at https://tilt-proof.pro. This repo (tiltproofpro/tiltproof, branch `main`
 
 ## What's where
 - `index.html`: the entire app (HTML, CSS, JS in one file).
-- `sw.js`: service worker. Bump the cache name (`tiltproof-vNN`, currently v51) on every change so phones pick up the new version.
+- `sw.js`: service worker. Bump the cache name (`tiltproof-vNN`, currently v52) on every change so phones pick up the new version.
 - `charts.json`: Jonathan Little cash preflop charts.
 - `manifest.json` + `hands/cNNN.json`: solved GTO Cash hands.
 - `mtt/`: tournament data.
@@ -34,7 +34,7 @@ Live at https://tilt-proof.pro. This repo (tiltproofpro/tiltproof, branch `main`
 
 ## App behavior (current)
 - **Welcome screen for signed-out users:**
-  - Logo and the slogan "Beat the streak. Own the spot."
+  - Logo and the slogan "Build your streak. Become TiltProof." (changed Dec 11, 2026 from "Beat the streak. Own the spot."; the trailer still uses the old one), with the one-liner "The habit app for players who want to improve their game and become tilt-free. Practice spots and battle your friends to reach the top of the leaderboard." (same text on the home screen).
   - Email-code sign-in.
   - A fixed demo hand: hand id 123, 7h6h BTN vs an SB 3-bet, board 8h5h5s 9s As. In the demo the villain always takes the solver's most common line.
   - A "How TiltProof works" guide.
