@@ -1140,7 +1140,7 @@ function preflopStep(steps,i,done,opt){if(T)T.chipLock=null;
     if(p.evs){const best=Math.max(...p.evs),loss=best-p.evs[j];grade=loss<=.1?'Best':loss<=.4?'Good':loss<=1.5?'Mistake':'Blunder'}
     const big=acts[j]==='Open7',limp=acts[j]==='Limp';if(big&&grade==='Best')grade='Good';if(limp)grade='Mistake';
     const lbl=actLabel(a,p.chart),bj=fq.indexOf(Math.max(...fq.filter((x,q)=>acts[q]!=='Open7'&&acts[q]!=='Limp'))),
-      opts=acts.map((x,q)=>({l:actLabel(x,p.chart)+(x==='Open7'||x==='Limp'?' (not charted)':''),f:x==='Open7'||x==='Limp'?null:fq[q],ev:p.evs?p.evs[q]:null}));
+      opts=acts.map((x,q)=>({l:actLabel(x,p.chart),f:x==='Open7'||x==='Limp'?null:fq[q],ev:p.evs?p.evs[q]:null}));
     if(rp){p.onPick&&p.onPick(acts[j]);dlAdd({t:'h',l:lbl,s:shortA(lbl),g:null,ev:null,opts,you:j,best:bj,rp:1});return preflopStep(steps,i+1,done)}
     record(grade,(mode==='mtt'?'MTT ':'')+'Preflop · '+(p.cat||(rfi?'opening':k==='RFI'?'facing an open':k==='3-Bet'?'facing a 3-bet':k==='4-Bet'?'facing a 4-bet':k==='All-In'?'facing a shove':k==='Limp'?'vs a limp':'facing a 4-bet shove')));
     p.onPick&&p.onPick(acts[j]);
@@ -1150,7 +1150,7 @@ function preflopStep(steps,i,done,opt){if(T)T.chipLock=null;
     let why=p.why0||`Little's chart for <b>${esc(T.hcls)}</b> here.`;
     if(limp)why+=` Little's chart never open-limps from ${esc(T.hero)}: hands worth playing are opened, the rest are folded.`;
     if(big)why+=` The chart's GTO open size is ${esc(actLabel(acts[j-1],p.chart).replace('Open ',''))}, so ${esc(M(7))} can't be Best. It's graded on how often the chart opens this hand, capped at Good.`;
-    const rows=acts.map((x,q)=>({l:actLabel(x,p.chart)+(x==='Open7'||x==='Limp'?' (not charted)':''),w:x==='Open7'||x==='Limp'?0:fq[q]*100,v:x==='Open7'||x==='Limp'?'n/a':Math.round(fq[q]*100)+'%',you:q===j}));
+    const rows=acts.map((x,q)=>({l:actLabel(x,p.chart),w:x==='Open7'||x==='Limp'?0:fq[q]*100,v:x==='Open7'||x==='Limp'?'n/a':Math.round(fq[q]*100)+'%',you:q===j}));
     if(!DEMO){
       if(off){const ln=actLabel(acts[lineIdx],p.chart);
         E.note=`${limp?'Open-limping isn\'t in the chart':grade==='Blunder'?'The chart never takes this line':'The chart does take this line sometimes, and it\'s graded on the chart'}, but this hand was only solved after <b>${esc(ln)}</b>, so there's no solved continuation.`;
