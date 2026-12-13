@@ -4,7 +4,7 @@ Live at https://tilt-proof.pro. This repo (tiltproofpro/tiltproof, branch `main`
 
 ## What's where
 - `index.html`: the entire app (HTML, CSS, JS in one file).
-- `sw.js`: service worker. Bump the cache name (`tiltproof-vNN`, currently v60) on every change so phones pick up the new version.
+- `sw.js`: service worker. Bump the cache name (`tiltproof-vNN`, currently v61) on every change so phones pick up the new version.
 - `charts.json`: Jonathan Little cash preflop charts.
 - `manifest.json` + `hands/cNNN.json`: solved GTO Cash hands.
 - `mtt/`: tournament data.
@@ -62,6 +62,15 @@ Live at https://tilt-proof.pro. This repo (tiltproofpro/tiltproof, branch `main`
 - **Chip lock:**
   - After each action animates, `T.chipLock` freezes the bets and the pot until the next node, street or villain action, so redraws can't push chips back out.
   - `T.frozen` freezes the display once the hand ends.
+
+## Grading styles: Coach / Review (Dec 13, 2026)
+- **Picked on every Deal me in** (`chooseGrading()`, an `edShow` sheet; last pick highlighted from `localStorage['ftt:grading']`), kept in `GRADING` until Home (`goHome()`/`showLand()` reset it). The signed-out demo hand skips the choice and keeps the old flow (every new rule is gated on `!DEMO`).
+- **Coach** (`'coach'`): grade sheet after every decision as before. On an on-tree Blunder (solver's top play differs) the sheet offers "Play the solver's X" (restores the pre-click table with `restoreT(snapT())`, animates the top play, continues from it; the bar shows `→ X`) or "Keep my play". In practice on-tree postflop Blunders are rare: the solver prunes most low-frequency hero options, so those are unsolved lines (below). Exploit uses the same buttons ("Play the best: …").
+- **Review** (`'review'`, `REVIEW()`): no sheet mid-hand; grades still recorded per decision (stats, streak, leaks unchanged) with **1.25x XP** (`rb` in `record()`). A Blunder ends the hand (except a fold, which ends it anyway). The first streak lost in the hand plays its animation on the review screen (`T.brk`).
+- **Decision bar** (`#dbar` in `.topline` above the table, both modes): per street a label with the street's starting pot, then chips: your action colored by grade + its EV, villain actions grey, ungraded re-picks dashed. Built from `T.dlog` via `dlAdd()` / `renderDbar()`; `shortA()` abbreviates (X, C, F, L, AI, B 5.7, R 12). EV shown where the spot has one (solver hands, exploit, push/fold calls); preflop chart spots show color only.
+- **Unsolved lines:** postflop hero pick with `node.c[i]===1` is graded **Blunder** and ends the hand. Preflop: an off-line pick (not the line the hand was solved after, not a fold) also ends the hand, but keeps its chart grade, because it's in Little's chart (only the postflop tree is missing). Both show the review with "Go back: play the solved line": rewinds to that decision with the unsolved options disabled; the re-pick is **not graded** (`opt.rp`).
+- **Folds** end the hand and show the review (preflop folds no longer continue "as if you called"). Single-decision preflop spots in Coach keep their one grade sheet with Next hand; in Review they end with "Spot complete".
+- **Review screen** (`reviewSheet()`, rendered into `#sheet`, used at every hand end in both modes): headline = worst grade (Best shows as PERFECT), counts, result and net, hand XP + review bonus, hand streak, hero cards and villain cards behind "Tap to show" (shown when it went to showdown), then each street: pot, new board cards, villain actions as grey tiles, your decisions as option tiles (EV and frequency; your pick filled in its grade color, solver/chart top play outlined green), plus notes for rewinds, solver-play swaps, unsolved lines and Blunder ends.
 
 ## Settings drawer
 - Opens by swiping from the left edge (first 28px) on any screen, mid-hand included, unless an overlay or the grade sheet (Best/Good/Mistake/Blunder, Hand over) is up (`canOpenSd()`), or with mouse drag / the hidden focusable "Settings" button. Close by swiping left, tapping the scrim, ✕ or Escape.
