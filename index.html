@@ -890,7 +890,7 @@ function renderBar(){renderLvlDrop();$('streak').innerHTML='<svg class="fl" view
 let DRILL=null,MISSQ=null,PREVMODE=null,LEAKSEL=null;
 const todayS=()=>dayStr(new Date());
 function parseCat(cat){const m=/^(MTT |Exploit )?(Preflop|Flop|Turn|River) · (.+)$/.exec(cat||'');if(!m)return null;
-  return {src:m[1]==='MTT '?'mtt':m[1]==='Exploit '?'exp':'cash',st:STREET.indexOf(m[2]),rest:m[3]}}
+  if(m[1]==='Exploit ')return null;return {src:m[1]==='MTT '?'mtt':'cash',st:STREET.indexOf(m[2]),rest:m[3]}}
 const PRE_KINDS={'opening':['open'],'facing an open':['RFI'],'facing a 3-bet':['3-Bet'],'facing a 4-bet':['4-Bet'],'facing a shove':['All-In'],'vs a limp':['Limp'],'facing a 4-bet shove':['3-Bet All-In','4-Bet All-In','5-Bet','5-Bet All-In','6-Bet All-In']};
 function tagTxt(){if(DRILL)return `Drill · ${DRILL.cat} · ${Math.min(DRILL.n+1,DRILL.total)}/${DRILL.total}`;if(MISSQ){const n=missDue().length;return `Missed hand replay · ${n} left`}return ''}
 function renderTag(){const t=tagTxt();$('mTag').hidden=!t;$('mTag').textContent=t}
@@ -910,7 +910,7 @@ async function postSpots(fmt,st,facing){const key=fmt+st+facing;if(SPOTS[key])re
 async function loadMtt2(){if(!mManifest){try{const r=await fetch('mtt/manifest.json',{cache:'no-store'});mManifest=await r.json()}catch(e){}}}
 function startDrill(cat){const c=parseCat(cat);if(!c)return;
   DRILL={cat,c,total:10,n:0,ok:0,b0:Object.assign({n:0,ok:0},save.cats[cat]),used:new Set()};
-  PREVMODE=mode;mode=c.src==='mtt'?'mtt':c.src==='exp'?'exp':'gto';
+  PREVMODE=mode;mode=c.src==='mtt'?'mtt':'gto';
   $('home').hidden=true;$('play').hidden=false;renderTag();next()}
 function drillMsg(t,why){sheet('Drill',t,why,[],[{t:'Home',f:goHome}])}
 async function drillNext(){const D=DRILL;renderTag();
@@ -918,7 +918,6 @@ async function drillNext(){const D=DRILL;renderTag();
     const cat=D.cat;lastXP=null;
     return sheet('Drill complete',`${D.ok}/${D.total} Best or Good (${pct}%)`,`<b>${esc(cat)}</b> overall: ${b}% → ${a}% across ${c.n} decisions.`,[],[{t:'Drill again',f:()=>{const gr=GRADING;goHome();GRADING=gr;startDrill(cat)}},{t:'Home',sec:1,f:goHome}])}
   const c=D.c;log('Finding a spot…');T=T||{board:[],hand:['back','back'],vhand:['back','back']};
-  if(c.src==='exp')return startExp();
   if(c.st===0){if(c.src==='mtt'){const pf=/push\/fold \((\d+)-(\d+) BB\)/.exec(c.rest);if(pf)return pushSpot({type:'push',lo:+pf[1],hi:+pf[2]});if(c.rest==='calling shoves')return pushSpot({type:'call'})}
     const k=PRE_KINDS[c.rest];if(!k||!(await chartSpot(c.src==='mtt'?'mtt':'cash',k)))return drillMsg('No spots for this leak yet','There are no chart spots of this type to drill.');return}
   const fmt=c.src==='mtt'?'mtt':'gto',L=(await postSpots(fmt,c.st,c.rest==='facing a bet')).filter(x=>!D.used.has(x.id+'|'+x.path.join('.')));
@@ -927,7 +926,7 @@ async function drillNext(){const D=DRILL;renderTag();
   D.used.add(sp.id+'|'+sp.path.join('.'));return startGTO(fmt,sp.id,{script:sp.path,stop:true})}
 /* missed hands: one item per Mistake/Blunder decision, out after two clean replays on different days */
 const missDue=()=>live('miss').filter(x=>x.day!==todayS()&&!(MISSQ&&MISSQ.done.has(x.id))).sort((a,b)=>(a.u0||0)-(b.u0||0));
-function missMark(grade,at){if(DEMO||!T||!(grade==='Mistake'||grade==='Blunder'))return;
+function missMark(grade,at){if(DEMO||!T||T.X||mode==='exp'||!(grade==='Mistake'||grade==='Blunder'))return;
   let it;if(T.H)it={k:T.fmt||'gto',hid:T.H.id,...at};else if(T.t0&&T.step0)it={k:'pre',T0:T.t0,step:T.step0};else return;
   const key=it.k==='pre'?'pre|'+it.step.chart+'|'+it.T0.hand.join('')+'|'+it.step.hb+'|'+it.step.vb+'|'+(it.T0.hStack+it.step.hb):it.k+'|'+it.hid+'|'+(it.pre!=null?'p'+it.pre:it.path.join('.'));
   const old=live('miss').find(x=>x.key===key);
@@ -955,7 +954,7 @@ function renderHome(){
   $('hist').innerHTML=H.length?H.map(h=>{const a=h.n?h.ok/h.n:0;return `<div class="b" title="${esc(h.d)}: ${h.n} decisions, ${Math.round(a*100)}%"><span>${Math.round(a*100)}</span><i style="height:${Math.max(4,a*70)}px;background:${a<.5?'var(--blu)':a<.75?'var(--mis)':'var(--best)'}"></i><span>${esc(h.d.slice(5).replace('-','/'))}</span></div>`}).join(''):'<p class="note" style="margin:0">Each day you play shows up here: accuracy on top, date below.</p>';
   const acc=save.n?Math.round((save.g.Best+save.g.Good)/save.n*100):0;
   $('stats').innerHTML=[[save.n,'decisions'],[acc+'%','accuracy'],[(()=>{const l=level();return LV[l.i+1]?(LV[l.i+1][0]-save.xp).toLocaleString():'Max'})(),'XP to next level'],[sess.n?Math.round(sess.ok/sess.n*100)+'%':'–','this session']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
-  const L=Object.entries(save.cats).filter(([k,v])=>v.n>=3).map(([k,v])=>[k,v.ok/v.n,v.n]).sort((a,b)=>a[1]-b[1]).slice(0,4);
+  const L=Object.entries(save.cats).filter(([k,v])=>v.n>=3&&!/^Exploit /.test(k)).map(([k,v])=>[k,v.ok/v.n,v.n]).sort((a,b)=>a[1]-b[1]).slice(0,4);
   $('leaks').innerHTML=L.length?L.map(([k,a,n])=>`<button class="leak" type="button" data-k="${esc(k)}" aria-pressed="false"><span>${esc(k)}</span><span class="m"><i style="width:${a*100}%;background:${a<.5?'var(--blu)':a<.75?'var(--mis)':'var(--best)'}"></i></span><span>${Math.round(a*100)}%</span></button>`).join(''):'<p class="note" style="margin:0">Play a few hands and your weakest spot types show up here.</p>';
   renderLeaks(L);renderMissBtn();
   [['gto','gtoMeta'],['mtt','mttMeta']].forEach(([f,id])=>{const m=MAN(f);if(m){const left=m.ids.filter(x=>!PLAYED(f).includes(x)).length;$(id).textContent=m.ids.length?(left?`${left} of ${m.ids.length} solved hands left`:'All solved hands played. More are on the way'):'Solved hands arriving soon'}else $(id).textContent='Library loading…'});
@@ -995,7 +994,7 @@ function record(grade,cat){
   if(T){T.xp=(T.xp||0)+gain;if(lastBreak&&!T.brk)T.brk=lastBreak}
   if(DRILL&&cat===DRILL.cat){DRILL.n++;if(ok)DRILL.ok++}
   sessTick(ok);curSess.xp+=gain;
-  const c=save.cats[cat]||(save.cats[cat]={n:0,ok:0});c.n++;if(ok)c.ok++;
+  if(mode!=='exp'&&!/^Exploit /.test(cat)){const c=save.cats[cat]||(save.cats[cat]={n:0,ok:0});c.n++;if(ok)c.ok++}
   if(ok&&counts&&save.streak===save.best)reportStreak();
   const before=level().i;persist();renderBar();if(level().i>before)toast('Level up: '+level().name);
 }
