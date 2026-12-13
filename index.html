@@ -455,6 +455,13 @@ button.leak[aria-pressed=true]{background:#fdc31414;box-shadow:inset 3px 0 0 var
 .drillHint{font-size:12px;color:var(--mute);margin:8px 0 0}
 html[data-theme=light] .missGo{color:var(--cream)}
 
+/* ---------- guest demo ---------- */
+.land .demo small{display:block;font:600 13px/1.2 Barlow;margin-top:5px;color:var(--mute);letter-spacing:0}
+.land .demo:disabled{opacity:.6}
+.guestBar{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:-2px 0 4px;font:700 14px/1.2 Barlow;color:var(--brass)}
+.guestBar button{border:0;background:none;padding:2px;color:var(--cream);font:600 14px Barlow;text-decoration:underline}
+html[data-theme=light] .guestBar{color:#a06c00}html[data-theme=light] .guestBar button{color:var(--lt-ink)}
+
 /* ---------- light mode (poster style: cream page, near-black type, red accents, charcoal cards) ---------- */
 html[data-theme=light]{color-scheme:light;--lt-ink:#17160f;--lt-mute:#5d5848;--lt-line:#17160f1f;background:#fbf2d6}
 html[data-theme=light] body{background:radial-gradient(ellipse at 90% -5%,#fde39a,transparent 55%),#fbf2d6;color:var(--lt-ink)}
@@ -574,6 +581,7 @@ html[data-theme=light] .pgTop .seg{background:#17160f12}
     <div class="navMenu" id="navMenu" role="menu" hidden><button type="button" role="menuitem" data-v="train">Training</button><button type="button" role="menuitem" data-v="bank">Bankroll</button><button type="button" role="menuitem" data-v="notes">Player Notes</button><button type="button" role="menuitem" data-v="rng">Range Charts</button></div></div>
     <span class="chip" id="streak" title="Streak of Best/Good decisions">0</span>
   </header>
+  <div class="guestBar" id="guestBar" hidden><span id="gLeft"></span><button type="button" id="gSign">Sign in to save progress</button></div>
   <div class="navScrim" id="navScrim" hidden></div>
   <section class="home" id="home">
     <div class="homeL">
@@ -674,32 +682,33 @@ html[data-theme=light] .pgTop .seg{background:#17160f12}
       <form id="lCodeF" hidden style="margin-top:14px"><label for="lCode">Enter the 8-digit code we emailed you</label><input id="lCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="12345678"><button class="go" type="submit">Sign in</button></form>
       <p class="lMsg" id="lMsg" aria-live="polite">No password. We email you a code.</p>
       <div class="lOr">or</div>
-      <button class="demo" id="lDemo" type="button">Play a demo hand</button>
+      <button class="demo" id="lDemo" type="button">Try the demo<small>10 free hands, no sign-in</small></button>
       <button class="help" id="lHelp" type="button"><i aria-hidden="true">?</i>How TiltProof works</button>
     </div>
   </section>
   <div class="demoEnd" id="demoEnd" hidden role="dialog" aria-modal="true" aria-labelledby="deT"><div class="deCard">
     <div class="deFl" id="deFl" aria-hidden="true"></div>
     <h2 id="deT">Nice hand!</h2>
-    <p>Sign in to start your streak and keep it going. Your progress from this hand is saved.</p>
+    <p id="deP">Sign in to start your streak and keep it going. Your progress from this hand is saved.</p>
     <button class="go" id="deGo" type="button">Sign in to keep playing</button>
   </div></div>
   <section class="tut" id="tut" hidden role="dialog" aria-label="How TiltProof works"><div class="tIn">
     <button class="x" id="tX" type="button" aria-label="Close">✕</button>
     <h2>How TiltProof works</h2>
-    <p>TiltProof deals you real No Limit Hold'em spots and grades every decision you make, the moment you make it. Build a streak of good decisions, climb the levels and beat your friends on the leaderboard. When you play for real, track your results in Bankroll and keep reads on opponents in Player Notes.</p>
+    <p>TiltProof deals you real No Limit Hold'em spots and grades every decision you make. Build a streak of good decisions, climb the levels and beat your friends on the leaderboard. Drill your biggest leaks, replay the hands you missed and look up any preflop chart. When you play for real, track your results in Bankroll and keep reads on opponents in Player Notes.</p>
+    <p><b>Not signed in yet?</b> Tap <b>Try the demo</b> on the welcome screen to use the whole app for 10 free hands. Sign in any time to keep your streak, XP and progress. Saving bankroll sessions, player notes and your own charts needs an account.</p>
     <h3>Get started in 30 seconds</h3>
     <ul>
       <li><b>1. Pick a mode</b> on the home screen: GTO Cash, GTO MTT or Exploit Spots.</li>
-      <li><b>2. Tap Deal me in.</b> You're dealt into a spot with the action already on you.</li>
-      <li><b>3. Choose your play.</b> You get a grade right away, with the reasons. Tap Continue to keep playing the hand.</li>
+      <li><b>2. Tap Deal me in</b> and pick how you want feedback: <b>Coach me</b> (a grade after every decision) or <b>Review at the end</b> (play the whole hand, then see every grade). Your pick stays until you go back Home.</li>
+      <li><b>3. Choose your play.</b> You're dealt into a spot with the action on you. In Coach mode you get a grade right away, with the reasons.</li>
       <li><b>4. Build your streak.</b> Every Best or Good decision adds to it. Your streak is the flame in the top right. Swipe in from the left edge to open Settings and see your level and how far you are from the next one.</li>
     </ul>
     <h3>The three modes</h3>
     <ul>
       <li><b>GTO Cash.</b> 8-handed cash games at 100 or 200 big blinds. Every postflop hand was solved ahead of time by a GTO solver, so you're graded against near-perfect play.</li>
       <li><b>GTO MTT.</b> Tournament spots from 5 to 50 big blinds with a big blind ante: shove-or-fold decisions, calling all-ins, preflop charts and solved postflop hands.</li>
-      <li><b>Exploit Spots</b> (beta). Play against a calling station, a maniac or a nit. Their HUD tag is shown and you're graded on how well you exploit them. These don't count toward your streak.</li>
+      <li><b>Exploit Spots</b> (beta, just for fun). Play against a calling station, a maniac or a nit. Their HUD tag is shown and you're graded on how well you exploit them. These don't count toward your streak, your leaks, drills or missed hands.</li>
     </ul>
     <h3>What "GTO" means here</h3>
     <p>GTO (game theory optimal) is a strategy that can't be beaten in the long run. A solver works it out by playing the spot against itself billions of times. Our postflop hands are solved to within about 1% of the pot of perfect play. Preflop decisions use Jonathan Little's free cash and tournament charts, and short-stack all-ins use push/fold charts and Nash calling ranges.</p>
@@ -712,15 +721,28 @@ html[data-theme=light] .pgTop .seg{background:#17160f12}
       <li><b style="color:var(--blu)">Blunder</b>: a big leak.</li>
     </ul>
     <p>After each decision you see how often the solver takes each option, how much EV you gave up and why.</p>
+    <h3>Coach or Review</h3>
+    <ul>
+      <li><b>Coach me.</b> A grade after every decision. After a Blunder you choose: play the solver's move and keep going, or keep your own play.</li>
+      <li><b>Review at the end.</b> No interruptions: play the hand out, then get the full breakdown. It's harder, so every decision earns <b>1.25x XP</b>. A Blunder ends the hand.</li>
+      <li><b>The review screen</b> closes every hand. Your worst decision sets the headline (Perfect, Good, Mistake or Blunder). Each street shows the pot, the board, your opponent's actions and every option you had, with its EV and how often the solver takes it. Your pick is filled in its grade color and the solver's top play is outlined in green. Tap to show your opponent's cards.</li>
+      <li><b>The bar above the table</b> tracks the hand as you play: each street with its pot, your actions colored by grade with their EV, and your opponent's actions in grey.</li>
+      <li><b>Off the solver's path.</b> Some options are so rare the solver never plays them, so there's no solved hand after them. Picking one counts as a Blunder and ends the hand. The review shows the solver's line, and <b>Go back</b> lets you pick again (that pick isn't graded). Folding also ends the hand.</li>
+    </ul>
     <h3>Streaks, XP and levels</h3>
     <p>Every Best or Good decision adds to your <b>hand streak</b>; a Mistake or Blunder resets it. You earn XP for each decision, and a longer streak multiplies it, up to 3x. Climb 15 levels from Fish to TiltProof. Your longest streak goes on the leaderboard.</p>
     <p>Separately, a <b>daily login streak</b> counts how many days in a row you've opened the app.</p>
+    <h3>Drill this leak</h3>
+    <p><b>Biggest leaks</b> on the home screen lists your weakest spot types, like "Turn · facing a bet". Tap one, then <b>Drill this leak</b> for 10 reps of exactly that spot. Postflop drills jump straight to the decision: the earlier streets play out on the solver's line. At the end you see your score and how your accuracy on that spot changed.</p>
+    <h3>Missed hands</h3>
+    <p>Every Mistake or Blunder goes into <b>Missed hands</b> on the home screen. A replay starts right at the decision you missed. Replay it cleanly (only Best or Good) on two different days and it's cleared for good.</p>
     <h3>The menu</h3>
     <p>Tap the title at the top of the screen (it starts as <b>Training ▾</b>) to switch between the three parts of the app:</p>
     <ul>
       <li><b>Training.</b> The spot trainer: modes, streaks and the leaderboard.</li>
       <li><b>Bankroll.</b> Your real-life poker results.</li>
       <li><b>Player Notes.</b> Your reads on the players you face.</li>
+      <li><b>Range Charts.</b> Every preflop chart the app uses, plus your own.</li>
     </ul>
     <p>Leaving Training in the middle of a hand is fine: the hand is waiting for you when you come back.</p>
     <h3>Bankroll</h3>
@@ -736,7 +758,12 @@ html[data-theme=light] .pgTop .seg{background:#17160f12}
       <li>Tag their type with one tap: Nit, TAG, LAG, Maniac, Calling station, Fish and more. Then add detailed notes: hands you saw, sizing tells, when they tilt.</li>
       <li>Search by name, place, tag or anything in your notes. Tap a player to update their notes.</li>
     </ul>
-    <p>Your bankroll and player notes are saved to your account, so they're on every device you sign in on. Only you can see them.</p>
+    <h3>Range Charts</h3>
+    <ul>
+      <li><b>Library.</b> Pick Cash or MTT, a stack depth, your seat, the spot (open, facing an open, a 3-bet, a shove and more) and who you're against. The 13x13 grid shows what to do with every hand; mixed squares are split by how often each action is taken. Tap a hand for its exact mix.</li>
+      <li><b>My charts.</b> Build your own ranges, or tap <b>Copy to My charts</b> on any library chart and adjust it. Pick All-in, Raise, Call or Fold and how often, then tap or drag across hands to paint.</li>
+    </ul>
+    <p>Your bankroll, player notes and charts are saved to your account, so they're on every device you sign in on. Only you can see them.</p>
     <h3>Settings</h3>
     <p>Swipe in from the left edge of the screen to open Settings. There you'll find your account and profile photo, your level and XP with all 15 levels, big blinds or dollars, light or dark mode, table and card colors, sound and more.</p>
     <h3>Playing a hand</h3>
@@ -815,7 +842,7 @@ async function pullCloud(){try{const d=await dbu();if(!d){renderSync();return}co
   if(keepL){save.bank=mergeById(lb,c&&c.bank);save.notes=mergeById(ln,c&&c.notes);save.myc=mergeById(lc,c&&c.myc);save.miss=mergeById(lm,c&&c.miss)}
   save.uid=d.id;
   try{localStorage.setItem('ftt:v1',JSON.stringify(save))}catch(e){}if(VIEW==='bank')renderBank();if(VIEW==='notes')renderNotes();if(VIEW==='rng'&&RG.tab==='my'&&!EDC)renderRng();
-  await pushCloud();renderBar();renderHome();renderAcct();if(!save.name){toast('Welcome! Pick a leaderboard name to get on the board.');whenHome(()=>{if(!save.name)sdOpen(true)})}dailyTick()}catch(e){renderSync()}}
+  applyPending();await pushCloud();renderBar();renderHome();renderAcct();if(!save.name){toast('Welcome! Pick a leaderboard name to get on the board.');whenHome(()=>{if(!save.name)sdOpen(true)})}dailyTick()}catch(e){renderSync()}}
 const dayStr=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
 const prevDay=s_=>{const [y,m,dd]=s_.split('-').map(Number);return dayStr(new Date(y,m-1,dd-1))};
 function mergeDays(a,b){if(!a||!a.last)return b;if(!b||!b.last)return a;const [hi,lo]=a.last>=b.last?[a,b]:[b,a];const out=Object.assign({},hi);if(lo.last===hi.last)out.n=Math.max(hi.n||0,lo.n||0);else if(lo.last===prevDay(hi.last))out.n=Math.max(hi.n||0,(lo.n||0)+1);out.best=Math.max(out.n||0,a.best||0,b.best||0);return out}
@@ -1391,6 +1418,7 @@ function reviewSheet(title,detail,net,x){
 }
 const DEMO_ID=123;/* 7h6h, BTN opens and faces an SB 3-bet, 8h5h5s 9s As */
 function next(){if(DEMO&&!USER&&DEMO_N++>=1){DEMO=false;showLand('Nice hand. Sign in to keep playing and save your streak.');return}shownBet.vBet=shownBet.hBet=0;
+  if(GUEST&&!USER){if(gUsed()>=GMAX)return guestWall();gInc()}
   settleRep();if(DRILL)return drillNext();if(MISSQ)return missNext();
   if(DEMO){mode='gto';return (async()=>{for(let k=0;k<80&&!(manifest&&manifest.chunks&&manifest.chunks.length);k++)await new Promise(r=>window.setTimeout(r,100));return startGTO('gto',DEMO_ID)})()}
   if(mode==='mtt'){const r=Math.random();return r<.3?pushSpot():r<.5?mttChartSpot():startGTO('mtt')}
@@ -1471,7 +1499,7 @@ async function pfSpot(){
 const SB=window.supabase.createClient('https://hgvosbpcbbzurbilysho.supabase.co','sb_publishable_sNZAPPSHW4WVvyfdIBwb-Q_2BTy_UMp',{auth:{persistSession:true,autoRefreshToken:true,storageKey:'tiltproof-auth',detectSessionInUrl:true,flowType:'implicit'}});
 let USER=null;
 async function dbu(){if(USER)return USER;try{const {data}=await SB.auth.getSession();if(data.session){USER={id:data.session.user.id,email:data.session.user.email};return USER}}catch(e){}return null}
-SB.auth.onAuthStateChange((ev,sess)=>{const was=!!USER;USER=sess?{id:sess.user.id,email:sess.user.email}:null;renderAcct();if(USER){hideLand();DEMO=false}if(USER&&!was){pullCloud()}});
+SB.auth.onAuthStateChange((ev,sess)=>{const was=!!USER;USER=sess?{id:sess.user.id,email:sess.user.email}:null;renderAcct();if(USER){hideLand();DEMO=false;GUEST=false;renderGuest()}if(USER&&!was){pullCloud()}});
 function lbRow(){const m=manifest,mm=mManifest;return {user_id:USER.id,name:(save.name||'Player').slice(0,20),best:save.best||0,xp:save.xp||0,played:m?save.played.filter(x=>m.ids.includes(x)).length:save.played.length,lib:m?m.ids.length:0,played_mtt:mm?PLAYED('mtt').filter(x=>mm.ids.includes(x)).length:0,lib_mtt:mm?mm.ids.length:0,pic:save.picS||null,updated_at:new Date().toISOString()}}
 async function pushLb(){try{const d=await dbu();if(!d||!save.name)return;const row=lbRow();let {error}=await SB.from('leaderboard').upsert(row);if(error){delete row.pic;({error}=await SB.from('leaderboard').upsert(row))}if(error){delete row.played_mtt;delete row.lib_mtt;await SB.from('leaderboard').upsert(row)}}catch(e){}}
 let streakT=null;
@@ -1487,7 +1515,7 @@ async function renderHof(){
   }catch(e){}
 }
 let editingName=false;
-function renderAcct(){try{renderPfp()}catch(e){}$('navW').hidden=!USER;$('acctOut').hidden=!!USER;$('acctIn').hidden=!USER;if(USER){$('whoami').textContent='Signed in as '+(USER.email||'');const has=!!save.name&&!editingName;$('nameShow').hidden=!has;$('nameEdit').hidden=has;$('nameTxt').textContent=save.name||'';if(!has)$('dname').value=save.name||''}renderSync()}
+function renderAcct(){try{renderPfp()}catch(e){}$('navW').hidden=!(USER||GUEST);$('acctOut').hidden=!!USER;$('acctIn').hidden=!USER;if(USER){$('whoami').textContent='Signed in as '+(USER.email||'');const has=!!save.name&&!editingName;$('nameShow').hidden=!has;$('nameEdit').hidden=has;$('nameTxt').textContent=save.name||'';if(!has)$('dname').value=save.name||''}renderSync()}
 $('editName').onclick=()=>{editingName=true;renderAcct();$('dname').focus();$('dname').select()};
 $('loginF').onsubmit=async e=>{e.preventDefault();const em=$('email').value.trim();$('loginMsg').textContent='Sending…';
   const {error}=await SB.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
@@ -1641,13 +1669,33 @@ function finish(how){
 }
 /* ---------- navigation ---------- */
 function setMode(m){mode=m;$('mGto').setAttribute('aria-pressed',m==='gto');$('mMtt').setAttribute('aria-pressed',m==='mtt');$('mExp').setAttribute('aria-pressed',m==='exp');try{localStorage.setItem('ftt:mode',m)}catch(e){}}
-function goHome(){settleRep();GRADING=null;DRILL=null;MISSQ=null;if(PREVMODE){mode=PREVMODE;PREVMODE=null}renderTag();viewReset();if(!USER){DEMO=false;showLand();return}GEN++;window.scrollTo(0,0);$('acts').innerHTML='';$('play').classList.remove('sheeted');$('play').hidden=true;$('home').hidden=false;$('sheet').hidden=true;renderHome()}
+function goHome(){settleRep();GRADING=null;DRILL=null;MISSQ=null;if(PREVMODE){mode=PREVMODE;PREVMODE=null}renderTag();viewReset();if(!USER&&!GUEST){DEMO=false;showLand();return}GEN++;window.scrollTo(0,0);$('acts').innerHTML='';$('play').classList.remove('sheeted');$('play').hidden=true;$('home').hidden=false;$('sheet').hidden=true;renderHome()}
 $('logo').onclick=goHome;
 
 $('mGto').onclick=()=>setMode('gto');$('mMtt').onclick=()=>setMode('mtt');$('mExp').onclick=()=>setMode('exp');
 
 /* ---- landing / demo ---- */
 let DEMO=false,DEMO_N=0;
+/* ---------- guest demo: the whole app for 10 free hands; saving Bankroll / Notes / My charts needs an account ---------- */
+let GUEST=false;const GMAX=10;
+const gUsed=()=>{try{return +localStorage.getItem('ftt:guestN')||0}catch(e){return 0}};
+function gInc(){try{localStorage.setItem('ftt:guestN',gUsed()+1)}catch(e){}renderGuest()}
+function renderGuest(){const on=GUEST&&!USER,left=Math.max(0,GMAX-gUsed());$('guestBar').hidden=!on;
+  if(on)$('gLeft').textContent=left?`${left} free hand${left===1?'':'s'} left`:'Free hands used';
+  const b=$('lDemo');b.disabled=!left;b.innerHTML=left?`Try the demo<small>${left===GMAX?'10 free hands, no sign-in':left+' free hand'+(left===1?'':'s')+' left, no sign-in'}</small>`:'Demo used<small>Sign in to keep playing</small>'}
+function guestWall(){$('deFl').innerHTML=FLMB;$('deT').textContent='Your 10 free hands are up';
+  $('deP').textContent=`Sign in to keep playing. ${save.streak?`Your ${save.streak}-hand streak, `:'Your '}${(save.xp||0).toLocaleString()} XP and every hand you've played come with you.`;
+  $('sheet').hidden=true;$('play').classList.remove('sheeted');$('acts').innerHTML='';$('demoEnd').hidden=false;$('deGo').focus()}
+const NEEDS_LOGIN={bank:'bankroll session',notes:'player note',myc:'chart'};
+function loginToSave(k,item){try{const P=JSON.parse(localStorage.getItem('ftt:pend')||'[]').filter(x=>!(x.k===k&&x.item.id===item.id));P.push({k,item});localStorage.setItem('ftt:pend',JSON.stringify(P))}catch(e){}
+  setTimeout(()=>{edShow(`<h2 id="edT">Sign in to save</h2><p style="color:var(--mute);margin:6px 0 16px;font-size:15px;line-height:1.45">Your ${NEEDS_LOGIN[k]} is held on this device. Sign in and it saves to your account automatically.</p><button class="go" id="pGo" type="button" data-focus>Sign in to save it</button><button class="lnk" id="pNo" type="button" style="display:block;margin:12px auto 0">Not now</button>`);
+    $('pGo').onclick=()=>{edClose();GUEST=false;showLand('Sign in and your '+NEEDS_LOGIN[k]+' saves automatically.');$('lEmail').focus()};
+    $('pNo').onclick=()=>edClose()},60)}
+function applyPending(){let P=[];try{P=JSON.parse(localStorage.getItem('ftt:pend')||'[]');localStorage.removeItem('ftt:pend')}catch(e){}
+  if(!P.length)return;P.forEach(({k,item})=>upsert(k,item));
+  toast(P.length===1?'Saved your '+NEEDS_LOGIN[P[0].k]:'Saved '+P.length+' items to your account');
+  if(VIEW==='bank')renderBank();if(VIEW==='notes')renderNotes();if(VIEW==='rng')renderRng()}
+
 function demoEnd(){$('deFl').innerHTML=FLMB;$('sheet').hidden=true;$('acts').innerHTML='';$('demoEnd').hidden=false;$('deGo').focus()}
 function showLand(msg){GRADING=null;DRILL=null;MISSQ=null;if(PREVMODE){mode=PREVMODE;PREVMODE=null}renderTag();viewReset();GEN++;$('play').hidden=true;$('sheet').hidden=true;$('play').classList.remove('sheeted');$('acts').innerHTML='';$('home').hidden=false;$('land').hidden=false;if(msg)$('lMsg').textContent=msg;window.scrollTo(0,0)}
 function hideLand(){$('land').hidden=true}
@@ -1659,8 +1707,9 @@ $('lCodeF').onsubmit=async e=>{e.preventDefault();const token=$('lCode').value.r
   const {error}=await SB.auth.verifyOtp({email:$('lEmail').value.trim(),token,type:'email'});
   if(error){$('lMsg').textContent='That code did not work: '+error.message;return}
   $('lMsg').textContent='';$('lCodeF').hidden=true;$('lCode').value='';hideLand()};
-$('lDemo').onclick=()=>{DEMO=true;DEMO_N=0;setMode('gto');hideLand();$('home').hidden=true;$('play').hidden=false;next()};
-$('deGo').onclick=()=>{$('demoEnd').hidden=true;DEMO=false;showLand('Sign in to start your streak. Your demo hand is saved.');$('lEmail').focus()};
+$('lDemo').onclick=()=>{if(gUsed()>=GMAX)return;GUEST=true;hideLand();renderAcct();renderGuest();goHome()};
+$('gSign').onclick=()=>{GUEST=false;renderGuest();showLand('Sign in to keep your streak and progress.');$('lEmail').focus()};
+$('deGo').onclick=()=>{$('demoEnd').hidden=true;DEMO=false;GUEST=false;renderGuest();showLand('Sign in to keep playing. Your demo progress comes with you.');$('lEmail').focus()};
 $('lHelp').onclick=()=>{$('tut').hidden=false;$('tut').scrollTop=0};
 $('tX').onclick=$('tGo').onclick=()=>{$('tut').hidden=true};
 
@@ -1696,7 +1745,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('ed').h
 const uid36=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function mergeById(a,b){const m=new Map();for(const x of [...(a||[]),...(b||[])]){if(!x||!x.id)continue;const o=m.get(x.id);if(!o||(x.u||0)>(o.u||0))m.set(x.id,x)}return [...m.values()]}
 const live=k=>(save[k]||[]).filter(x=>!x.del);
-function upsert(k,item){item.u=Date.now();save[k]=(save[k]||[]).filter(x=>x.id!==item.id);save[k].push(item);persist()}
+function upsert(k,item){item.u=Date.now();if(!USER&&NEEDS_LOGIN[k]){loginToSave(k,item);return false}save[k]=(save[k]||[]).filter(x=>x.id!==item.id);save[k].push(item);persist()}
 function tomb(k,id){save[k]=(save[k]||[]).filter(x=>x.id!==id);save[k].push({id,u:Date.now(),del:1});persist()}
 const num=v=>{const n=parseFloat(String(v).replace(/[$,\s]/g,''));return isFinite(n)?n:NaN};
 const money=n=>{const a=Math.round(Math.abs(n)*100)/100;return '$'+(Number.isInteger(a)?a.toLocaleString():a.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}))};
@@ -1880,7 +1929,7 @@ $('rgMy').onclick=e=>{const a=e.target.closest('[data-a]'),card=e.target.closest
     if(am){E.amt=+am.dataset.v;$('mcAmt').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===am));return}
     if(!a)return;const v=a.dataset.a;
     if(v==='save'){const n=E.n.trim();if(!n){toast('Give your chart a name');$('mcN').focus();return}
-      upsert('myc',{id:E.id,n,t:E.t.trim(),g:E.g});MC_OPEN=E.id;MC_CELL='';EDC=null;renderMy();toast('Chart saved');return}
+      if(upsert('myc',{id:E.id,n,t:E.t.trim(),g:E.g})===false){EDC=null;MC_OPEN='';renderMy();return}MC_OPEN=E.id;MC_CELL='';EDC=null;renderMy();toast('Chart saved');return}
     if(v==='cancel'){MC_OPEN=E.isNew?'':E.id;EDC=null;renderMy();return}
     if(v==='clear'){if(!confirmClr(a))return;E.g={};mcEditor();return}
     if(v==='del'){if(!confirmDel(a))return;tomb('myc',E.id);EDC=null;MC_OPEN='';renderMy();toast('Chart deleted');return}
@@ -2014,7 +2063,7 @@ $('missGo').onclick=()=>chooseGrading(startMiss);
 $('start').onclick=()=>{const go=()=>{$('home').hidden=true;$('play').hidden=false;next()};if(GRADING||DEMO)go();else chooseGrading(go)};
 try{const m=localStorage.getItem('ftt:mode');if(m)setMode(m)}catch(e){}
 {let has=false;try{has=!!localStorage.getItem('tiltproof-auth')}catch(e){}if(!has)$('land').hidden=false}
-renderHome();loadManifest();dbu().then(async u=>{renderAcct();if(!u){showLand();return}hideLand();await Promise.race([pullCloud(),new Promise(r=>window.setTimeout(r,3000))]);dailyTick()});
+renderGuest();renderHome();loadManifest();dbu().then(async u=>{renderAcct();if(!u){showLand();return}hideLand();await Promise.race([pullCloud(),new Promise(r=>window.setTimeout(r,3000))]);dailyTick()});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
