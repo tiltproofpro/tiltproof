@@ -357,6 +357,8 @@ html.rm .sd.peek{animation:sdPeekR 1.8s ease-in-out 1!important;animation-durati
 .rgLeg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 12px;font:600 14px/1.2 Barlow}
 .rgLeg span{display:flex;align-items:center;gap:6px}.rgLeg i{width:13px;height:13px;border-radius:3px;flex:none}
 .rgLeg em{font-style:normal;color:var(--mute);font-variant-numeric:tabular-nums}
+.rgCap{font-size:12px;color:var(--mute);margin:-6px 0 10px}
+.rgC.out{opacity:.35}
 .rgGrid{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:2px;max-width:560px;margin:0 auto}
 .rgC{position:relative;aspect-ratio:1;border:0;padding:0;border-radius:3px;overflow:hidden;background:#fbf3d612;display:flex;color:#fff}
 .rgC i{display:block;height:100%}
@@ -366,7 +368,30 @@ html.rm .sd.peek{animation:sdPeekR 1.8s ease-in-out 1!important;animation-durati
 .rgInfo b{font:800 22px/1 'Barlow Condensed';margin-right:8px;color:var(--brass)}
 .rgInfo small{color:var(--mute);font-weight:500}
 .rgSrc{font-size:12px;color:var(--mute);margin:12px 2px 0}
+.rgTab{display:inline-flex;margin:0 0 14px}.rgTab button{padding:9px 16px;font-size:15px}
+.rgHB{display:flex;gap:8px;align-items:center}
+.rgMini{border:1px solid var(--line);background:#fbf3d60d;color:var(--cream);border-radius:99px;padding:7px 12px;font:700 13px/1 Barlow;white-space:nowrap}
+.rgMini.y{background:var(--brass);border-color:var(--brass);color:#0f0f0b}
+.mcCard{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:8px;color:var(--cream)}
+.mcCard b{display:block;font:800 22px/1.1 'Barlow Condensed'}.mcCard small{display:block;font-size:13px;color:var(--mute);margin-top:3px}
+.mcCard em{font-style:normal;font:700 15px Barlow;color:var(--brass);font-variant-numeric:tabular-nums}
+.mcTop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.mcEd label{display:block;font:700 12px/1 Barlow;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 6px}
+.mcEd input,.mcEd textarea{width:100%;font:16px Barlow;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#fbf3d60d;color:var(--cream);margin-bottom:12px}
+.mcEd textarea{min-height:64px;resize:vertical}
+.mcBr{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.mcBr button{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fbf3d60d;color:var(--cream);border-radius:10px;padding:9px 12px;font:700 15px/1 Barlow}
+.mcBr button i{width:14px;height:14px;border-radius:3px}
+.mcBr button[aria-pressed=true]{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass) inset;background:#fdc3141f}
+.mcAmt{margin-bottom:12px}
+.mcEd .seg{background:#fbf3d614;display:inline-flex}.mcEd .seg button{color:var(--mute)}.mcEd .seg button[aria-pressed=true]{color:#0f0f0b}
+.rgGrid.paint{touch-action:none;user-select:none;-webkit-user-select:none}
+.mcBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.mcBtns .grow{flex:1}
+.mcHint{font-size:13px;color:var(--mute);margin:0 0 10px}
+.mcNote{white-space:pre-wrap;font-size:14px;color:var(--mute);margin:12px 0 0}
 html[data-theme=light] .rgLb,html[data-theme=light] .rgSrc{color:var(--lt-mute)}
+html[data-theme=light] .rgTab{background:#17160f12}html[data-theme=light] .rgTab button{color:var(--lt-mute)}html[data-theme=light] .rgTab button[aria-pressed=true]{color:#0f0f0b}
 html[data-theme=light] .rgCtl .seg{background:#17160f12}html[data-theme=light] .rgCtl .seg button{color:var(--lt-mute)}html[data-theme=light] .rgCtl .seg button[aria-pressed=true]{color:#0f0f0b}
 
 /* ---------- light mode (poster style: cream page, near-black type, red accents, charcoal cards) ---------- */
@@ -520,14 +545,16 @@ html[data-theme=light] .pgTop .seg{background:#17160f12}
   </section>
   <section class="pg" id="rng" hidden aria-labelledby="rgHd">
     <h1 class="pgH" id="rgHd">Range Charts</h1>
-    <div class="rgCtl">
+    <div class="seg rgTab" id="rgTab" role="group" aria-label="Chart list"><button type="button" data-v="lib">Library</button><button type="button" data-v="my">My charts</button></div>
+    <div class="rgCtl" id="rgLib">
       <div class="rgRow"><div class="seg" id="rgFmt" role="group" aria-label="Game"><button type="button" data-v="cash">Cash</button><button type="button" data-v="mtt">MTT</button></div><div class="seg" id="rgDep" role="group" aria-label="Stack depth"></div></div>
       <div><div class="rgLb" id="rgSeatL">Your seat</div><div class="seg rgSeat" id="rgSeat" role="group" aria-labelledby="rgSeatL"></div></div>
       <div><div class="rgLb" id="rgSitL">Spot</div><div class="seg rgSit" id="rgSit" role="group" aria-labelledby="rgSitL"></div></div>
       <div id="rgVsW"><div class="rgLb" id="rgVsL">Against</div><div class="seg rgVs" id="rgVs" role="group" aria-labelledby="rgVsL"></div></div>
     </div>
     <div class="panel" id="rgBox"></div>
-    <p class="rgSrc">Preflop ranges from Jonathan Little's charts, the same ones the Training drills use. Mixed squares show how often to take each action.</p>
+    <div id="rgMy" hidden></div>
+    <p class="rgSrc" id="rgSrc">Preflop ranges from Jonathan Little's charts, the same ones the Training drills use. Mixed squares show how often to take each action.</p>
   </section>
   <button class="sdSkip" id="sdSkip" type="button">Settings</button>
   <div class="sdScrim" id="sdScrim" hidden></div>
@@ -709,11 +736,11 @@ try{const s=JSON.parse(localStorage.getItem('ftt:v1'));if(s)save=Object.assign(s
 let cloudT=null,cloudState='local';
 const persist=()=>{save.u=Date.now();try{localStorage.setItem('ftt:v1',JSON.stringify(save))}catch(e){}clearTimeout(cloudT);cloudT=window.setTimeout(pushCloud,1500)};
 async function pushCloud(){try{const d=await dbu();if(!d)return;
-  try{const {data:r}=await SB.from('saves').select('bank:data->bank,notes:data->notes').eq('user_id',d.id).maybeSingle();if(r&&save.uid===d.id){const b0=JSON.stringify(save.bank||[]),n0=JSON.stringify(save.notes||[]);save.bank=mergeById(save.bank,r.bank);save.notes=mergeById(save.notes,r.notes);if(JSON.stringify(save.bank)!==b0||JSON.stringify(save.notes)!==n0){try{localStorage.setItem('ftt:v1',JSON.stringify(save))}catch(e){}if(VIEW==='bank')renderBank();if(VIEW==='notes')renderNotes()}}}catch(e){}
+  try{const {data:r}=await SB.from('saves').select('bank:data->bank,notes:data->notes,myc:data->myc').eq('user_id',d.id).maybeSingle();if(r&&save.uid===d.id){const b0=JSON.stringify(save.bank||[]),n0=JSON.stringify(save.notes||[]),c0=JSON.stringify(save.myc||[]);save.bank=mergeById(save.bank,r.bank);save.notes=mergeById(save.notes,r.notes);save.myc=mergeById(save.myc,r.myc);if(JSON.stringify(save.bank)!==b0||JSON.stringify(save.notes)!==n0||JSON.stringify(save.myc)!==c0){try{localStorage.setItem('ftt:v1',JSON.stringify(save))}catch(e){}if(VIEW==='bank')renderBank();if(VIEW==='notes')renderNotes();if(VIEW==='rng'&&RG.tab==='my'&&!EDC)renderRng()}}}catch(e){}
   const {error}=await SB.from('saves').upsert({user_id:d.id,data:save,updated_at:new Date().toISOString()});cloudState=error?'local':'cloud';renderSync();if(!error)pushLb()}catch(e){cloudState='local';renderSync()}}
 async function pullCloud(){try{const d=await dbu();if(!d){renderSync();return}const {data}=await SB.from('saves').select('data').eq('user_id',d.id).maybeSingle();
   const c=data&&data.data?data.data:null,ld=save.days;let fresh=false;
-  const keepL=save.uid===d.id||(!save.uid&&!save.name),lb=save.bank,ln=save.notes;
+  const keepL=save.uid===d.id||(!save.uid&&!save.name),lb=save.bank,ln=save.notes,lc=save.myc;
   if(save.uid!==d.id){/* this device's save belongs to another account (or an old save): never carry it over */
     const guest=!save.uid&&!save.name;
     if(c){const played=guest?[...new Set([...(c.played||[]),...save.played])]:(c.played||[]);save=Object.assign(FRESH(),c,{played});if(guest)save.days=mergeDays(ld,c.days)}
@@ -723,9 +750,9 @@ async function pullCloud(){try{const d=await dbu();if(!d){renderSync();return}co
     if((c.n||0)>save.n){const played=[...new Set([...(c.played||[]),...save.played])];save=Object.assign(save,c,{played});}
     else{save.played=[...new Set([...(c.played||[]),...save.played])];if(!save.name&&c.name)save.name=c.name}
     save.days=mergeDays(ld,c.days)}
-  if(keepL){save.bank=mergeById(lb,c&&c.bank);save.notes=mergeById(ln,c&&c.notes)}
+  if(keepL){save.bank=mergeById(lb,c&&c.bank);save.notes=mergeById(ln,c&&c.notes);save.myc=mergeById(lc,c&&c.myc)}
   save.uid=d.id;
-  try{localStorage.setItem('ftt:v1',JSON.stringify(save))}catch(e){}if(VIEW==='bank')renderBank();if(VIEW==='notes')renderNotes();
+  try{localStorage.setItem('ftt:v1',JSON.stringify(save))}catch(e){}if(VIEW==='bank')renderBank();if(VIEW==='notes')renderNotes();if(VIEW==='rng'&&RG.tab==='my'&&!EDC)renderRng();
   await pushCloud();renderBar();renderHome();renderAcct();if(!save.name){toast('Welcome! Pick a leaderboard name to get on the board.');whenHome(()=>{if(!save.name)sdOpen(true)})}dailyTick()}catch(e){renderSync()}}
 const dayStr=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
 const prevDay=s_=>{const [y,m,dd]=s_.split('-').map(Number);return dayStr(new Date(y,m-1,dd-1))};
@@ -1499,7 +1526,7 @@ const RG_SEATS=['UTG','UTG+1','LJ','HJ','CO','BTN','SB','BB'],RG_R='AKQJT9876543
 const RG_SIT=[['open','Open'],['RFI','vs open'],['Limp','vs limp'],['All-In','vs shove'],['3-Bet','vs 3-bet'],['3-Bet All-In','vs 3-bet shove'],['4-Bet','vs 4-bet'],['4-Bet All-In','vs 4-bet shove'],['5-Bet','vs 5-bet'],['5-Bet All-In','vs 5-bet shove'],['6-Bet All-In','vs 6-bet shove']];
 const RG_DEP={cash:['100','200'],mtt:['80','50','30','20','12']};
 const RG_COL={raise:'#ed1f26',allin:'#9b5de5',call:'#3fbf7f',fold:'#fbf3d612'};
-let RG={fmt:'cash',dep:'100',seat:'BTN',sit:'open',vs:'',cell:''};
+let RG={tab:'lib',fmt:'cash',dep:'100',seat:'BTN',sit:'open',vs:'',cell:''},RG_CUR=null,EDC=null,MC_OPEN='',MC_CELL='';
 try{Object.assign(RG,JSON.parse(localStorage.getItem('ftt:rng')||'{}'))}catch(e){}
 function rgSave(){try{localStorage.setItem('ftt:rng',JSON.stringify(RG))}catch(e){}}
 function rgData(){return RG.fmt==='mtt'?mcharts:charts}
@@ -1515,8 +1542,12 @@ function rgAct(a,sit){const n=parseFloat((a.split(' ')[1]||a.replace(/\D+/,''))|
 function rgKind(a){return a.startsWith('Allin')?'allin':a.startsWith('Raise')?'raise':a==='Call'?'call':'fold'}
 function rgHand(i,j){return i===j?RG_R[i]+RG_R[j]:i<j?RG_R[i]+RG_R[j]+'s':RG_R[j]+RG_R[i]+'o'}
 function rgCombos(h){return h.length===2?6:h[2]==='s'?4:12}
+function rgCnt(g){let n=0;for(const h in g)n+=rgCombos(h);return n.toLocaleString()}
 function rgSeg(id,items,cur,dis){$(id).innerHTML=items.map(([v,t])=>`<button type="button" data-v="${esc(v)}" aria-pressed="${v===cur}"${dis&&dis(v)?' disabled':''}>${esc(t)}</button>`).join('')}
 async function renderRng(){
+  if(RG.tab!=='my')RG.tab='lib';rgSeg('rgTab',[['lib','Library'],['my','My charts']],RG.tab);
+  $('rgLib').hidden=$('rgBox').hidden=$('rgSrc').hidden=RG.tab==='my';$('rgMy').hidden=RG.tab!=='my';
+  if(RG.tab==='my'){rgSave();renderMy();return}
   if(RG.fmt==='mtt'&&!mcharts||RG.fmt!=='mtt'&&!charts){$('rgBox').innerHTML='<p class="pgEmpty">Loading charts…</p>';
     try{await(RG.fmt==='mtt'?loadMtt():loadCharts())}catch(e){$('rgBox').innerHTML='<p class="pgEmpty">Couldn’t load the charts. Check your connection and try again.</p>';return}}
   if(!RG_DEP[RG.fmt])RG.fmt='cash';if(!RG_DEP[RG.fmt].includes(RG.dep))RG.dep=RG_DEP[RG.fmt][0];
@@ -1542,16 +1573,83 @@ async function renderRng(){
   const leg=shown.map(x=>`<span><i style="background:${x.k==='fold'?'#fbf3d633':RG_COL[x.k]}"></i>${esc(x.n)} <em>${(100*tot[x.i]/all).toFixed(1)}%</em></span>`).join('');
   let g='';for(let i=0;i<13;i++)for(let j=0;j<13;j++){const h=rgHand(i,j),f=ch.grid[h]||[];
     const segs=shown.filter(x=>x.k!=='fold'&&f[x.i]>=.005).map(x=>`<i style="width:${(f[x.i]*100).toFixed(1)}%;background:${RG_COL[x.k]}"></i>`).join('');
-    g+=`<button class="rgC" type="button" data-h="${h}" aria-pressed="${h===RG.cell}" aria-label="${h}">${segs}<span>${h}</span></button>`}
-  $('rgBox').innerHTML=`<div class="rgH"><b>${esc(title)}</b><small>${esc(RG.dep)}bb · ${RG.fmt==='mtt'?'MTT':'Cash'}</small></div><div class="rgLeg">${leg}</div><div class="rgGrid" id="rgGrid">${g}</div><div class="rgInfo" id="rgInfo" aria-live="polite"></div>`;
+    g+=`<button class="rgC${ch.grid[h]?'':' out'}" type="button" data-h="${h}" aria-pressed="${h===RG.cell}" aria-label="${h}${ch.grid[h]?'':', not in range'}">${segs}<span>${h}</span></button>`}
+  RG_CUR={title:title+' · '+RG.dep+'bb'+(RG.fmt==='mtt'?' MTT':''),ch};
+  $('rgBox').innerHTML=`<div class="rgH"><div><b>${esc(title)}</b><br><small>${esc(RG.dep)}bb · ${RG.fmt==='mtt'?'MTT':'Cash'}</small></div><button class="rgMini" id="rgCopy" type="button">Copy to My charts</button></div><div class="rgLeg">${leg}</div>${Object.keys(ch.grid).length<169?`<p class="rgCap">% of the ${rgCnt(ch.grid)} combos that reach this spot. Faded hands never get here.</p>`:'<p class="rgCap">% of all 1,326 starting combos.</p>'}<div class="rgGrid" id="rgGrid">${g}</div><div class="rgInfo" id="rgInfo" aria-live="polite"></div>`;
   rgInfo(ch,shown)}
-function rgInfo(ch,shown){const h=RG.cell,f=h&&ch.grid[h];
+function rgInfo(ch,shown){const h=RG.cell,f=h&&ch.grid[h];if(h&&!f){$('rgInfo').innerHTML=`<b>${h}</b>Not in range: this hand never reaches this spot.`;return}
   $('rgInfo').innerHTML=f?`<b>${h}</b>`+shown.filter(x=>f[x.i]>=.005).map(x=>`${esc(x.n)} ${Math.round(f[x.i]*100)}%`).join(' · '):'<small>Tap a hand to see how often to take each action.</small>'}
-[['rgFmt','fmt'],['rgDep','dep'],['rgSeat','seat'],['rgSit','sit'],['rgVs','vs']].forEach(([id,k])=>{$(id).onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||RG[k]===b.dataset.v)return;RG[k]=b.dataset.v;renderRng()}});
-$('rgBox').onclick=e=>{const b=e.target.closest('.rgC');if(!b)return;RG.cell=RG.cell===b.dataset.h?'':b.dataset.h;rgSave();
+[['rgTab','tab'],['rgFmt','fmt'],['rgDep','dep'],['rgSeat','seat'],['rgSit','sit'],['rgVs','vs']].forEach(([id,k])=>{$(id).onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||RG[k]===b.dataset.v)return;RG[k]=b.dataset.v;renderRng()}});
+$('rgBox').onclick=e=>{if(e.target.closest('#rgCopy')){mcCopy();return}const b=e.target.closest('.rgC');if(!b)return;RG.cell=RG.cell===b.dataset.h?'':b.dataset.h;rgSave();
   $('rgGrid').querySelectorAll('.rgC').forEach(x=>x.setAttribute('aria-pressed',x.dataset.h===RG.cell));
   const c=rgList().find(x=>x.seat===RG.seat&&x.sit===RG.sit&&x.vs===RG.vs),ch=rgData()[c.key];
   const order=['allin','raise','call','fold'];rgInfo(ch,ch.actions.map((a,i)=>({a,i,k:rgKind(a),n:rgAct(a,RG.sit)})).sort((x,y)=>order.indexOf(x.k)-order.indexOf(y.k)))};
+/* ---------- My charts: custom ranges, synced in save.myc (merged by id like bank/notes) ----------
+   item: {id,u,n:name,t:notes,g:{hand:[allin,raise,call]}}  fold = 1 - the rest; hands not in g are pure folds */
+const MC_K=['allin','raise','call'],MC_N={allin:'All-in',raise:'Raise',call:'Call',fold:'Fold'};
+const mcF=(g,h)=>(g&&g[h])||[0,0,0];
+const r2=v=>Math.round(v*100)/100;
+function mcTot(g){let all=0;const t=[0,0,0,0];for(let i=0;i<13;i++)for(let j=0;j<13;j++){const h=rgHand(i,j),w=rgCombos(h),f=mcF(g,h);all+=w;let s_=0;f.forEach((v,k)=>{t[k]+=v*w;s_+=v});t[3]+=(1-s_)*w}return t.map(v=>100*v/all)}
+function mcLeg(g){const t=mcTot(g);return ['allin','raise','call','fold'].map((k,i)=>t[i]>=.05||k==='fold'?`<span><i style="background:${k==='fold'?'#fbf3d633':RG_COL[k]}"></i>${MC_N[k]} <em>${t[i].toFixed(1)}%</em></span>`:'').join('')}
+function mcGrid(g,sel,paint){let o='';for(let i=0;i<13;i++)for(let j=0;j<13;j++){const h=rgHand(i,j),f=mcF(g,h);
+  o+=`<button class="rgC" type="button" data-h="${h}" aria-pressed="${h===sel}" aria-label="${h}">${MC_K.map((k,x)=>f[x]>=.005?`<i style="width:${(f[x]*100).toFixed(1)}%;background:${RG_COL[k]}"></i>`:'').join('')}<span>${h}</span></button>`}
+  return `<div class="rgGrid${paint?' paint':''}" id="mcGrid">${o}</div>`}
+function mcInfo(g,h){const f=h&&mcF(g,h);if(!f)return '<small>Tap a hand to see its frequencies.</small>';const fo=1-f.reduce((a,b)=>a+b,0);
+  return `<b>${h}</b>`+[...MC_K.map((k,x)=>[MC_N[k],f[x]]),['Fold',fo]].filter(x=>x[1]>=.005).map(x=>`${x[0]} ${Math.round(x[1]*100)}%`).join(' · ')}
+function renderMy(){const box=$('rgMy');
+  if(EDC){mcEditor();return}
+  const L=live('myc').sort((a,b)=>(b.u||0)-(a.u||0)),c=MC_OPEN&&L.find(x=>x.id===MC_OPEN);
+  if(c){box.innerHTML=`<div class="panel" style="margin-top:0"><div class="rgH"><div><b>${esc(c.n)}</b><br><small>Updated ${esc(fmtDay(dayStr(new Date(c.u||Date.now()))))}</small></div><div class="rgHB"><button class="rgMini" type="button" data-a="back">All charts</button><button class="rgMini y" type="button" data-a="edit">Edit</button></div></div>
+    <div class="rgLeg">${mcLeg(c.g)}</div><p class="rgCap">% of all 1,326 starting combos.</p>${mcGrid(c.g,MC_CELL)}<div class="rgInfo" id="mcInfo" aria-live="polite">${mcInfo(c.g,MC_CELL)}</div>${c.t?`<p class="mcNote">${esc(c.t)}</p>`:''}</div>`;return}
+  MC_OPEN='';
+  box.innerHTML=`<div class="mcTop"><p class="mcHint" style="margin:0">Build your own ranges, or copy one from the Library and adjust it.</p><button class="sbtn" type="button" data-a="new">+ New chart</button></div>`+
+    (L.length?L.map(x=>{const t=mcTot(x.g);return `<button class="mcCard" type="button" data-id="${esc(x.id)}"><span><b>${esc(x.n)}</b><small>Updated ${esc(fmtDay(dayStr(new Date(x.u||Date.now()))))}</small></span><em>${(100-t[3]).toFixed(1)}% played</em></button>`}).join('')
+      :`<p class="pgEmpty">No custom charts yet. Tap + New chart, or open a Library chart and tap Copy to My charts.</p>`)}
+function mcStart(x){EDC={id:x.id,n:x.n||'',t:x.t||'',g:JSON.parse(JSON.stringify(x.g||{})),isNew:!!x.isNew,brush:'raise',amt:1,cell:''};RG.tab='my';renderRng();window.scrollTo(0,0)}
+function mcCopy(){if(!RG_CUR)return;const g={},ch=RG_CUR.ch;
+  for(const h in ch.grid){const f=[0,0,0];ch.actions.forEach((a,i)=>{const k=rgKind(a),x=MC_K.indexOf(k);if(x>=0)f[x]+=ch.grid[h][i]});if(f.some(v=>v>=.005))g[h]=f.map(r2)}
+  mcStart({id:uid36(),n:RG_CUR.title,g,isNew:true});toast('Copied. Paint any changes, then Save.')}
+function mcEditor(){const E=EDC,col=k=>k==='fold'?'#fbf3d633':RG_COL[k];
+  $('rgMy').innerHTML=`<div class="panel mcEd" style="margin-top:0">
+  <label for="mcN">Chart name</label><input id="mcN" maxlength="60" placeholder="e.g. My BTN open vs tight table" value="${esc(E.n)}" autocomplete="off">
+  <label>Paint with</label><div class="mcBr" id="mcBr">${['allin','raise','call','fold'].map(k=>`<button type="button" data-k="${k}" aria-pressed="${E.brush===k}"><i style="background:${col(k)}"></i>${MC_N[k]}</button>`).join('')}</div>
+  <div class="mcAmt"><div class="seg" id="mcAmt" role="group" aria-label="How often">${[[1,'100%'],[.75,'75%'],[.5,'50%'],[.25,'25%']].map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${E.amt===v}">${t}</button>`).join('')}</div></div>
+  <p class="mcHint">Tap or drag across hands to paint. Painting a hand at 50% keeps the rest of its mix, so you can paint Raise 50% then Call 50%.</p>
+  <div class="rgLeg" id="mcLeg">${mcLeg(E.g)}</div><p class="rgCap">% of all 1,326 starting combos.</p>${mcGrid(E.g,'',true)}
+  <label for="mcT" style="margin-top:14px">Notes (optional)</label><textarea id="mcT" maxlength="2000" placeholder="When you use this range, sizing, reads…">${esc(E.t)}</textarea>
+  <div class="mcBtns"><button class="sbtn grow" type="button" data-a="save">Save chart</button><button class="rgMini" type="button" data-a="cancel">Cancel</button><button class="rgMini" type="button" data-a="clear">Clear grid</button>${E.isNew?'':'<button class="rgMini" type="button" data-a="del">Delete</button>'}</div></div>`;
+  $('mcN').oninput=e=>E.n=e.target.value;$('mcT').oninput=e=>E.t=e.target.value;
+  const grid=$('mcGrid');let down=false,last='';
+  const paintAt=(x,y)=>{const el=document.elementFromPoint(x,y),b=el&&el.closest('#mcGrid .rgC');if(!b||b.dataset.h===last)return;last=b.dataset.h;mcPaint(b)};
+  grid.addEventListener('pointerdown',e=>{down=true;last='';try{grid.setPointerCapture(e.pointerId)}catch(_){}paintAt(e.clientX,e.clientY);e.preventDefault()});
+  grid.addEventListener('pointermove',e=>{if(down)paintAt(e.clientX,e.clientY)});
+  const up=()=>{if(down){down=false;$('mcLeg').innerHTML=mcLeg(E.g)}};grid.addEventListener('pointerup',up);grid.addEventListener('pointercancel',up);
+  grid.onclick=e=>e.preventDefault()}
+function mcPaint(b){const E=EDC,h=b.dataset.h,f=mcF(E.g,h).slice(),a=E.amt;
+  if(E.brush==='fold'){const s_=f.reduce((x,y)=>x+y,0),keep=1-a;if(s_>keep){const m=s_?keep/s_:0;f.forEach((v,i)=>f[i]=v*m)}}
+  else{const k=MC_K.indexOf(E.brush);f[k]=a;const rest=f.reduce((x,y,i)=>i===k?x:x+y,0);if(rest>1-a){const m=rest?(1-a)/rest:0;f.forEach((v,i)=>{if(i!==k)f[i]=v*m})}}
+  const r=f.map(r2);if(r.some(v=>v>=.005))E.g[h]=r;else delete E.g[h];
+  b.innerHTML=MC_K.map((k,x)=>r[x]>=.005?`<i style="width:${(r[x]*100).toFixed(1)}%;background:${RG_COL[k]}"></i>`:'').join('')+`<span>${h}</span>`}
+$('rgMy').onclick=e=>{const a=e.target.closest('[data-a]'),card=e.target.closest('.mcCard');
+  if(EDC){const E=EDC,br=e.target.closest('#mcBr button'),am=e.target.closest('#mcAmt button');
+    if(br){E.brush=br.dataset.k;$('mcBr').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===br));return}
+    if(am){E.amt=+am.dataset.v;$('mcAmt').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===am));return}
+    if(!a)return;const v=a.dataset.a;
+    if(v==='save'){const n=E.n.trim();if(!n){toast('Give your chart a name');$('mcN').focus();return}
+      upsert('myc',{id:E.id,n,t:E.t.trim(),g:E.g});MC_OPEN=E.id;MC_CELL='';EDC=null;renderMy();toast('Chart saved');return}
+    if(v==='cancel'){MC_OPEN=E.isNew?'':E.id;EDC=null;renderMy();return}
+    if(v==='clear'){if(!confirmClr(a))return;E.g={};mcEditor();return}
+    if(v==='del'){if(!confirmDel(a))return;tomb('myc',E.id);EDC=null;MC_OPEN='';renderMy();toast('Chart deleted');return}
+    return}
+  if(card){MC_OPEN=card.dataset.id;MC_CELL='';renderMy();window.scrollTo(0,0);return}
+  const cell=e.target.closest('#mcGrid .rgC');
+  if(cell&&MC_OPEN){const c=live('myc').find(x=>x.id===MC_OPEN);MC_CELL=MC_CELL===cell.dataset.h?'':cell.dataset.h;
+    $('mcGrid').querySelectorAll('.rgC').forEach(x=>x.setAttribute('aria-pressed',x.dataset.h===MC_CELL));$('mcInfo').innerHTML=mcInfo(c.g,MC_CELL);return}
+  if(!a)return;const v=a.dataset.a;
+  if(v==='new')mcStart({id:uid36(),n:'',g:{},isNew:true});
+  else if(v==='back'){MC_OPEN='';renderMy()}
+  else if(v==='edit'){const c=live('myc').find(x=>x.id===MC_OPEN);if(c)mcStart(c)}};
+function confirmClr(b){if(b.dataset.arm)return true;const t=b.textContent;b.dataset.arm=1;b.textContent='Tap again to clear';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent=t}},3000);return false}
 function renderNotes(){const q=$('ntQ').value.trim().toLowerCase();
   const all=live('notes').sort((a,b)=>(b.u||0)-(a.u||0));
   const L=q?all.filter(x=>[x.n,x.w,x.t,...(x.g||[])].join(' ').toLowerCase().includes(q)):all;
