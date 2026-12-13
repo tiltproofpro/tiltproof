@@ -6,7 +6,11 @@ Run it from a clone of tiltproofpro/tiltproof. It is safe to run again after it 
 ~/tp_work and solved hands are not redone. It ends by printing exactly one line that starts with
   DONE      hands were added (or none passed) - finished
   NOTHING   the library is already at the cap - finished
+  CONTINUE  the --minutes budget ran out mid-plan - run the same command again (it resumes; nothing is pushed yet)
 Anything else (a crash or a timeout) means: run the same command again.
+
+--minutes M lets each call fit a short tool timeout (scheduled runs have no background commands): no new solve
+starts once M minutes have passed. Hands are gated, packed and pushed only after the whole plan is finished.
 
 Accuracy: every hand must pass check_hands.py (flop solve <= 1.0% of the pot exploitable, every turn re-solve <= 0.5%,
 well-formed tree). Hands that fail are set aside in ~/tp_work/<fmt>/rejected and are never committed or pushed.
@@ -53,7 +57,10 @@ def main():
     ap.add_argument('--k', type=int, default=4)         # hands per solve
     ap.add_argument('--cap', type=int, default=2000)    # library size limit
     ap.add_argument('--no-push', action='store_true')
+    ap.add_argument('--minutes', type=float, default=0)   # 0 = no budget; else stop starting solves after this
+    ap.add_argument('--solve-timeout', type=int, default=1800)
     a = ap.parse_args()
+    t_start = time.time()
 
     pre = 'mtt/' if a.fmt == 'mtt' else ''
     man_path = os.path.join(REPO, pre + 'manifest.json')
@@ -95,12 +102,15 @@ def main():
         want = [os.path.join(hands_dir, f'h{sv["first"] + j}.json') for j in range(sv['k'])]
         if all(os.path.exists(f) for f in want) or sv['tries'] >= 2:
             continue
+        if a.minutes and time.time() - t_start > a.minutes * 60:
+            left = sum(1 for s2 in plan['solves'] if not os.path.exists(os.path.join(hands_dir, f'h{s2["first"]}.json')) and s2['tries'] < 2)
+            print(f'CONTINUE: {left} of {len(plan["solves"])} solves left; run the same command again.'); return
         sv['tries'] += 1; json.dump(plan, open(plan_path, 'w'))
         seed = sv['first']
         t0 = time.time()
         try:
             sh([sys.executable, gen, str(seed), hands_dir, RUNNER, '--k', str(sv['k']), '--first-id', str(sv['first'])],
-               env=env, timeout=1800)
+               env=env, timeout=a.solve_timeout)
             log(f'solve {i + 1}/{len(plan["solves"])}: ids {sv["first"]}-{sv["first"] + sv["k"] - 1} in {round(time.time() - t0)}s')
         except Exception as e:
             log(f'solve {i + 1} failed (try {sv["tries"]}): {str(e)[-300:]}')
