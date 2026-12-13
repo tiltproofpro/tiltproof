@@ -343,6 +343,32 @@ html.rm .sd.peek{animation:sdPeekR 1.8s ease-in-out 1!important;animation-durati
 .sdSkip{position:fixed;left:8px;top:8px;z-index:26;transform:translateY(-200%);background:var(--brass);color:#0f0f0b;border:0;border-radius:99px;padding:8px 14px;font-weight:700}
 .sdSkip:focus{transform:none}
 
+/* ---------- range charts ---------- */
+.rgCtl{display:flex;flex-direction:column;gap:12px}
+.rgRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rgLb{font:700 12px/1 Barlow;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.rgCtl .seg{flex-wrap:wrap}
+.rgSeat{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;max-width:560px}
+.rgSeat button{padding:10px 0;font-size:13px;text-align:center}
+.rgSit button,.rgVs button{padding:9px 11px}
+.rgCtl .seg button:disabled{opacity:.3}
+.rgH{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.rgH b{font:800 24px/1.05 'Barlow Condensed'}.rgH small{font:600 13px Barlow;color:var(--mute)}
+.rgLeg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 12px;font:600 14px/1.2 Barlow}
+.rgLeg span{display:flex;align-items:center;gap:6px}.rgLeg i{width:13px;height:13px;border-radius:3px;flex:none}
+.rgLeg em{font-style:normal;color:var(--mute);font-variant-numeric:tabular-nums}
+.rgGrid{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:2px;max-width:560px;margin:0 auto}
+.rgC{position:relative;aspect-ratio:1;border:0;padding:0;border-radius:3px;overflow:hidden;background:#fbf3d612;display:flex;color:#fff}
+.rgC i{display:block;height:100%}
+.rgC span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 clamp(9px,2.6vw,14px)/1 'Barlow Condensed',sans-serif;letter-spacing:-.01em;text-shadow:0 1px 2px #000b}
+.rgC[aria-pressed=true]{outline:2px solid var(--brass);outline-offset:1px;z-index:1}
+.rgInfo{min-height:44px;max-width:560px;margin:12px auto 0;font:600 15px/1.35 Barlow;font-variant-numeric:tabular-nums}
+.rgInfo b{font:800 22px/1 'Barlow Condensed';margin-right:8px;color:var(--brass)}
+.rgInfo small{color:var(--mute);font-weight:500}
+.rgSrc{font-size:12px;color:var(--mute);margin:12px 2px 0}
+html[data-theme=light] .rgLb,html[data-theme=light] .rgSrc{color:var(--lt-mute)}
+html[data-theme=light] .rgCtl .seg{background:#17160f12}html[data-theme=light] .rgCtl .seg button{color:var(--lt-mute)}html[data-theme=light] .rgCtl .seg button[aria-pressed=true]{color:#0f0f0b}
+
 /* ---------- light mode (poster style: cream page, near-black type, red accents, charcoal cards) ---------- */
 html[data-theme=light]{color-scheme:light;--lt-ink:#17160f;--lt-mute:#5d5848;--lt-line:#17160f1f;background:#fbf2d6}
 html[data-theme=light] body{background:radial-gradient(ellipse at 90% -5%,#fde39a,transparent 55%),#fbf2d6;color:var(--lt-ink)}
@@ -459,7 +485,7 @@ html[data-theme=light] .pgTop .seg{background:#17160f12}
   <header class="bar">
     <button class="logo" id="logo" aria-label="TiltProof, back to main menu"><i aria-hidden="true"></i><span>Tilt<b>Proof</b></span></button>
     <div class="navW" id="navW"><button class="navBtn" id="navBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="navMenu"><span id="navTxt">Training</span><i aria-hidden="true"></i></button>
-    <div class="navMenu" id="navMenu" role="menu" hidden><button type="button" role="menuitem" data-v="train">Training</button><button type="button" role="menuitem" data-v="bank">Bankroll</button><button type="button" role="menuitem" data-v="notes">Player Notes</button></div></div>
+    <div class="navMenu" id="navMenu" role="menu" hidden><button type="button" role="menuitem" data-v="train">Training</button><button type="button" role="menuitem" data-v="bank">Bankroll</button><button type="button" role="menuitem" data-v="notes">Player Notes</button><button type="button" role="menuitem" data-v="rng">Range Charts</button></div></div>
     <span class="chip" id="streak" title="Streak of Best/Good decisions">0</span>
   </header>
   <div class="navScrim" id="navScrim" hidden></div>
@@ -491,6 +517,17 @@ html[data-theme=light] .pgTop .seg{background:#17160f12}
     <input class="pgSearch" id="ntQ" type="search" placeholder="Search players, tags or notes" aria-label="Search player notes" autocomplete="off">
     <div id="ntList"></div>
     <button class="fab" id="ntAdd" type="button" aria-label="Add a player note">+</button>
+  </section>
+  <section class="pg" id="rng" hidden aria-labelledby="rgHd">
+    <h1 class="pgH" id="rgHd">Range Charts</h1>
+    <div class="rgCtl">
+      <div class="rgRow"><div class="seg" id="rgFmt" role="group" aria-label="Game"><button type="button" data-v="cash">Cash</button><button type="button" data-v="mtt">MTT</button></div><div class="seg" id="rgDep" role="group" aria-label="Stack depth"></div></div>
+      <div><div class="rgLb" id="rgSeatL">Your seat</div><div class="seg rgSeat" id="rgSeat" role="group" aria-labelledby="rgSeatL"></div></div>
+      <div><div class="rgLb" id="rgSitL">Spot</div><div class="seg rgSit" id="rgSit" role="group" aria-labelledby="rgSitL"></div></div>
+      <div id="rgVsW"><div class="rgLb" id="rgVsL">Against</div><div class="seg rgVs" id="rgVs" role="group" aria-labelledby="rgVsL"></div></div>
+    </div>
+    <div class="panel" id="rgBox"></div>
+    <p class="rgSrc">Preflop ranges from Jonathan Little's charts, the same ones the Training drills use. Mixed squares show how often to take each action.</p>
   </section>
   <button class="sdSkip" id="sdSkip" type="button">Settings</button>
   <div class="sdScrim" id="sdScrim" hidden></div>
@@ -1366,16 +1403,16 @@ function renderLvlDrop(){const l=level(),x=save.xp,nx=LV[l.i+1],fmt=n=>n.toLocal
 
 /* ---------- top nav: Training / Bankroll / Player Notes ---------- */
 let VIEW='train',trainWasPlay=false;
-const NAVN={train:'Training',bank:'Bankroll',notes:'Player Notes'};
+const NAVN={train:'Training',bank:'Bankroll',notes:'Player Notes',rng:'Range Charts'};
 function navOpen(o){$('navMenu').hidden=!o;$('navScrim').hidden=!o;$('navBtn').setAttribute('aria-expanded',o);
   $('navMenu').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===VIEW?'page':'false'));
   if(o){const c=$('navMenu').querySelector('[aria-current=page]');(c||$('navMenu').querySelector('button')).focus({preventScroll:true})}}
-function viewReset(){VIEW='train';$('bank').hidden=true;$('notes').hidden=true;$('navTxt').textContent=NAVN.train;if(!$('navMenu').hidden)navOpen(false)}
+function viewReset(){VIEW='train';$('bank').hidden=true;$('notes').hidden=true;$('rng').hidden=true;$('navTxt').textContent=NAVN.train;if(!$('navMenu').hidden)navOpen(false)}
 function setView(v){navOpen(false);if(v===VIEW)return;
   if(VIEW==='train')trainWasPlay=!$('play').hidden;
-  $('bank').hidden=v!=='bank';$('notes').hidden=v!=='notes';VIEW=v;$('navTxt').textContent=NAVN[v];
+  $('bank').hidden=v!=='bank';$('notes').hidden=v!=='notes';$('rng').hidden=v!=='rng';VIEW=v;$('navTxt').textContent=NAVN[v];
   if(v==='train'){if(trainWasPlay){$('home').hidden=true;$('play').hidden=false;if(T)drawTable()}else{$('play').hidden=true;$('home').hidden=false;renderHome()}}
-  else{$('home').hidden=true;$('play').hidden=true;v==='bank'?renderBank():renderNotes()}
+  else{$('home').hidden=true;$('play').hidden=true;v==='bank'?renderBank():v==='notes'?renderNotes():renderRng()}
   window.scrollTo(0,0)}
 $('navBtn').onclick=e=>{e.stopPropagation();navOpen($('navMenu').hidden)};
 $('navScrim').onclick=()=>navOpen(false);
@@ -1457,6 +1494,64 @@ function confirmDel(b){if(b.dataset.arm)return true;const t=b.textContent;b.data
 
 /* ---------- player notes ---------- */
 const TAGS=['Nit','TAG','LAG','Maniac','Calling station','Fish','Whale','Reg','Tilts easily','Bluffs a lot','Never bluffs','Limps a lot','3-bets light','Overfolds','Slowplays','Short stack','Deep stack'];
+/* ---------- range charts (Jonathan Little preflop charts: charts.json and mtt/charts.json) ---------- */
+const RG_SEATS=['UTG','UTG+1','LJ','HJ','CO','BTN','SB','BB'],RG_R='AKQJT98765432';
+const RG_SIT=[['open','Open'],['RFI','vs open'],['Limp','vs limp'],['All-In','vs shove'],['3-Bet','vs 3-bet'],['3-Bet All-In','vs 3-bet shove'],['4-Bet','vs 4-bet'],['4-Bet All-In','vs 4-bet shove'],['5-Bet','vs 5-bet'],['5-Bet All-In','vs 5-bet shove'],['6-Bet All-In','vs 6-bet shove']];
+const RG_DEP={cash:['100','200'],mtt:['80','50','30','20','12']};
+const RG_COL={raise:'#ed1f26',allin:'#9b5de5',call:'#3fbf7f',fold:'#fbf3d612'};
+let RG={fmt:'cash',dep:'100',seat:'BTN',sit:'open',vs:'',cell:''};
+try{Object.assign(RG,JSON.parse(localStorage.getItem('ftt:rng')||'{}'))}catch(e){}
+function rgSave(){try{localStorage.setItem('ftt:rng',JSON.stringify(RG))}catch(e){}}
+function rgData(){return RG.fmt==='mtt'?mcharts:charts}
+// every chart for this format/depth, parsed: {seat, vs, sit, key}
+function rgList(){const d=rgData(),o=[];if(!d)return o;
+  for(const k in d){const [dep,t]=k.split('|');if(dep!==RG.dep)continue;const [who,kind]=t.split(' · '),[seat,vs]=who.split(' vs ');
+    o.push({seat,vs:vs||'',sit:vs?kind:'open',key:k})}return o}
+function rgAct(a,sit){const n=parseFloat((a.split(' ')[1]||a.replace(/\D+/,''))||'0'),bb=n?+n.toFixed(1)+'bb':'';
+  if(a==='Fold')return 'Fold';if(a==='Call')return sit==='open'?'Limp':sit==='Limp'?'Check':'Call';
+  if(a.startsWith('Allin'))return 'All-in';
+  const lvl={open:'Raise to ',RFI:'3-bet to ','3-Bet':'4-bet to ','4-Bet':'5-bet to ','5-Bet':'6-bet to ',Limp:'Raise to '}[sit]||'Raise to ';
+  return lvl+bb}
+function rgKind(a){return a.startsWith('Allin')?'allin':a.startsWith('Raise')?'raise':a==='Call'?'call':'fold'}
+function rgHand(i,j){return i===j?RG_R[i]+RG_R[j]:i<j?RG_R[i]+RG_R[j]+'s':RG_R[j]+RG_R[i]+'o'}
+function rgCombos(h){return h.length===2?6:h[2]==='s'?4:12}
+function rgSeg(id,items,cur,dis){$(id).innerHTML=items.map(([v,t])=>`<button type="button" data-v="${esc(v)}" aria-pressed="${v===cur}"${dis&&dis(v)?' disabled':''}>${esc(t)}</button>`).join('')}
+async function renderRng(){
+  if(RG.fmt==='mtt'&&!mcharts||RG.fmt!=='mtt'&&!charts){$('rgBox').innerHTML='<p class="pgEmpty">Loading charts…</p>';
+    try{await(RG.fmt==='mtt'?loadMtt():loadCharts())}catch(e){$('rgBox').innerHTML='<p class="pgEmpty">Couldn’t load the charts. Check your connection and try again.</p>';return}}
+  if(!RG_DEP[RG.fmt])RG.fmt='cash';if(!RG_DEP[RG.fmt].includes(RG.dep))RG.dep=RG_DEP[RG.fmt][0];
+  const L=rgList();if(!RG_SEATS.includes(RG.seat))RG.seat='BTN';
+  const mine=L.filter(c=>c.seat===RG.seat),sits=RG_SIT.filter(([v])=>mine.some(c=>c.sit===v));
+  if(!sits.some(([v])=>v===RG.sit))RG.sit=sits.length?sits[0][0]:'open';
+  const vss=RG_SEATS.filter(v=>mine.some(c=>c.sit===RG.sit&&c.vs===v));
+  if(RG.sit==='open')RG.vs='';else if(!vss.includes(RG.vs))RG.vs=vss[0]||'';
+  rgSeg('rgFmt',[['cash','Cash'],['mtt','MTT']],RG.fmt);
+  rgSeg('rgDep',RG_DEP[RG.fmt].map(d=>[d,d+'bb']),RG.dep);
+  rgSeg('rgSeat',RG_SEATS.map(v=>[v,v]),RG.seat,v=>!L.some(c=>c.seat===v));
+  rgSeg('rgSit',sits,RG.sit);
+  $('rgVsW').hidden=RG.sit==='open';rgSeg('rgVs',vss.map(v=>[v,v]),RG.vs);
+  rgSave();
+  const c=mine.find(x=>x.sit===RG.sit&&x.vs===RG.vs),ch=c&&rgData()[c.key];
+  if(!ch){$('rgBox').innerHTML=`<p class="pgEmpty">No ${esc(RG.seat)} chart at ${esc(RG.dep)}bb.</p>`;return}
+  const sitName=(RG_SIT.find(([v])=>v===RG.sit)||[0,''])[1];
+  const title=RG.sit==='open'?RG.seat+' open':RG.seat+' '+sitName.replace(/^vs /,'vs '+RG.vs+' ');
+  const acts=ch.actions.map((a,i)=>({a,i,k:rgKind(a),n:rgAct(a,RG.sit)}));
+  const tot=acts.map(()=>0);let all=0;
+  for(const h in ch.grid){const w=rgCombos(h);all+=w;ch.grid[h].forEach((f,i)=>tot[i]+=f*w)}
+  const order=['allin','raise','call','fold'],shown=acts.slice().sort((x,y)=>order.indexOf(x.k)-order.indexOf(y.k));
+  const leg=shown.map(x=>`<span><i style="background:${x.k==='fold'?'#fbf3d633':RG_COL[x.k]}"></i>${esc(x.n)} <em>${(100*tot[x.i]/all).toFixed(1)}%</em></span>`).join('');
+  let g='';for(let i=0;i<13;i++)for(let j=0;j<13;j++){const h=rgHand(i,j),f=ch.grid[h]||[];
+    const segs=shown.filter(x=>x.k!=='fold'&&f[x.i]>=.005).map(x=>`<i style="width:${(f[x.i]*100).toFixed(1)}%;background:${RG_COL[x.k]}"></i>`).join('');
+    g+=`<button class="rgC" type="button" data-h="${h}" aria-pressed="${h===RG.cell}" aria-label="${h}">${segs}<span>${h}</span></button>`}
+  $('rgBox').innerHTML=`<div class="rgH"><b>${esc(title)}</b><small>${esc(RG.dep)}bb · ${RG.fmt==='mtt'?'MTT':'Cash'}</small></div><div class="rgLeg">${leg}</div><div class="rgGrid" id="rgGrid">${g}</div><div class="rgInfo" id="rgInfo" aria-live="polite"></div>`;
+  rgInfo(ch,shown)}
+function rgInfo(ch,shown){const h=RG.cell,f=h&&ch.grid[h];
+  $('rgInfo').innerHTML=f?`<b>${h}</b>`+shown.filter(x=>f[x.i]>=.005).map(x=>`${esc(x.n)} ${Math.round(f[x.i]*100)}%`).join(' · '):'<small>Tap a hand to see how often to take each action.</small>'}
+[['rgFmt','fmt'],['rgDep','dep'],['rgSeat','seat'],['rgSit','sit'],['rgVs','vs']].forEach(([id,k])=>{$(id).onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||RG[k]===b.dataset.v)return;RG[k]=b.dataset.v;renderRng()}});
+$('rgBox').onclick=e=>{const b=e.target.closest('.rgC');if(!b)return;RG.cell=RG.cell===b.dataset.h?'':b.dataset.h;rgSave();
+  $('rgGrid').querySelectorAll('.rgC').forEach(x=>x.setAttribute('aria-pressed',x.dataset.h===RG.cell));
+  const c=rgList().find(x=>x.seat===RG.seat&&x.sit===RG.sit&&x.vs===RG.vs),ch=rgData()[c.key];
+  const order=['allin','raise','call','fold'];rgInfo(ch,ch.actions.map((a,i)=>({a,i,k:rgKind(a),n:rgAct(a,RG.sit)})).sort((x,y)=>order.indexOf(x.k)-order.indexOf(y.k)))};
 function renderNotes(){const q=$('ntQ').value.trim().toLowerCase();
   const all=live('notes').sort((a,b)=>(b.u||0)-(a.u||0));
   const L=q?all.filter(x=>[x.n,x.w,x.t,...(x.g||[])].join(' ').toLowerCase().includes(q)):all;
