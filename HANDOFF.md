@@ -4,7 +4,7 @@ Live at https://tilt-proof.pro. This repo (tiltproofpro/tiltproof, branch `main`
 
 ## What's where
 - `index.html`: the entire app (HTML, CSS, JS in one file).
-- `sw.js`: service worker. **Never bump it with `open('sw.js','w').write(open('sw.js').read()...)`: the write opens (and empties) the file before the read, which shipped an empty sw.js from v60 to v62 (Dec 13, 2026). Read first, then write, and check the file isn't empty before committing.** Bump the cache name (`tiltproof-vNN`, currently v64) on every change so phones pick up the new version.
+- `sw.js`: service worker. **Never bump it with `open('sw.js','w').write(open('sw.js').read()...)`: the write opens (and empties) the file before the read, which shipped an empty sw.js from v60 to v62 (Dec 13, 2026). Read first, then write, and check the file isn't empty before committing.** Bump the cache name (`tiltproof-vNN`, currently v65) on every change so phones pick up the new version.
 - `charts.json`: Jonathan Little cash preflop charts.
 - `manifest.json` + `hands/cNNN.json`: solved GTO Cash hands.
 - `mtt/`: tournament data.
@@ -62,6 +62,7 @@ Live at https://tilt-proof.pro. This repo (tiltproofpro/tiltproof, branch `main`
 - **Chip lock:**
   - After each action animates, `T.chipLock` freezes the bets and the pot until the next node, street or villain action, so redraws can't push chips back out.
   - `T.frozen` freezes the display once the hand ends.
+  - `preflopStep()` keeps the chip lock when preflop is over, and `settle()` rakes from the lock's pot total plus only the matching call (fixed Dec 13, 2026: it used the pot from the start of the last preflop decision, so the middle pot briefly showed negative, e.g. -1.5bb, before the chips were raked).
 
 ## Grading styles: Coach / Review (Dec 13, 2026)
 - **Picked on every Deal me in** (`chooseGrading()`, an `edShow` sheet; last pick highlighted from `localStorage['ftt:grading']`), kept in `GRADING` until Home (`goHome()`/`showLand()` reset it). The signed-out demo hand skips the choice and keeps the old flow (every new rule is gated on `!DEMO`).

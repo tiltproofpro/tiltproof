@@ -1182,7 +1182,7 @@ async function play(id,amt,closes,potTotal){
   /* freeze what's on the felt until the game moves on: redraws can't push chips back out or pull them in */
   if(T)T.chipLock={h:closes?0:shownBet.hBet,v:closes?0:shownBet.vBet,pot:potTotal};
 }
-async function settle(cb){T.allFolded=true;drawTable();const m=Math.max(shownBet.hBet,shownBet.vBet);if(m){await play(shownBet.hBet<m?'hBet':'vBet',m,true,(T.pot||0));}T.frozen=true;cb()}
+async function settle(cb){T.allFolded=true;drawTable();const m=Math.max(shownBet.hBet,shownBet.vBet);if(m){const x=shownBet.hBet<m?'hBet':'vBet';/* the pot total already counts the chips on the felt; add only the call that matches */await play(x,m,true,(T.pot||0)+(m-shownBet[x]));}T.frozen=true;cb()}
 let AC=null,soundOn=true,MG=null;
 /* master volume: every sound goes through one gain node set from Settings */
 function OUT(a){if(!MG||MG.context!==a){MG=a.createGain();MG.connect(a.destination)}MG.gain.value=Math.pow(SET.vol/100,1.6);return MG}
@@ -1229,8 +1229,9 @@ function actLabel(a,chart){
 }
 const blindOf=p=>p==='SB'?.5:p==='BB'?1:0;
 function lineName(line){return {raise:'raise',call:'call'}[line]}
-function preflopStep(steps,i,done,opt){if(T)T.chipLock=null;
-  if(i>=steps.length)return done();
+function preflopStep(steps,i,done,opt){
+  if(i>=steps.length)return done();/* keep the chip lock: settle() rakes from what's on the felt */
+  if(T)T.chipLock=null;
   const p=steps[i],k=p.chart.split(' · ')[1],rfi=k==='RFI'&&!p.chart.includes(' vs ');
   const acts=p.actions.slice(),fq=p.freq.slice();
   if(rfi&&mode!=='mtt'&&!p.noExtra){const ri=acts.findIndex(a=>a.startsWith('Raise'));if(ri>=0){acts.splice(ri+1,0,'Open7');fq.splice(ri+1,0,fq[ri])}if(!acts.includes('Call')){const fi=acts.indexOf('Fold');acts.splice(fi,0,'Limp');fq.splice(fi,0,0)}}
