@@ -4,7 +4,7 @@ Live at https://tilt-proof.pro. This repo (tiltproofpro/tiltproof, branch `main`
 
 ## What's where
 - `index.html`: the entire app (HTML, CSS, JS in one file).
-- `sw.js`: service worker. **Never bump it with `open('sw.js','w').write(open('sw.js').read()...)`: the write opens (and empties) the file before the read, which shipped an empty sw.js from v60 to v62 (Dec 13, 2026). Read first, then write, and check the file isn't empty before committing.** Bump the cache name (`tiltproof-vNN`, currently v65) on every change so phones pick up the new version.
+- `sw.js`: service worker. **Never bump it with `open('sw.js','w').write(open('sw.js').read()...)`: the write opens (and empties) the file before the read, which shipped an empty sw.js from v60 to v62 (Dec 13, 2026). Read first, then write, and check the file isn't empty before committing.** Bump the cache name (`tiltproof-vNN`, currently v66) on every change so phones pick up the new version.
 - `charts.json`: Jonathan Little cash preflop charts.
 - `manifest.json` + `hands/cNNN.json`: solved GTO Cash hands.
 - `mtt/`: tournament data.
@@ -85,6 +85,12 @@ Status Dec 13, 2026: **working and verified.** Both libraries refill on their ow
 - **Folds** end the hand and show the review (preflop folds no longer continue "as if you called"). Single-decision preflop spots in Coach keep their one grade sheet with Next hand; in Review they end with "Spot complete".
 - **Review screen** (`reviewSheet()`, rendered into `#sheet`, used at every hand end in both modes): headline = worst grade (Best shows as PERFECT), counts, result and net, hand XP + review bonus, hand streak, hero cards and villain cards behind "Tap to show" (shown when it went to showdown), then each street: pot, new board cards, villain actions as grey tiles, your decisions as option tiles (EV and frequency; your pick filled in its grade color, solver/chart top play outlined green), plus notes for rewinds, solver-play swaps, unsolved lines and Blunder ends.
 
+## EV loss in bb (Dec 13, 2026)
+- `record(grade, cat, loss)` takes the EV given up vs the best option, in bb: solver hands (`mev-ev[i]` in `gradeGTO`), push/fold calling spots (`p.evs`), and Exploit. Little's preflop chart spots have no EVs, so `loss` is `null` there and nothing is shown.
+- Stored per leak in `save.cats[cat].el` (sum) and `.en` (count of decisions with an EV; older decisions have none, so averages only cover new ones), overall in `save.evl`/`save.evn`, per hand in `T.evl`/`T.evn`, per session in `sess.evl`/`sess.evn`. Exploit is left out of everything but the hand total.
+- Shown on: the grade sheet ("EV lost: 0.62bb" or green "No EV lost"), the decision bar (loss instead of the action's EV, e.g. `B 2.5 −0.6`), the review screen header (hand total), Biggest leaks ("0.42bb lost per decision" under each leak name) and Your record (EV lost per decision, EV lost this session).
+- Always in bb, even with the $ toggle on (`BL()`, `blS()`, `evLossH()`). Losses under 0.05bb (`EV0`) show as no loss, since flop solves stop at 1% of the pot. Leaks are still sorted by accuracy.
+
 ## Drill this leak + Missed hands (Dec 13, 2026)
 - **Leak categories** are the `cat` passed to `record()`: `[MTT |Exploit ]<Street> · <spot>` (postflop spot: `facing a bet` / `checked to you / first in`; preflop: opening, facing an open/3-bet/4-bet/shove, vs a limp, facing a 4-bet shove (catch-all for 3-bet/4-bet shoves and 5-bets+), push/fold (5-9 / 10-15 BB), calling shoves). Exploit is just for fun and never feeds training: nothing played in Exploit mode (its postflop decisions, prefixed `Exploit `, or the preflop chart decisions dealt there) is stored in `save.cats`, never show in Biggest leaks, can't be drilled, and nothing from Exploit mode goes into Missed hands (`T.X` / `mode==='exp'` checks in `missMark()`). Before Dec 13, 2026 Exploit postflop decisions were stored under the cash names and can't be separated out.
 - **Biggest leaks** rows are buttons (`LEAKSEL`, worst one selected by default) with one "Drill this leak" button under the list. A drill picks Coach/Review like Deal me in, then `startDrill(cat)` sets `DRILL` (10 decisions of that category, counted in `record()`), switches `mode` for the drill (restored by `goHome()` from `PREVMODE`) and shows a tag above the table (`#mTag`). `next()` routes to `drillNext()`; after 10 a summary sheet (accuracy in the drill, the leak's overall accuracy before → after, Drill again / Home).
@@ -121,10 +127,10 @@ Status Dec 13, 2026: **working and verified.** Both libraries refill on their ow
 - MTT opening charts list `Allin` before `Raise` (115 charts have both). The "This drill continues as if you..." note now only names the raise or call the drill actually follows (`lineIdx` matches `^Raise` for raise lines), and is left out when there is none. The continuation always uses the raise size.
 
 ## Launch readiness (notes from Dec 11, 2026)
-- **Email is the bottleneck.** Resend's free plan allows 100 emails/day and 3,000/month; every new sign-in needs one. Before posting publicly: upgrade Resend (Pro is $20/mo for 50k), and raise the Supabase Auth email rate limit (configurable with custom SMTP). Consider letting people play without signing in and requiring email only for the leaderboard and sync.
+- **Email is the bottleneck.** Resend's free plan allows 100 emails/day and 3,000/month; every new sign-in needs one. Before posting publicly: upgrade Resend (Pro is $20/mo for 50k), and raise the Supabase Auth email rate limit (configurable with custom SMTP). (Playing without signing in is done: the 10-hand guest demo.)
 - Supabase free plan (50k MAU, 500 MB DB, 5 GB egress) and Cloudflare Pages (static) are fine for a launch spike.
 - **Credibility:** preflop ranges are Jonathan Little's charts, not solver output; postflop uses limited bet sizes; flop solves stop at 1% exploitability and turn at 0.5%. Be upfront about this, and consider showing solver, sizes and exploitability on each hand.
-- **Library size:** grow both libraries to 2,000+ hands before posting (see "Each solve keeps only one hero hand" above).
+- **Library size:** grow both libraries to 2,000+ hands before posting. The scheduled refills (256 hands/day per format) get there around Dec 20, 2026.
 
 ## Trailer
 - **Current cut: 38 s, 1080x1920, 30 fps** ("TiltProof trailer.mp4", delivered in chat on Dec 11, 2026; the video file is not in this repo, so attach it to a new chat to edit it). Scenes: logo, modes, real hands, every decision graded, build your streak, own the spot, fold kings / streak gone, Fish to TiltProof (levels), **Make it yours (0:22-0:30, new)**, come back daily, top the leaderboard, end card.
@@ -145,7 +151,8 @@ Status Dec 13, 2026: **working and verified.** Both libraries refill on their ow
 
 ## Open next steps
 - Before posting publicly: upgrade Resend and raise the Supabase Auth email rate limit (see Launch readiness).
-- Scale the hand libraries toward 2,000+ each by keeping more hero hands per solve (`hero_min` in `tools/main.rs`).
+- Libraries reach the 2,000 cap around Dec 20, 2026; pause or keep the refill tasks then.
+- GTO-player feature ideas (Dec 13, 2026), after EV loss: mixed-strategy grading with an optional RNG roll, whole-range strategy view per node (needs full-range strategies in the packed hands), custom spot filters (position, pot type, board texture, street), solver settings and exploitability shown on each hand, aggregate quizzes ("how often does BTN c-bet K72r?").
 - Optional: re-film the older trailer scenes so the header matches the current app (no ? button).
 
 ## Testing

@@ -194,6 +194,8 @@ h1{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',sans-serif;letter-spacing
 .hist .b i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--best);min-height:3px}
 .hist .b span{white-space:nowrap}
 .xpg{font:700 13px/1.2 Barlow;color:var(--brass);margin-top:3px}
+.evLoss{display:inline-block;font:700 13px/1.2 Barlow;color:#ff8a7a;margin-top:3px;font-variant-numeric:tabular-nums}.evLoss.z{color:var(--best)}
+.lkEv{display:block;font:600 12px/1.2 Barlow;color:var(--mute);margin-top:2px;font-variant-numeric:tabular-nums}
 .nameShow{font-size:17px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.nameShow span{color:var(--mute)}.nameShow b{font:800 24px/1 'Barlow Condensed';color:var(--feltAcc)}
 .betachip{position:absolute;top:-16px;right:-6px;width:56px;height:56px;transform:rotate(12deg);filter:drop-shadow(0 3px 4px #0009);pointer-events:none}
 @media(min-width:960px){.betachip{width:72px;height:72px;top:-18px;right:-14px}}
@@ -980,9 +982,9 @@ function renderHome(){
   const H=(save.hist||[]).slice(-20);
   $('hist').innerHTML=H.length?H.map(h=>{const a=h.n?h.ok/h.n:0;return `<div class="b" title="${esc(h.d)}: ${h.n} decisions, ${Math.round(a*100)}%"><span>${Math.round(a*100)}</span><i style="height:${Math.max(4,a*70)}px;background:${a<.5?'var(--blu)':a<.75?'var(--mis)':'var(--best)'}"></i><span>${esc(h.d.slice(5).replace('-','/'))}</span></div>`}).join(''):'<p class="note" style="margin:0">Each day you play shows up here: accuracy on top, date below.</p>';
   const acc=save.n?Math.round((save.g.Best+save.g.Good)/save.n*100):0;
-  $('stats').innerHTML=[[save.n,'decisions'],[acc+'%','accuracy'],[(()=>{const l=level();return LV[l.i+1]?(LV[l.i+1][0]-save.xp).toLocaleString():'Max'})(),'XP to next level'],[sess.n?Math.round(sess.ok/sess.n*100)+'%':'–','this session']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
-  const L=Object.entries(save.cats).filter(([k,v])=>v.n>=3&&!/^Exploit /.test(k)).map(([k,v])=>[k,v.ok/v.n,v.n]).sort((a,b)=>a[1]-b[1]).slice(0,4);
-  $('leaks').innerHTML=L.length?L.map(([k,a,n])=>`<button class="leak" type="button" data-k="${esc(k)}" aria-pressed="false"><span>${esc(k)}</span><span class="m"><i style="width:${a*100}%;background:${a<.5?'var(--blu)':a<.75?'var(--mis)':'var(--best)'}"></i></span><span>${Math.round(a*100)}%</span></button>`).join(''):'<p class="note" style="margin:0">Play a few hands and your weakest spot types show up here.</p>';
+  $('stats').innerHTML=[[save.n,'decisions'],[acc+'%','accuracy'],[(()=>{const l=level();return LV[l.i+1]?(LV[l.i+1][0]-save.xp).toLocaleString():'Max'})(),'XP to next level'],[sess.n?Math.round(sess.ok/sess.n*100)+'%':'–','this session'],[save.evn?BL(save.evl/save.evn):'–','EV lost per decision'],[sess.evn?BL(sess.evl):'–','EV lost this session']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+  const L=Object.entries(save.cats).filter(([k,v])=>v.n>=3&&!/^Exploit /.test(k)).map(([k,v])=>[k,v.ok/v.n,v.n,v.en?v.el/v.en:null]).sort((a,b)=>a[1]-b[1]).slice(0,4);
+  $('leaks').innerHTML=L.length?L.map(([k,a,n,e])=>`<button class="leak" type="button" data-k="${esc(k)}" aria-pressed="false"><span>${esc(k)}${e!=null?`<small class="lkEv">${esc(BL(e))} lost per decision</small>`:''}</span><span class="m"><i style="width:${a*100}%;background:${a<.5?'var(--blu)':a<.75?'var(--mis)':'var(--best)'}"></i></span><span>${Math.round(a*100)}%</span></button>`).join(''):'<p class="note" style="margin:0">Play a few hands and your weakest spot types show up here.</p>';
   renderLeaks(L);renderMissBtn();
   [['gto','gtoMeta'],['mtt','mttMeta']].forEach(([f,id])=>{const m=MAN(f);if(m){const left=m.ids.filter(x=>!PLAYED(f).includes(x)).length;$(id).textContent=m.ids.length?(left?`${left} of ${m.ids.length} solved hands left`:'All solved hands played. More are on the way'):'Solved hands arriving soon'}else $(id).textContent='Library loading…'});
 }
@@ -1003,10 +1005,13 @@ function dlAdd(e){const L=DL(),st=curSt();let last=null;for(let k=L.length-1;k>=
 function shortA(l){const s_=String(l);if(/^Check/.test(s_))return 'X';if(/^Call/.test(s_))return 'C';if(/^Fold/.test(s_))return 'F';if(/^Limp/.test(s_))return 'L';if(/^All-in/.test(s_))return 'AI';
   const n=(s_.match(/\$?\d+(\.\d+)?(?=bb|$|\s)/g)||[]).pop()||'';return (/^Bet/.test(s_)?'B':'R')+(n?' '+n:'')}
 const evTxt=x=>(x>=0?'+':'−')+Math.abs(x).toFixed(1);
+/* EV loss is always shown in bb (the $ toggle rounds to whole dollars, which would hide small leaks) */
+const EV0=.05;/* under 0.05bb is within the solver's margin (flop solves stop at 1% of the pot): shown as no loss */
+const BL=x=>x<EV0?'0bb':x.toFixed(x<1?2:1)+'bb',blS=x=>x<EV0?'0':'−'+x.toFixed(1),evLossH=x=>`<span class="evLoss${x<EV0?' z':''}">${x<EV0?'No EV lost':'EV lost: '+BL(x)}</span>`;
 function renderDbar(){const el=$('dbar');if(!el)return;const L=(T&&T.dlog)||[];
   el.innerHTML=L.map(e=>e.t==='st'?`<span class="dbS" role="listitem">${STN[e.st]}<i class="dbC" aria-hidden="true"></i><b>${esc(M(e.pot))}</b></span>`
     :e.t==='v'?`<span class="dbV" role="listitem" aria-label="${esc(T.vil+': '+e.l)}">${esc(e.s)}</span>`
-    :`<span class="dbH${e.g?'':' ng'}" role="listitem" style="--c:${e.g?GR[e.g]:'transparent'}" aria-label="${esc('You: '+e.l+(e.g?', '+e.g:', not graded'))}"><span>${esc(e.s)}</span>${e.ev!=null&&e.g?`<span>${evTxt(e.ev)}</span>`:''}</span>${e.fix?`<span class="dbFix" aria-label="${esc('Continued with '+e.fix)}">→ ${esc(shortA(e.fix))}</span>`:''}`).join('');
+    :`<span class="dbH${e.g?'':' ng'}" role="listitem" style="--c:${e.g?GR[e.g]:'transparent'}" aria-label="${esc('You: '+e.l+(e.g?', '+e.g+(e.lo!=null?', EV lost '+BL(e.lo):''):', not graded'))}"><span>${esc(e.s)}</span>${e.lo!=null&&e.g?`<span>${blS(e.lo)}</span>`:''}</span>${e.fix?`<span class="dbFix" aria-label="${esc('Continued with '+e.fix)}">→ ${esc(shortA(e.fix))}</span>`:''}`).join('');
   el.scrollLeft=el.scrollWidth}
 function chooseGrading(go){let last='coach';try{last=localStorage.getItem('ftt:grading')||'coach'}catch(e){}
   edShow(`<h2 id="edT">How do you want feedback?</h2>
@@ -1014,14 +1019,17 @@ function chooseGrading(go){let last='coach';try{last=localStorage.getItem('ftt:g
   <button class="gPick${last==='review'?' last':''}" type="button" data-v="review" ${last==='review'?'data-focus':''}><b>Review at the end</b><span>Play the whole hand, then see every grade. A Blunder ends the hand. <em>1.25x XP</em></span></button>
   <p class="note" style="margin:12px 2px 0">This stays picked until you go back to Home.</p>`);
   $('edIn').querySelectorAll('.gPick').forEach(b=>b.onclick=()=>{GRADING=b.dataset.v;try{localStorage.setItem('ftt:grading',GRADING)}catch(e){}edClose();go()})}
-function record(grade,cat){
+/* loss: EV given up vs the best option, in bb (null where the spot has no EVs, e.g. Little's preflop charts) */
+function record(grade,cat,loss){
+  if(loss!=null&&isFinite(loss))loss=Math.max(0,loss);else loss=null;
   save.n++;save.g[grade]++;sess.n++;
   const ok=grade==='Best'||grade==='Good',counts=mode!=='exp';if(ok)sess.ok++;lastBreak=0;if(counts){if(ok){save.streak++;save.best=Math.max(save.best,save.streak)}else{if(save.streak>=2)lastBreak=save.streak;save.streak=0}}
-  const mult=ok&&counts?xpMult(save.streak-1):1,rb=REVIEW()?1.25:1,gain=Math.round(PTS[grade]*mult*rb);save.xp+=gain;lastXP={gain,mult,exp:!counts,rb};
-  if(T){T.xp=(T.xp||0)+gain;if(lastBreak&&!T.brk)T.brk=lastBreak}
+  const mult=ok&&counts?xpMult(save.streak-1):1,rb=REVIEW()?1.25:1,gain=Math.round(PTS[grade]*mult*rb);save.xp+=gain;lastXP={gain,mult,exp:!counts,rb,loss};
+  if(T){T.xp=(T.xp||0)+gain;if(lastBreak&&!T.brk)T.brk=lastBreak;if(loss!=null){T.evl=(T.evl||0)+loss;T.evn=(T.evn||0)+1}}
   if(DRILL&&cat===DRILL.cat){DRILL.n++;if(ok)DRILL.ok++}
-  sessTick(ok);curSess.xp+=gain;
-  if(mode!=='exp'&&!/^Exploit /.test(cat)){const c=save.cats[cat]||(save.cats[cat]={n:0,ok:0});c.n++;if(ok)c.ok++}
+  sessTick(ok);curSess.xp+=gain;if(loss!=null&&counts){sess.evl=(sess.evl||0)+loss;sess.evn=(sess.evn||0)+1}
+  if(mode!=='exp'&&!/^Exploit /.test(cat)){const c=save.cats[cat]||(save.cats[cat]={n:0,ok:0});c.n++;if(ok)c.ok++;
+    if(loss!=null){c.el=Math.round(((c.el||0)+loss)*1000)/1000;c.en=(c.en||0)+1;save.evl=Math.round(((save.evl||0)+loss)*1000)/1000;save.evn=(save.evn||0)+1}}
   if(ok&&counts&&save.streak===save.best)reportStreak();
   const before=level().i;persist();renderBar();if(level().i>before)toast('Level up: '+level().name);
 }
@@ -1049,7 +1057,7 @@ function sheet(grade,title,why,rows,btns){
   {const d=animUntil-Date.now();if(d>0)return setTimeout(()=>sheet(grade,title,why,rows,btns),d)}
   if(DEMO&&!USER&&btns&&btns.some(b=>b.t==='Next hand')){if(grade==='Hand over'){demoEnd();return}btns=[{t:'Continue',f:demoEnd}]}
   const g=GR[grade]||'var(--brass)';$('sheetIn').style.setProperty('--g',g);
-  $('sheetIn').innerHTML=`<div class="grade">${esc(grade)}${grade==='Best'&&save.streak>0&&!(lastXP&&lastXP.exp)?`<span class="flame"><svg class="fl" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 1c1 7 8 10 8 19a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 5 3 5-1-6 1-11 1-16z" fill="#ed1f26"/><path d="M12 9c1 5 6 7 6 12a6 6 0 0 1-12 0c0-3 1.5-4.5 3-6 0 2 1 3.5 2.5 3.5-.5-4 .5-6.5.5-9.5z" fill="#f38420"/><path d="M12 17c.6 2.5 3.5 3.5 3.5 6a3.5 3.5 0 0 1-7 0c0-1.6.8-2.6 1.6-3.3 0 1 .6 1.8 1.4 1.8-.3-1.8.2-3 .5-4.5z" fill="#fdc314"/></svg>${save.streak}</span>`:''}</div><div style="font-weight:600">${esc(title)}</div>${lastXP&&GR[grade]?`<div class="xpg">+${lastXP.gain} XP${lastXP.mult>1?` · ${lastXP.mult.toFixed(1)}x streak bonus`:''}${lastXP.exp?' · Exploit hands don\'t count toward your streak':''}</div>`:''}<p class="why">${why}</p>${rows.map(r=>`<div class="fq ${r.you?'you':''}"><span>${esc(r.l)}</span><span class="m"><i style="width:${Math.max(0,Math.min(100,r.w))}%"></i></span><span>${esc(r.v)}</span></div>`).join('')}<div class="row">${btns.map((b,i)=>`<button class="${b.sec?'sec':''}" data-i="${i}">${esc(b.t)}</button>`).join('')}</div>`;
+  $('sheetIn').innerHTML=`<div class="grade">${esc(grade)}${grade==='Best'&&save.streak>0&&!(lastXP&&lastXP.exp)?`<span class="flame"><svg class="fl" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 1c1 7 8 10 8 19a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 5 3 5-1-6 1-11 1-16z" fill="#ed1f26"/><path d="M12 9c1 5 6 7 6 12a6 6 0 0 1-12 0c0-3 1.5-4.5 3-6 0 2 1 3.5 2.5 3.5-.5-4 .5-6.5.5-9.5z" fill="#f38420"/><path d="M12 17c.6 2.5 3.5 3.5 3.5 6a3.5 3.5 0 0 1-7 0c0-1.6.8-2.6 1.6-3.3 0 1 .6 1.8 1.4 1.8-.3-1.8.2-3 .5-4.5z" fill="#fdc314"/></svg>${save.streak}</span>`:''}</div><div style="font-weight:600">${esc(title)}</div>${lastXP&&GR[grade]?`<div class="xpg">+${lastXP.gain} XP${lastXP.mult>1?` · ${lastXP.mult.toFixed(1)}x streak bonus`:''}${lastXP.exp?' · Exploit hands don\'t count toward your streak':''}</div>`:''}${lastXP&&GR[grade]&&lastXP.loss!=null?`<div>${evLossH(lastXP.loss)}</div>`:''}<p class="why">${why}</p>${rows.map(r=>`<div class="fq ${r.you?'you':''}"><span>${esc(r.l)}</span><span class="m"><i style="width:${Math.max(0,Math.min(100,r.w))}%"></i></span><span>${esc(r.v)}</span></div>`).join('')}<div class="row">${btns.map((b,i)=>`<button class="${b.sec?'sec':''}" data-i="${i}">${esc(b.t)}</button>`).join('')}</div>`;
   if(lastBreak&&(grade==='Mistake'||grade==='Blunder')){streakBreak(lastBreak);lastBreak=0}
   $('sheet').hidden=false;$('play').classList.add('sheeted');requestAnimationFrame(()=>$('sheet').scrollIntoView({block:'end',behavior:'smooth'}));
   $('sheetIn').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('sheet').hidden=true;$('play').classList.remove('sheeted');window.scrollTo(0,0);btns[+b.dataset.i].f()});
@@ -1248,9 +1256,10 @@ function preflopStep(steps,i,done,opt){
     const lbl=actLabel(a,p.chart),bj=fq.indexOf(Math.max(...fq.filter((x,q)=>acts[q]!=='Open7'&&acts[q]!=='Limp'))),
       opts=acts.map((x,q)=>({l:actLabel(x,p.chart),f:x==='Open7'||x==='Limp'?null:fq[q],ev:p.evs?p.evs[q]:null}));
     if(rp||auto){p.onPick&&p.onPick(acts[j]);dlAdd({t:'h',l:lbl,s:shortA(lbl),g:null,ev:null,opts,you:j,best:bj,rp:rp?1:0,auto:auto?1:0});return preflopStep(steps,i+1,done)}
-    record(grade,(mode==='mtt'?'MTT ':'')+'Preflop · '+(p.cat||(rfi?'opening':k==='RFI'?'facing an open':k==='3-Bet'?'facing a 3-bet':k==='4-Bet'?'facing a 4-bet':k==='All-In'?'facing a shove':k==='Limp'?'vs a limp':'facing a 4-bet shove')));
+    const pLoss=p.evs&&p.evs.length===acts.length?Math.max(...p.evs)-p.evs[j]:null;
+    record(grade,(mode==='mtt'?'MTT ':'')+'Preflop · '+(p.cat||(rfi?'opening':k==='RFI'?'facing an open':k==='3-Bet'?'facing a 3-bet':k==='4-Bet'?'facing a 4-bet':k==='All-In'?'facing a shove':k==='Limp'?'vs a limp':'facing a 4-bet shove')),pLoss);
     p.onPick&&p.onPick(acts[j]);missMark(grade,{pre:i});
-    const E=dlAdd({t:'h',l:lbl,s:shortA(lbl),g:grade,ev:p.evs?p.evs[j]:null,opts,you:j,best:bj});
+    const E=dlAdd({t:'h',l:lbl,s:shortA(lbl),g:grade,ev:p.evs?p.evs[j]:null,lo:pLoss,opts,you:j,best:bj});
     const isFold=a==='Fold',single=!!p.last&&i+1>=steps.length;
     const off=lineIdx>=0&&j!==lineIdx&&!(big&&p.keep7)&&!isFold;
     let why=p.why0||`Little's chart for <b>${esc(T.hcls)}</b> here.`;
@@ -1344,9 +1353,9 @@ function gradeGTO(node,i,street,sn,opt){
   let grade=(s[i]>=mx-1e-9||s[i]>=.3||lp<=.002)?'Best':(s[i]>=.05||lp<=.02)?'Good':lp<=.08?'Mistake':'Blunder';
   if(unsolved)grade='Blunder';
   const facing=node.tb[1-node.p]>node.tb[node.p];
-  record(grade,`${mode==='mtt'?'MTT ':''}${STREET[street]} · ${facing?'facing a bet':'checked to you / first in'}`);
+  record(grade,`${mode==='mtt'?'MTT ':''}${STREET[street]} · ${facing?'facing a bet':'checked to you / first in'}`,loss);
   missMark(grade,{path:T.path?T.path.slice():[]});
-  const E=dlAdd({t:'h',l:t,s:shortA(t),g:grade,ev:ev[i],opts,you:i,best:bi});
+  const E=dlAdd({t:'h',l:t,s:shortA(t),g:grade,ev:ev[i],lo:loss,opts,you:i,best:bi});
   if(unsolved){E.note=`The solver almost never takes <b>${esc(t)}</b> here (${(s[i]*100).toFixed(1)}%), so there's no solved continuation and it counts as a Blunder. The solver's play: <b>${esc(bt)}</b> (${Math.round(mx*100)}%).`;
     return endHand('Line ends here','',null,{hide:1,rewind:()=>{restoreT(sn);gtoNode(node,street,{rp:1})}})}
   const goOn=()=>{log(`You ${esc(t.toLowerCase())}.`);advance(node,i,street)};
@@ -1405,7 +1414,7 @@ function reviewSheet(title,detail,net,x){
   $('sheetIn').style.setProperty('--g',wg?GR[wg]:'var(--brass)');
   $('sheetIn').innerHTML=`<div class="rv"><div class="grade">${wg?GWORD[wg]:'Hand over'}</div><div class="rvSub">${esc(sub)}</div>
     <div class="rvRes">${esc(title)}${net!=null?` (${net>=0?'+':''}${esc(M(net))})`:''}${detail?`<div class="rvSub" style="margin-top:2px">${esc(detail)}</div>`:''}</div>
-    <div class="rvMeta">${xp?`<span>+${xp} XP${rb?' · 1.25x review bonus':''}</span>`:''}${exp?'<span style="color:var(--mute)">Exploit hands don\'t count toward your streak</span>':`<span>${flame}<span class="stk">${save.streak}</span> hand streak</span>`}</div>
+    <div class="rvMeta">${T.evn?evLossH(T.evl):''}${xp?`<span>+${xp} XP${rb?' · 1.25x review bonus':''}</span>`:''}${exp?'<span style="color:var(--mute)">Exploit hands don\'t count toward your streak</span>':`<span>${flame}<span class="stk">${save.streak}</span> hand streak</span>`}</div>
     <div class="rvHands"><div class="rvHand"><span class="cs">${T.hand.map(cardHTML).join('')}</span>You</div>
     <div class="rvHand"><span class="cs" id="rvV">${T.showV&&realV?T.vhand.map(cardHTML).join(''):realV?'<button class="rvShow" type="button" id="rvShow">Tap to show</button>':T.vhand.map(cardHTML).join('')}</span>${esc(T.vil||'Villain')}</div></div>
     ${body}
@@ -1638,8 +1647,8 @@ function gradeExp(opts,i,sn){
   setTimeout(()=>{
     const {out,eqAll}=evs(opts),mx=Math.max(...out),bi=out.indexOf(mx),loss=mx-out[i],lp=loss/T.pot;
     const grade=lp<=.03?'Best':lp<=.1?'Good':lp<=.25?'Mistake':'Blunder',toC=T.vb-T.hb;
-    record(grade,`Exploit ${STREET[T.st]} · ${toC>0?'facing a bet':'checked to you / first in'}`);
-    const E=dlAdd({t:'h',l:opts[i].t,s:shortA(opts[i].t),g:grade,ev:out[i],opts:opts.map((o,k)=>({l:o.t,f:null,ev:out[k]})),you:i,best:bi});
+    record(grade,`Exploit ${STREET[T.st]} · ${toC>0?'facing a bet':'checked to you / first in'}`,loss);
+    const E=dlAdd({t:'h',l:opts[i].t,s:shortA(opts[i].t),g:grade,ev:out[i],lo:loss,opts:opts.map((o,k)=>({l:o.t,f:null,ev:out[k]})),you:i,best:bi});
     log('');
     if(REVIEW()){if(grade==='Blunder'&&opts[i].a!=='f'){E.note='A Blunder ends the hand in Review mode.';return endHand('Hand ended on a Blunder','',null,{hide:1})}return applyHero(opts[i])}
     const lo=Math.min(0,...out),span=(mx-lo)||1,fix=grade==='Blunder'&&bi!==i;
